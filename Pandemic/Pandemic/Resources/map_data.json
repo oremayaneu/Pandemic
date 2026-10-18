@@ -1,0 +1,808 @@
+{
+  "cities": [
+    {
+      "id": "atlanta",
+      "nameJa": "アトランタ",
+      "color": "blue",
+      "x": 0.22,
+      "y": 0.4
+    },
+    {
+      "id": "chicago",
+      "nameJa": "シカゴ",
+      "color": "blue",
+      "x": 0.18,
+      "y": 0.34
+    },
+    {
+      "id": "montreal",
+      "nameJa": "モントリオール",
+      "color": "blue",
+      "x": 0.25,
+      "y": 0.34
+    },
+    {
+      "id": "new_york",
+      "nameJa": "ニューヨーク",
+      "color": "blue",
+      "x": 0.3,
+      "y": 0.35
+    },
+    {
+      "id": "washington",
+      "nameJa": "ワシントン",
+      "color": "blue",
+      "x": 0.28,
+      "y": 0.4
+    },
+    {
+      "id": "london",
+      "nameJa": "ロンドン",
+      "color": "blue",
+      "x": 0.43,
+      "y": 0.31
+    },
+    {
+      "id": "madrid",
+      "nameJa": "マドリード",
+      "color": "blue",
+      "x": 0.43,
+      "y": 0.39
+    },
+    {
+      "id": "paris",
+      "nameJa": "パリ",
+      "color": "blue",
+      "x": 0.48,
+      "y": 0.36
+    },
+    {
+      "id": "essen",
+      "nameJa": "エッセン",
+      "color": "blue",
+      "x": 0.49,
+      "y": 0.27
+    },
+    {
+      "id": "milan",
+      "nameJa": "ミラノ",
+      "color": "blue",
+      "x": 0.53,
+      "y": 0.33
+    },
+    {
+      "id": "st_petersburg",
+      "nameJa": "サンクトペテルブルク",
+      "color": "blue",
+      "x": 0.56,
+      "y": 0.23
+    },
+    {
+      "id": "san_francisco",
+      "nameJa": "サンフランシスコ",
+      "color": "blue",
+      "x": 0.12,
+      "y": 0.38
+    },
+    {
+      "id": "miami",
+      "nameJa": "マイアミ",
+      "color": "yellow",
+      "x": 0.3,
+      "y": 0.5
+    },
+    {
+      "id": "los_angeles",
+      "nameJa": "ロサンゼルス",
+      "color": "yellow",
+      "x": 0.13,
+      "y": 0.46
+    },
+    {
+      "id": "mexico_city",
+      "nameJa": "メキシコシティ",
+      "color": "yellow",
+      "x": 0.2,
+      "y": 0.5
+    },
+    {
+      "id": "bogota",
+      "nameJa": "ボゴタ",
+      "color": "yellow",
+      "x": 0.3,
+      "y": 0.6
+    },
+    {
+      "id": "lima",
+      "nameJa": "リマ",
+      "color": "yellow",
+      "x": 0.26,
+      "y": 0.7
+    },
+    {
+      "id": "santiago",
+      "nameJa": "サンティアゴ",
+      "color": "yellow",
+      "x": 0.28,
+      "y": 0.88
+    },
+    {
+      "id": "buenos_aires",
+      "nameJa": "ブエノスアイレス",
+      "color": "yellow",
+      "x": 0.33,
+      "y": 0.77
+    },
+    {
+      "id": "sao_paulo",
+      "nameJa": "サンパウロ",
+      "color": "yellow",
+      "x": 0.36,
+      "y": 0.68
+    },
+    {
+      "id": "lagos",
+      "nameJa": "ラゴス",
+      "color": "yellow",
+      "x": 0.45,
+      "y": 0.56
+    },
+    {
+      "id": "kinshasa",
+      "nameJa": "キンシャサ",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.65
+    },
+    {
+      "id": "johannesburg",
+      "nameJa": "ヨハネスブルク",
+      "color": "yellow",
+      "x": 0.53,
+      "y": 0.75
+    },
+    {
+      "id": "khartoum",
+      "nameJa": "ハルツーム",
+      "color": "yellow",
+      "x": 0.54,
+      "y": 0.55
+    },
+    {
+      "id": "algiers",
+      "nameJa": "アルジェ",
+      "color": "black",
+      "x": 0.47,
+      "y": 0.44
+    },
+    {
+      "id": "cairo",
+      "nameJa": "カイロ",
+      "color": "black",
+      "x": 0.53,
+      "y": 0.46
+    },
+    {
+      "id": "istanbul",
+      "nameJa": "イスタンブール",
+      "color": "black",
+      "x": 0.56,
+      "y": 0.39
+    },
+    {
+      "id": "moscow",
+      "nameJa": "モスクワ",
+      "color": "black",
+      "x": 0.61,
+      "y": 0.3
+    },
+    {
+      "id": "baghdad",
+      "nameJa": "バグダッド",
+      "color": "black",
+      "x": 0.59,
+      "y": 0.45
+    },
+    {
+      "id": "riyadh",
+      "nameJa": "リヤド",
+      "color": "black",
+      "x": 0.6,
+      "y": 0.53
+    },
+    {
+      "id": "tehran",
+      "nameJa": "テヘラン",
+      "color": "black",
+      "x": 0.64,
+      "y": 0.36
+    },
+    {
+      "id": "karachi",
+      "nameJa": "カラチ",
+      "color": "black",
+      "x": 0.65,
+      "y": 0.47
+    },
+    {
+      "id": "delhi",
+      "nameJa": "デリー",
+      "color": "black",
+      "x": 0.68,
+      "y": 0.41
+    },
+    {
+      "id": "mumbai",
+      "nameJa": "ムンバイ",
+      "color": "black",
+      "x": 0.66,
+      "y": 0.54
+    },
+    {
+      "id": "chennai",
+      "nameJa": "チェンナイ",
+      "color": "black",
+      "x": 0.71,
+      "y": 0.56
+    },
+    {
+      "id": "kolkata",
+      "nameJa": "コルカタ",
+      "color": "black",
+      "x": 0.73,
+      "y": 0.46
+    },
+    {
+      "id": "bangkok",
+      "nameJa": "バンコク",
+      "color": "red",
+      "x": 0.76,
+      "y": 0.56
+    },
+    {
+      "id": "jakarta",
+      "nameJa": "ジャカルタ",
+      "color": "red",
+      "x": 0.77,
+      "y": 0.63
+    },
+    {
+      "id": "ho_chi_minh",
+      "nameJa": "ホーチミン",
+      "color": "red",
+      "x": 0.82,
+      "y": 0.62
+    },
+    {
+      "id": "hong_kong",
+      "nameJa": "香港",
+      "color": "red",
+      "x": 0.79,
+      "y": 0.49
+    },
+    {
+      "id": "manila",
+      "nameJa": "マニラ",
+      "color": "red",
+      "x": 0.86,
+      "y": 0.56
+    },
+    {
+      "id": "taipei",
+      "nameJa": "台北",
+      "color": "red",
+      "x": 0.84,
+      "y": 0.48
+    },
+    {
+      "id": "shanghai",
+      "nameJa": "上海",
+      "color": "red",
+      "x": 0.78,
+      "y": 0.42
+    },
+    {
+      "id": "beijing",
+      "nameJa": "北京",
+      "color": "red",
+      "x": 0.78,
+      "y": 0.35
+    },
+    {
+      "id": "seoul",
+      "nameJa": "ソウル",
+      "color": "red",
+      "x": 0.83,
+      "y": 0.39
+    },
+    {
+      "id": "tokyo",
+      "nameJa": "東京",
+      "color": "red",
+      "x": 0.88,
+      "y": 0.4
+    },
+    {
+      "id": "osaka",
+      "nameJa": "大阪",
+      "color": "red",
+      "x": 0.89,
+      "y": 0.45
+    },
+    {
+      "id": "sydney",
+      "nameJa": "シドニー",
+      "color": "red",
+      "x": 0.9,
+      "y": 0.77
+    }
+  ],
+  "edges": [
+    {
+      "id": "atlanta-chicago",
+      "fromCityID": "atlanta",
+      "toCityID": "chicago"
+    },
+    {
+      "id": "atlanta-miami",
+      "fromCityID": "atlanta",
+      "toCityID": "miami"
+    },
+    {
+      "id": "atlanta-washington",
+      "fromCityID": "atlanta",
+      "toCityID": "washington"
+    },
+    {
+      "id": "chicago-montreal",
+      "fromCityID": "chicago",
+      "toCityID": "montreal"
+    },
+    {
+      "id": "chicago-san_francisco",
+      "fromCityID": "chicago",
+      "toCityID": "san_francisco"
+    },
+    {
+      "id": "chicago-los_angeles",
+      "fromCityID": "chicago",
+      "toCityID": "los_angeles"
+    },
+    {
+      "id": "chicago-mexico_city",
+      "fromCityID": "chicago",
+      "toCityID": "mexico_city"
+    },
+    {
+      "id": "montreal-new_york",
+      "fromCityID": "montreal",
+      "toCityID": "new_york"
+    },
+    {
+      "id": "montreal-washington",
+      "fromCityID": "montreal",
+      "toCityID": "washington"
+    },
+    {
+      "id": "new_york-washington",
+      "fromCityID": "new_york",
+      "toCityID": "washington"
+    },
+    {
+      "id": "new_york-london",
+      "fromCityID": "new_york",
+      "toCityID": "london"
+    },
+    {
+      "id": "new_york-madrid",
+      "fromCityID": "new_york",
+      "toCityID": "madrid"
+    },
+    {
+      "id": "washington-miami",
+      "fromCityID": "washington",
+      "toCityID": "miami"
+    },
+    {
+      "id": "london-madrid",
+      "fromCityID": "london",
+      "toCityID": "madrid"
+    },
+    {
+      "id": "london-essen",
+      "fromCityID": "london",
+      "toCityID": "essen"
+    },
+    {
+      "id": "london-paris",
+      "fromCityID": "london",
+      "toCityID": "paris"
+    },
+    {
+      "id": "madrid-paris",
+      "fromCityID": "madrid",
+      "toCityID": "paris"
+    },
+    {
+      "id": "madrid-algiers",
+      "fromCityID": "madrid",
+      "toCityID": "algiers"
+    },
+    {
+      "id": "madrid-sao_paulo",
+      "fromCityID": "madrid",
+      "toCityID": "sao_paulo"
+    },
+    {
+      "id": "paris-essen",
+      "fromCityID": "paris",
+      "toCityID": "essen"
+    },
+    {
+      "id": "paris-milan",
+      "fromCityID": "paris",
+      "toCityID": "milan"
+    },
+    {
+      "id": "paris-algiers",
+      "fromCityID": "paris",
+      "toCityID": "algiers"
+    },
+    {
+      "id": "essen-milan",
+      "fromCityID": "essen",
+      "toCityID": "milan"
+    },
+    {
+      "id": "essen-st_petersburg",
+      "fromCityID": "essen",
+      "toCityID": "st_petersburg"
+    },
+    {
+      "id": "milan-istanbul",
+      "fromCityID": "milan",
+      "toCityID": "istanbul"
+    },
+    {
+      "id": "st_petersburg-istanbul",
+      "fromCityID": "st_petersburg",
+      "toCityID": "istanbul"
+    },
+    {
+      "id": "st_petersburg-moscow",
+      "fromCityID": "st_petersburg",
+      "toCityID": "moscow"
+    },
+    {
+      "id": "san_francisco-los_angeles",
+      "fromCityID": "san_francisco",
+      "toCityID": "los_angeles"
+    },
+    {
+      "id": "san_francisco-tokyo",
+      "fromCityID": "san_francisco",
+      "toCityID": "tokyo"
+    },
+    {
+      "id": "san_francisco-manila",
+      "fromCityID": "san_francisco",
+      "toCityID": "manila"
+    },
+    {
+      "id": "miami-mexico_city",
+      "fromCityID": "miami",
+      "toCityID": "mexico_city"
+    },
+    {
+      "id": "miami-bogota",
+      "fromCityID": "miami",
+      "toCityID": "bogota"
+    },
+    {
+      "id": "los_angeles-sydney",
+      "fromCityID": "los_angeles",
+      "toCityID": "sydney"
+    },
+    {
+      "id": "los_angeles-mexico_city",
+      "fromCityID": "los_angeles",
+      "toCityID": "mexico_city"
+    },
+    {
+      "id": "mexico_city-bogota",
+      "fromCityID": "mexico_city",
+      "toCityID": "bogota"
+    },
+    {
+      "id": "mexico_city-lima",
+      "fromCityID": "mexico_city",
+      "toCityID": "lima"
+    },
+    {
+      "id": "bogota-lima",
+      "fromCityID": "bogota",
+      "toCityID": "lima"
+    },
+    {
+      "id": "bogota-buenos_aires",
+      "fromCityID": "bogota",
+      "toCityID": "buenos_aires"
+    },
+    {
+      "id": "bogota-sao_paulo",
+      "fromCityID": "bogota",
+      "toCityID": "sao_paulo"
+    },
+    {
+      "id": "lima-santiago",
+      "fromCityID": "lima",
+      "toCityID": "santiago"
+    },
+    {
+      "id": "buenos_aires-sao_paulo",
+      "fromCityID": "buenos_aires",
+      "toCityID": "sao_paulo"
+    },
+    {
+      "id": "sao_paulo-lagos",
+      "fromCityID": "sao_paulo",
+      "toCityID": "lagos"
+    },
+    {
+      "id": "lagos-khartoum",
+      "fromCityID": "lagos",
+      "toCityID": "khartoum"
+    },
+    {
+      "id": "lagos-kinshasa",
+      "fromCityID": "lagos",
+      "toCityID": "kinshasa"
+    },
+    {
+      "id": "kinshasa-khartoum",
+      "fromCityID": "kinshasa",
+      "toCityID": "khartoum"
+    },
+    {
+      "id": "kinshasa-johannesburg",
+      "fromCityID": "kinshasa",
+      "toCityID": "johannesburg"
+    },
+    {
+      "id": "johannesburg-khartoum",
+      "fromCityID": "johannesburg",
+      "toCityID": "khartoum"
+    },
+    {
+      "id": "khartoum-cairo",
+      "fromCityID": "khartoum",
+      "toCityID": "cairo"
+    },
+    {
+      "id": "algiers-cairo",
+      "fromCityID": "algiers",
+      "toCityID": "cairo"
+    },
+    {
+      "id": "algiers-istanbul",
+      "fromCityID": "algiers",
+      "toCityID": "istanbul"
+    },
+    {
+      "id": "cairo-istanbul",
+      "fromCityID": "cairo",
+      "toCityID": "istanbul"
+    },
+    {
+      "id": "cairo-baghdad",
+      "fromCityID": "cairo",
+      "toCityID": "baghdad"
+    },
+    {
+      "id": "cairo-riyadh",
+      "fromCityID": "cairo",
+      "toCityID": "riyadh"
+    },
+    {
+      "id": "istanbul-baghdad",
+      "fromCityID": "istanbul",
+      "toCityID": "baghdad"
+    },
+    {
+      "id": "istanbul-moscow",
+      "fromCityID": "istanbul",
+      "toCityID": "moscow"
+    },
+    {
+      "id": "moscow-tehran",
+      "fromCityID": "moscow",
+      "toCityID": "tehran"
+    },
+    {
+      "id": "baghdad-riyadh",
+      "fromCityID": "baghdad",
+      "toCityID": "riyadh"
+    },
+    {
+      "id": "baghdad-tehran",
+      "fromCityID": "baghdad",
+      "toCityID": "tehran"
+    },
+    {
+      "id": "baghdad-karachi",
+      "fromCityID": "baghdad",
+      "toCityID": "karachi"
+    },
+    {
+      "id": "riyadh-karachi",
+      "fromCityID": "riyadh",
+      "toCityID": "karachi"
+    },
+    {
+      "id": "tehran-karachi",
+      "fromCityID": "tehran",
+      "toCityID": "karachi"
+    },
+    {
+      "id": "tehran-delhi",
+      "fromCityID": "tehran",
+      "toCityID": "delhi"
+    },
+    {
+      "id": "karachi-delhi",
+      "fromCityID": "karachi",
+      "toCityID": "delhi"
+    },
+    {
+      "id": "karachi-mumbai",
+      "fromCityID": "karachi",
+      "toCityID": "mumbai"
+    },
+    {
+      "id": "delhi-mumbai",
+      "fromCityID": "delhi",
+      "toCityID": "mumbai"
+    },
+    {
+      "id": "delhi-chennai",
+      "fromCityID": "delhi",
+      "toCityID": "chennai"
+    },
+    {
+      "id": "delhi-kolkata",
+      "fromCityID": "delhi",
+      "toCityID": "kolkata"
+    },
+    {
+      "id": "mumbai-chennai",
+      "fromCityID": "mumbai",
+      "toCityID": "chennai"
+    },
+    {
+      "id": "chennai-kolkata",
+      "fromCityID": "chennai",
+      "toCityID": "kolkata"
+    },
+    {
+      "id": "chennai-bangkok",
+      "fromCityID": "chennai",
+      "toCityID": "bangkok"
+    },
+    {
+      "id": "chennai-jakarta",
+      "fromCityID": "chennai",
+      "toCityID": "jakarta"
+    },
+    {
+      "id": "kolkata-bangkok",
+      "fromCityID": "kolkata",
+      "toCityID": "bangkok"
+    },
+    {
+      "id": "kolkata-hong_kong",
+      "fromCityID": "kolkata",
+      "toCityID": "hong_kong"
+    },
+    {
+      "id": "bangkok-hong_kong",
+      "fromCityID": "bangkok",
+      "toCityID": "hong_kong"
+    },
+    {
+      "id": "bangkok-ho_chi_minh",
+      "fromCityID": "bangkok",
+      "toCityID": "ho_chi_minh"
+    },
+    {
+      "id": "bangkok-jakarta",
+      "fromCityID": "bangkok",
+      "toCityID": "jakarta"
+    },
+    {
+      "id": "jakarta-ho_chi_minh",
+      "fromCityID": "jakarta",
+      "toCityID": "ho_chi_minh"
+    },
+    {
+      "id": "jakarta-sydney",
+      "fromCityID": "jakarta",
+      "toCityID": "sydney"
+    },
+    {
+      "id": "ho_chi_minh-hong_kong",
+      "fromCityID": "ho_chi_minh",
+      "toCityID": "hong_kong"
+    },
+    {
+      "id": "ho_chi_minh-manila",
+      "fromCityID": "ho_chi_minh",
+      "toCityID": "manila"
+    },
+    {
+      "id": "hong_kong-manila",
+      "fromCityID": "hong_kong",
+      "toCityID": "manila"
+    },
+    {
+      "id": "hong_kong-shanghai",
+      "fromCityID": "hong_kong",
+      "toCityID": "shanghai"
+    },
+    {
+      "id": "hong_kong-taipei",
+      "fromCityID": "hong_kong",
+      "toCityID": "taipei"
+    },
+    {
+      "id": "manila-taipei",
+      "fromCityID": "manila",
+      "toCityID": "taipei"
+    },
+    {
+      "id": "manila-sydney",
+      "fromCityID": "manila",
+      "toCityID": "sydney"
+    },
+    {
+      "id": "taipei-osaka",
+      "fromCityID": "taipei",
+      "toCityID": "osaka"
+    },
+    {
+      "id": "taipei-shanghai",
+      "fromCityID": "taipei",
+      "toCityID": "shanghai"
+    },
+    {
+      "id": "shanghai-beijing",
+      "fromCityID": "shanghai",
+      "toCityID": "beijing"
+    },
+    {
+      "id": "shanghai-seoul",
+      "fromCityID": "shanghai",
+      "toCityID": "seoul"
+    },
+    {
+      "id": "shanghai-tokyo",
+      "fromCityID": "shanghai",
+      "toCityID": "tokyo"
+    },
+    {
+      "id": "beijing-seoul",
+      "fromCityID": "beijing",
+      "toCityID": "seoul"
+    },
+    {
+      "id": "seoul-tokyo",
+      "fromCityID": "seoul",
+      "toCityID": "tokyo"
+    },
+    {
+      "id": "tokyo-osaka",
+      "fromCityID": "tokyo",
+      "toCityID": "osaka"
+    }
+  ]
+}
+

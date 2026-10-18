@@ -2,7 +2,8 @@ import Combine
 import Foundation
 import SwiftUI
 
-class MapViewModel: ObservableObject {
+@MainActor
+final class MapViewModel: ObservableObject {
     @Published var scale: CGFloat = 1.0
     @Published var lastScale: CGFloat = 1.0
     @Published var offset: CGSize = .zero
@@ -11,26 +12,56 @@ class MapViewModel: ObservableObject {
     let minScale: CGFloat = 1.0
     let maxScale: CGFloat = 5.0
 
-    func updateMagnification(_ value: MagnifyGesture.Value, containerSize: CGSize) {
+    private let mapData = MapDataLoader.loadMapData()
+
+    var cities: [City] {
+        mapData.cities
+    }
+
+    var edges: [CityEdge] {
+        mapData.edges
+    }
+
+    // MARK: - Magnification
+
+    func updateMagnification(
+        _ value: MagnifyGesture.Value,
+        containerSize: CGSize,
+        mapSize: CGSize
+    ) {
         let newScale = min(
-            max(lastScale * value.magnification, minScale),
+            max(
+                lastScale * value.magnification,
+                minScale
+            ),
             maxScale
         )
 
+        // コンテナ中央を原点としたピンチ開始位置
         let anchor = CGPoint(
-            x: (value.startAnchor.x - 0.5) * containerSize.width,
-            y: (value.startAnchor.y - 0.5) * containerSize.height
+            x: (value.startAnchor.x - 0.5)
+                * containerSize.width,
+            y: (value.startAnchor.y - 0.5)
+                * containerSize.height
         )
 
         let ratio = newScale / lastScale
 
         let newOffset = CGSize(
-            width: anchor.x + (lastOffset.width - anchor.x) * ratio,
-            height: anchor.y + (lastOffset.height - anchor.y) * ratio
+            width: anchor.x
+                + (lastOffset.width - anchor.x) * ratio,
+            height: anchor.y
+                + (lastOffset.height - anchor.y) * ratio
         )
 
         scale = newScale
-        offset = clampedOffset(newOffset, scale: newScale, containerSize: containerSize)
+
+        offset = clampedOffset(
+            newOffset,
+            scale: newScale,
+            containerSize: containerSize,
+            mapSize: mapSize
+        )
     }
 
     func endMagnification() {
@@ -43,40 +74,74 @@ class MapViewModel: ObservableObject {
         }
     }
 
-    func updateDrag(_ translation: CGSize, containerSize: CGSize) {
+    // MARK: - Drag
+
+    func updateDrag(
+        _ translation: CGSize,
+        containerSize: CGSize,
+        mapSize: CGSize
+    ) {
         let newOffset = CGSize(
             width: lastOffset.width + translation.width,
             height: lastOffset.height + translation.height
         )
 
-        offset = clampedOffset(newOffset, scale: scale, containerSize: containerSize)
+        offset = clampedOffset(
+            newOffset,
+            scale: scale,
+            containerSize: containerSize,
+            mapSize: mapSize
+        )
     }
 
     func endDrag() {
         lastOffset = offset
     }
 
-    func updateOnSizeChange(_ containerSize: CGSize) {
-        offset = clampedOffset(offset, scale: scale, containerSize: containerSize)
+    // MARK: - Layout
+
+    func updateOnSizeChange(
+        containerSize: CGSize,
+        mapSize: CGSize
+    ) {
+        offset = clampedOffset(
+            offset,
+            scale: scale,
+            containerSize: containerSize,
+            mapSize: mapSize
+        )
+
         lastOffset = offset
     }
+
+    // MARK: - Offset Clamping
 
     private func clampedOffset(
         _ proposed: CGSize,
         scale: CGFloat,
-        containerSize: CGSize
+        containerSize: CGSize,
+        mapSize: CGSize
     ) -> CGSize {
-        let scaledWidth = containerSize.width * scale
-        let scaledHeight = containerSize.height * scale
+        let scaledWidth = mapSize.width * scale
+        let scaledHeight = mapSize.height * scale
 
-        let maxX = max(0, (scaledWidth - containerSize.width) / 2)
-        let maxY = max(0, (scaledHeight - containerSize.height) / 2)
+        let maxX = max(
+            0,
+            (scaledWidth - containerSize.width) / 2
+        )
+
+        let maxY = max(
+            0,
+            (scaledHeight - containerSize.height) / 2
+        )
 
         return CGSize(
             width: min(max(proposed.width, -maxX), maxX),
             height: min(max(proposed.height, -maxY), maxY)
         )
     }
+
+    // MARK: - Reset
 
     private func resetPosition() {
         scale = minScale
