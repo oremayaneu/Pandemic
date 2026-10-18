@@ -1,0 +1,36 @@
+# Xcode
+DerivedData/
+build/
+.build/
+*.xcarchive
+*.xcframework
+
+# Xcode user data
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.pbxuser
+*.perspectivev3
+
+# Swift Package Manager
+.swiftpm/
+*.resolved
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary
+tmp/
+scratch/
+*.log

@@ -1,0 +1,38 @@
+import SwiftUI
+
+struct InfectionRateView: View {
+    @StateObject private var viewModel = InfectionRateViewModel()
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 5) {
+            HStack(spacing: 8) {
+                ForEach(1...7, id: \.self) { position in
+                    VStack(spacing: 2) {
+                        Circle()
+                            .stroke(Color.infectionTheme, lineWidth: 2)
+                            .fill(position == viewModel.infectionRatePosition ? .infectionTheme : .clear)
+                            .frame(width: 30, height: 30)
+                        Text("\([2, 2, 2, 3, 3, 4, 4][position - 1])")
+                            .font(.caption)
+                            .fontWeight(.bold)
+                            .foregroundColor(.white)
+                    }
+                }
+            }
+            .padding(.top, 10)
+            .padding(.horizontal, 10)
+
+            Text("感染率表")
+                .font(.caption)
+                .fontWeight(.bold)
+                .foregroundColor(.white)
+                .padding(.bottom, 5)
+        }
+        .background(Color.infectionBackground.opacity(0.6))
+        .cornerRadius(8)
+    }
+}
+
+#Preview {
+    InfectionRateView()
+}
