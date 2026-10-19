@@ -116,19 +116,8 @@ struct MapView: View {
         .ignoresSafeArea()
     }
 
-    private func colorForCity(_ color: String) -> Color {
-        switch color {
-        case "blue":
-            return .blue
-        case "yellow":
-            return .yellow
-        case "black":
-            return .black
-        case "red":
-            return .red
-        default:
-            return .gray
-        }
+    private func colorForCity(_ diseaseColor: DiseaseColor) -> Color {
+        diseaseColor.swiftUIColor
     }
 }
 

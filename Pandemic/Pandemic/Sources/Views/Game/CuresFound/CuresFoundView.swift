@@ -27,10 +27,10 @@ struct CuresFoundView: View {
                 }
                 .frame(maxWidth: .infinity)
                 GridRow {
-                    CureIcon(color: .yellow, isCured: viewModel.curesFound["yellow"] ?? false)
-                    CureIcon(color: .red, isCured: viewModel.curesFound["red"] ?? false)
-                    CureIcon(color: .blue, isCured: viewModel.curesFound["blue"] ?? false)
-                    CureIcon(color: .black, isCured: viewModel.curesFound["black"] ?? false)
+                    CureIcon(color: .yellow, status: viewModel.curesFound[.yellow] ?? .notFound)
+                    CureIcon(color: .red, status: viewModel.curesFound[.red] ?? .notFound)
+                    CureIcon(color: .blue, status: viewModel.curesFound[.blue] ?? .notFound)
+                    CureIcon(color: .black, status: viewModel.curesFound[.black] ?? .notFound)
                 }
                 .frame(maxWidth: .infinity)
             }

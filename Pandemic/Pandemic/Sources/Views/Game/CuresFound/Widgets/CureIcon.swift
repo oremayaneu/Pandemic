@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CureIcon: View {
     let color: Color
-    let isCured: Bool
+    let status: CureStatus
 
     var body: some View {
 
@@ -17,13 +17,15 @@ struct CureIcon: View {
                     .resizable()
                     .frame(width: 20, height: 30)
                     .foregroundColor(color)
-                if isCured {
+                if status == .eradicated {
                     Image(systemName: "nosign")
-                        .font(.caption)
+                        .font(.body)
                         .fontWeight(.bold)
                         .foregroundColor(.white)
                 }
             }
         }
+        .compositingGroup()
+        .opacity(status != .notFound ? 1 : 0.2)
     }
 }
