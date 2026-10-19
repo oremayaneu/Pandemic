@@ -86,6 +86,7 @@ struct EdgeLayer: View {
             }
         }
         .allowsHitTesting(false)
+        .ignoresSafeArea()
     }
 
     /// 地図の左右端をまたぐエッジを描画する

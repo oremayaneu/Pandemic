@@ -59,7 +59,6 @@ struct GameView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
                     .frame(width: 200)
-                    .cornerRadius(8)
                     .background(Color.gameBoardBackground.opacity(0.6))
                 }
             }

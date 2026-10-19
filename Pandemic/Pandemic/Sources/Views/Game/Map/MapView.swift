@@ -113,6 +113,7 @@ struct MapView: View {
             }
         }
         .background(Color.gameBoardBackground)
+        .ignoresSafeArea()
     }
 
     private func colorForCity(_ color: String) -> Color {
