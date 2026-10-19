@@ -116,8 +116,8 @@ struct MapView: View {
         .ignoresSafeArea()
     }
 
-    private func colorForCity(_ diseaseColor: DiseaseColor) -> Color {
-        diseaseColor.swiftUIColor
+    private func colorForCity(_ virusColor: VirusColor) -> Color {
+        virusColor.swiftUIColor
     }
 }
 

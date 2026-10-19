@@ -8,7 +8,7 @@ enum CureStatus: Codable {
 }
 
 class CuresFoundViewModel: ObservableObject {
-    @Published var curesFound: [DiseaseColor: CureStatus] = Dictionary(
-        uniqueKeysWithValues: DiseaseColor.allCases.map { ($0, .notFound) }
+    @Published var curesFound: [VirusColor: CureStatus] = Dictionary(
+        uniqueKeysWithValues: VirusColor.allCases.map { ($0, .notFound) }
     )
 }

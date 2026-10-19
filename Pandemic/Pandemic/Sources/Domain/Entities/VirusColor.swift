@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum DiseaseColor: String, CaseIterable, Codable {
+enum VirusColor: String, CaseIterable, Codable {
     case blue
     case yellow
     case black
@@ -13,7 +13,7 @@ enum DiseaseColor: String, CaseIterable, Codable {
         case .yellow:
             return .yellow
         case .black:
-            return .black
+            return .virusBlack
         case .red:
             return .red
         }

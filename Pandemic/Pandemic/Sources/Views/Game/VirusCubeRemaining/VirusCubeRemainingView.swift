@@ -14,28 +14,28 @@ struct VirusCubeRemainingView: View {
                 HStack(spacing: 12) {
                     HStack(spacing: 6) {
                         Image(systemName: "cube.fill")
-                            .foregroundColor(.yellow)
+                            .foregroundColor(VirusColor.yellow.swiftUIColor)
                         Text("\(viewModel.yellowCubesRemaining)")
                             .foregroundColor(.white)
                     }
 
                     HStack(spacing: 6) {
                         Image(systemName: "cube.fill")
-                            .foregroundColor(.red)
+                            .foregroundColor(VirusColor.red.swiftUIColor)
                         Text("\(viewModel.redCubesRemaining)")
                             .foregroundColor(.white)
                     }
 
                     HStack(spacing: 6) {
                         Image(systemName: "cube.fill")
-                            .foregroundColor(.blue)
+                            .foregroundColor(VirusColor.blue.swiftUIColor)
                         Text("\(viewModel.blueCubesRemaining)")
                             .foregroundColor(.white)
                     }
 
                     HStack(spacing: 6) {
                         Image(systemName: "cube.fill")
-                            .foregroundColor(.black)
+                            .foregroundColor(VirusColor.black.swiftUIColor)
                         Text("\(viewModel.blackCubesRemaining)")
                             .foregroundColor(.white)
                     }

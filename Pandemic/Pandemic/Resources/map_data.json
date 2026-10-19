@@ -18,15 +18,15 @@
       "id": "montreal",
       "nameJa": "モントリオール",
       "color": "blue",
-      "x": 0.25,
-      "y": 0.34
+      "x": 0.24,
+      "y": 0.33
     },
     {
       "id": "new_york",
       "nameJa": "ニューヨーク",
       "color": "blue",
       "x": 0.3,
-      "y": 0.35
+      "y": 0.34
     },
     {
       "id": "washington",
@@ -40,7 +40,7 @@
       "nameJa": "ロンドン",
       "color": "blue",
       "x": 0.43,
-      "y": 0.31
+      "y": 0.3
     },
     {
       "id": "madrid",
@@ -75,7 +75,7 @@
       "nameJa": "サンクトペテルブルク",
       "color": "blue",
       "x": 0.56,
-      "y": 0.23
+      "y": 0.25
     },
     {
       "id": "san_francisco",
@@ -256,8 +256,8 @@
       "id": "bangkok",
       "nameJa": "バンコク",
       "color": "red",
-      "x": 0.76,
-      "y": 0.56
+      "x": 0.75,
+      "y": 0.53
     },
     {
       "id": "jakarta",
@@ -270,8 +270,8 @@
       "id": "ho_chi_minh",
       "nameJa": "ホーチミン",
       "color": "red",
-      "x": 0.82,
-      "y": 0.62
+      "x": 0.81,
+      "y": 0.59
     },
     {
       "id": "hong_kong",
@@ -313,7 +313,7 @@
       "nameJa": "ソウル",
       "color": "red",
       "x": 0.83,
-      "y": 0.39
+      "y": 0.38
     },
     {
       "id": "tokyo",
