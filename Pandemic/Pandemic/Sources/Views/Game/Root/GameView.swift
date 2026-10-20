@@ -11,12 +11,14 @@ struct GameView: View {
                 // 画面上部コンポーネント
                 HStack(alignment: .top, spacing: 20) {
                     HStack(spacing: 6) {
-                        Circle()
-                            .fill(Color.blue)
-                            .frame(width: 16, height: 16)
+                        Image(.playerPiece)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 16)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(viewModel.currentPlayerID)
+                            Text("\(viewModel.currentPlayerID) のターン")
                                 .font(.caption)
+                                .foregroundColor(.white)
                                 .fontWeight(.bold)
                             Text(viewModel.currentPlayerRole)
                                 .font(.caption2)
@@ -24,7 +26,7 @@ struct GameView: View {
                         }
                     }
                     .padding(12)
-                    .background(Color.white)
+                    .background(Color.gameBoardBackground.opacity(0.6))
                     .cornerRadius(8)
                     Spacer()
                     VirusCubeRemainingView()
