@@ -35,7 +35,7 @@ struct GameView: View {
                     TurnDescriptionView()
                 }
             }
-            .padding()
+            .padding(.horizontal)
 
             if viewModel.showPlayerInfo {
                 VStack {
