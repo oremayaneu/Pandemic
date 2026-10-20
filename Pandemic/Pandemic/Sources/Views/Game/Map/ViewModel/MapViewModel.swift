@@ -4,15 +4,20 @@ import SwiftUI
 
 @MainActor
 final class MapViewModel: ObservableObject {
+    // MARK: - State
+
     @Published var scale: CGFloat = 1.0
     @Published var lastScale: CGFloat = 1.0
     @Published var offset: CGSize = .zero
     @Published var lastOffset: CGSize = .zero
+    @Published var cityStates: [String: CityState] = [:]
+    @Published var players: [Player] = []
+    @Published var playerStates: [String: PlayerState] = [:]
+
+    // MARK: - Property
 
     let minScale: CGFloat = 1.0
     let maxScale: CGFloat = 5.0
-
-    private let mapData = MapDataLoader.loadMapData()
 
     var cities: [City] {
         mapData.cities
@@ -22,8 +27,33 @@ final class MapViewModel: ObservableObject {
         mapData.edges
     }
 
-    // MARK: - Magnification
+    // MARK: - Dependency
 
+    private let mapData = MapDataLoader.loadMapData()
+
+    // MARK: - Initialization
+
+    init() {
+        cityStates = Dictionary(
+            uniqueKeysWithValues: mapData.cities.map { city in
+                (city.id, CityState(cityId: city.id))
+            }
+        )
+    }
+
+    // MARK: - Action
+
+    /// 指定された都市にいるプレイヤーを取得する
+    func playersInCity(_ cityId: String) -> [Player] {
+        players.filter { player in
+            guard let playerState = playerStates[player.id] else {
+                return false
+            }
+            return playerState.currentCityId == cityId
+        }
+    }
+
+    /// ピンチズームジェスチャーの値を処理してスケールとオフセットを更新する
     func updateMagnification(
         _ value: MagnifyGesture.Value,
         containerSize: CGSize,
@@ -37,7 +67,7 @@ final class MapViewModel: ObservableObject {
             maxScale
         )
 
-        // コンテナ中央を原点としたピンチ開始位置
+        /// コンテナ中央を原点としたピンチ開始位置
         let anchor = CGPoint(
             x: (value.startAnchor.x - 0.5)
                 * containerSize.width,
@@ -64,6 +94,7 @@ final class MapViewModel: ObservableObject {
         )
     }
 
+    /// ピンチズームジェスチャーの終了時に、スケールとオフセットの前フレーム値を更新する
     func endMagnification() {
         lastScale = scale
 
@@ -74,8 +105,7 @@ final class MapViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Drag
-
+    /// ドラッグジェスチャーの値を処理してオフセットを更新する
     func updateDrag(
         _ translation: CGSize,
         containerSize: CGSize,
@@ -94,12 +124,12 @@ final class MapViewModel: ObservableObject {
         )
     }
 
+    /// ドラッグジェスチャーの終了時に、オフセットの前フレーム値を更新する
     func endDrag() {
         lastOffset = offset
     }
 
-    // MARK: - Layout
-
+    /// コンテナサイズ変更時にオフセットを再計算してレイアウトを調整する
     func updateOnSizeChange(
         containerSize: CGSize,
         mapSize: CGSize
@@ -114,7 +144,7 @@ final class MapViewModel: ObservableObject {
         lastOffset = offset
     }
 
-    // MARK: - Offset Clamping
+    // MARK: - Private
 
     private func clampedOffset(
         _ proposed: CGSize,
@@ -140,8 +170,6 @@ final class MapViewModel: ObservableObject {
             height: min(max(proposed.height, -maxY), maxY)
         )
     }
-
-    // MARK: - Reset
 
     private func resetPosition() {
         scale = minScale

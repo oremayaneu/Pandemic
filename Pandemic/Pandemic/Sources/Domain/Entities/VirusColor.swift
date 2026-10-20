@@ -13,7 +13,7 @@ enum VirusColor: String, CaseIterable, Codable {
         case .yellow:
             return .yellow
         case .black:
-            return .virusBlack
+            return .black
         case .red:
             return .red
         }

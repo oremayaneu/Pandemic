@@ -43,9 +43,10 @@ struct MapView: View {
                     )
                     .scaleEffect(viewModel.scale)
                     .offset(viewModel.offset)
+                    .opacity(0.4)
 
                 // 都市間のエッジ
-                EdgeLayer(
+                EdgeLayerView(
                     cities: viewModel.cities,
                     edges: viewModel.edges,
                     converter: converter
@@ -55,7 +56,8 @@ struct MapView: View {
                 ForEach(viewModel.cities) { city in
                     CityNodeView(
                         city: city,
-                        color: colorForCity(city.color)
+                        cityState: viewModel.cityStates[city.id] ?? CityState(cityId: city.id),
+                        playersInCity: viewModel.playersInCity(city.id)
                     )
                     .position(
                         converter.screenPosition(
@@ -114,10 +116,6 @@ struct MapView: View {
         }
         .background(Color.gameBoardBackground)
         .ignoresSafeArea()
-    }
-
-    private func colorForCity(_ virusColor: VirusColor) -> Color {
-        virusColor.swiftUIColor
     }
 }
 

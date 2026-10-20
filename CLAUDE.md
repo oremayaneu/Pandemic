@@ -92,6 +92,53 @@ MVVM とクリーンアーキテクチャの原則に基づいた設計を目指
 - 依存性は `@ObservedObject` で ViewModel を受け取る
 - ファイルサイズは 200行以下を目指す
 
+### ViewModel と Repository の構成
+
+ViewModel や Repository は下記の属性で区切り、`// MARK: - 属性名` として整理する。すべての属性を使うわけではなく、必要なものだけを使用する：
+
+- **Enum** — ローカルな列挙型定義
+- **State** — `@Published` で管理される状態変数
+- **Property** — 計算プロパティ、定数、その他プロパティ
+- **Dependency** — 依存性注入（他の ViewModel、Repository など）
+- **Initialization** — `init()` メソッド
+- **Action** — ユーザーアクション、業務ロジック
+- **Private** — プライベートメソッド、ヘルパーメソッド
+
+**例：**
+```swift
+@MainActor
+final class MapViewModel: ObservableObject {
+    // MARK: - Enum
+    enum SortOption { case byName, byDistance }
+
+    // MARK: - State
+    @Published var cities: [City] = []
+    @Published var selectedCityId: String?
+
+    // MARK: - Property
+    let minScale: CGFloat = 1.0
+    let maxScale: CGFloat = 5.0
+
+    // MARK: - Dependency
+    private let mapRepository: MapRepository
+
+    // MARK: - Initialization
+    init(mapRepository: MapRepository) {
+        self.mapRepository = mapRepository
+    }
+
+    // MARK: - Action
+    func playersInCity(_ cityId: String) -> [(id: String, role: PlayerRole)] {
+        // ...
+    }
+
+    // MARK: - Private
+    private func calculateDistance() {
+        // ...
+    }
+}
+```
+
 ### リファクタリング時の注意
 
 - **View と ViewModel は常に対で修正する** — View を分割したら、対応する ViewModel も一緒に確認・更新する

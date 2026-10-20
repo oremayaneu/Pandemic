@@ -1,9 +1,12 @@
 import SwiftUI
 
-struct EdgeLayer: View {
+struct EdgeLayerView: View {
     let cities: [City]
     let edges: [CityEdge]
     let converter: MapCoordinateConverter
+
+    /// エッジの色
+    private let color: Color = .white.opacity(0.3)
 
     /// 地図の左右端をまたぐ接続
     private let wrapAroundEdges: Set<String> = [
@@ -79,7 +82,7 @@ struct EdgeLayer: View {
 
                     context.stroke(
                         path,
-                        with: .color(.white),
+                        with: .color(color),
                         lineWidth: 2
                     )
                 }
@@ -131,7 +134,7 @@ struct EdgeLayer: View {
 
             context.stroke(
                 path,
-                with: .color(.white),
+                with: .color(color),
                 lineWidth: 2
             )
         }
