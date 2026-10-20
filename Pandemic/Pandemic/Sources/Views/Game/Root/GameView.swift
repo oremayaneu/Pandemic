@@ -9,30 +9,18 @@ struct GameView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 // 画面上部コンポーネント
-                HStack(alignment: .top, spacing: 20) {
-                    HStack(spacing: 6) {
-                        Image(.playerPiece)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 16)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("\(viewModel.currentPlayerID) のターン")
-                                .font(.caption)
-                                .foregroundColor(.white)
-                                .fontWeight(.bold)
-                            Text(viewModel.currentPlayerRole)
-                                .font(.caption2)
-                                .foregroundColor(.gray)
+                GeometryReader { geometry in
+                    let isHorizonLayout = geometry.size.width > 1000
+
+                    HStack(alignment: .top, spacing: 20) {
+                        CurrentPlayerView()
+                        Spacer()
+                        VirusCubeRemainingView()
+                        if isHorizonLayout { InfectionRateView() }
+                        VStack(alignment: .center) {
+                            InfectionDeckView()
+                            if !isHorizonLayout { InfectionRateView() }
                         }
-                    }
-                    .padding(12)
-                    .background(Color.gameBoardBackground.opacity(0.6))
-                    .cornerRadius(8)
-                    Spacer()
-                    VirusCubeRemainingView()
-                    VStack(alignment: .center) {
-                        InfectionDeckView()
-                        InfectionRateView()
                     }
                 }
 
@@ -44,24 +32,7 @@ struct GameView: View {
                     Spacer()
                     CuresFoundView()
                     PlayerCardDeckView()
-                    VStack(alignment: .leading) {
-                        Text("ゲームのターン")
-                            .foregroundColor(.white)
-                        Divider()
-                            .background(.white)
-                            .padding(.horizontal, -15) // paddingを5にするための調整
-                        Text("1. 4つのアクションを実行")
-                            .foregroundColor(.white)
-                        Text("2. プレイヤーカード2枚を引く\n  ・エピデミックの解決\n  ・手札を7枚以下にする")
-                            .foregroundColor(.white)
-                        Text("3. 感染の処理")
-                            .foregroundColor(.white)
-                    }
-                    .font(.caption)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 10)
-                    .frame(width: 200)
-                    .background(Color.gameBoardBackground.opacity(0.6))
+                    TurnDescriptionView()
                 }
             }
             .padding()
