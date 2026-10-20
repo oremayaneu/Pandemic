@@ -8,10 +8,19 @@ struct InfectionRateView: View {
             HStack(spacing: 8) {
                 ForEach(1...7, id: \.self) { position in
                     VStack(spacing: 2) {
-                        Circle()
-                            .stroke(Color.infectionTheme, lineWidth: 2)
-                            .fill(position == viewModel.infectionRatePosition ? .infectionTheme : .clear)
-                            .frame(width: 30, height: 30)
+                        ZStack {
+                            Circle()
+                                .stroke(Color.infectionTheme, lineWidth: 2)
+                                .fill(position == viewModel.infectionRatePosition ? .infectionTheme : .clear)
+                                .frame(width: 30, height: 30)
+
+                            if position == viewModel.infectionRatePosition {
+                                Image(.infectionRateIcon)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fit)
+                                    .frame(width: 28, height: 28)
+                            }
+                        }
                         Text("\([2, 2, 2, 3, 3, 4, 4][position - 1])")
                             .font(.caption)
                             .fontWeight(.bold)

@@ -88,7 +88,6 @@ MVVM とクリーンアーキテクチャの原則に基づいた設計を目指
 
 ### View 設計
 
-- 各 View には `#Preview` ブロックを含める
 - 依存性は `@ObservedObject` で ViewModel を受け取る
 - ファイルサイズは 200行以下を目指す
 
