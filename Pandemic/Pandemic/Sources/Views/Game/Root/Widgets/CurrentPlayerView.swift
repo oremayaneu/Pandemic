@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct CurrentPlayerView: View {
+    let player: Player?
+
     var body: some View {
         HStack(spacing: 6) {
             Image(.playerPiece)
@@ -8,11 +10,11 @@ struct CurrentPlayerView: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 0) {
-                Text("Player1 のターン")
+                Text("\(player?.name ?? "Unknown") のターン")
                     .font(.caption)
                     .foregroundColor(.white)
                     .fontWeight(.bold)
-                Text("科学者")
+                Text(player?.role.displayName ?? "")
                     .font(.caption2)
                     .foregroundColor(.gray)
             }

@@ -21,7 +21,7 @@ struct InfectionRateView: View {
                                     .frame(width: 28, height: 28)
                             }
                         }
-                        Text("\([2, 2, 2, 3, 3, 4, 4][position - 1])")
+                        Text("\(InfectionRateTable.rate(at: position))")
                             .font(.caption)
                             .fontWeight(.bold)
                             .foregroundColor(.white)
