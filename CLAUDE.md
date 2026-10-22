@@ -84,6 +84,8 @@ MVVM とクリーンアーキテクチャの原則に基づいた設計を目指
   - `@State` は View 内で使わない
   - `@ObservedObject` で ViewModel をバインド
   - ViewModel は `ObservableObject` を採用、`@Published` プロパティを定義
+- **`@Published` は自動的に MainThread で UI 更新するため、ViewModel クラスに `@MainActor` を付与する必要はない**
+  - バックグラウンドスレッドから `@Published` プロパティを更新する場合は `DispatchQueue.main.async` を使用
 - 例外なし
 
 ### View 設計

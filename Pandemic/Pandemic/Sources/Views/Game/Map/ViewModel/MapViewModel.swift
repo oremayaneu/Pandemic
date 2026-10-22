@@ -2,7 +2,6 @@ import Combine
 import Foundation
 import SwiftUI
 
-@MainActor
 final class MapViewModel: ObservableObject {
     // MARK: - State
 
@@ -20,28 +19,44 @@ final class MapViewModel: ObservableObject {
     let maxScale: CGFloat = 5.0
 
     var cities: [City] {
-        mapData.cities
+        mapRepository.getAllCities()
     }
 
     var edges: [CityEdge] {
-        mapData.edges
+        mapRepository.getAllEdges()
     }
 
     // MARK: - Dependency
 
-    private let mapData = MapDataLoader.loadMapData()
+    private let mapRepository: MapRepository
+    private let cityStateRepository: CityStateRepository
+    private let playerRepository: PlayerRepository
+    private let playerStateRepository: PlayerStateRepository
 
     // MARK: - Initialization
 
-    init() {
-        cityStates = Dictionary(
-            uniqueKeysWithValues: mapData.cities.map { city in
-                (city.id, CityState(cityId: city.id))
-            }
-        )
+    init(
+        mapRepository: MapRepository = MapRepository(),
+        cityStateRepository: CityStateRepository = CityStateRepository(),
+        playerRepository: PlayerRepository = PlayerRepository(),
+        playerStateRepository: PlayerStateRepository = PlayerStateRepository()
+    ) {
+        self.mapRepository = mapRepository
+        self.cityStateRepository = cityStateRepository
+        self.playerRepository = playerRepository
+        self.playerStateRepository = playerStateRepository
+
+        loadCityState()
+        players = playerRepository.load() ?? []
+        playerStates = playerStateRepository.load() ?? [:]
     }
 
     // MARK: - Action
+
+    func reload() {
+        loadCityState()
+        playerStates = playerStateRepository.load() ?? [:]
+    }
 
     /// 指定された都市にいるプレイヤーを取得する
     func playersInCity(_ cityId: String) -> [Player] {
@@ -145,6 +160,18 @@ final class MapViewModel: ObservableObject {
     }
 
     // MARK: - Private
+
+    private func loadCityState() {
+        if let loaded = cityStateRepository.load() {
+            cityStates = loaded
+        } else {
+            cityStates = Dictionary(
+                uniqueKeysWithValues: mapRepository.getAllCities().map { city in
+                    (city.id, CityState(cityId: city.id))
+                }
+            )
+        }
+    }
 
     private func clampedOffset(
         _ proposed: CGSize,

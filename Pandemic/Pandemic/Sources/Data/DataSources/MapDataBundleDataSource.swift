@@ -1,12 +1,7 @@
 import Foundation
 
-struct MapData: Codable {
-    let cities: [City]
-    let edges: [CityEdge]
-}
-
-struct MapDataLoader {
-    static func loadMapData() -> MapData {
+class MapDataBundleDataSource {
+    func loadMapData() -> MapData {
         guard let url = Bundle.main.url(forResource: "map_data", withExtension: "json") else {
             fatalError("map_data.json not found")
         }
@@ -22,4 +17,9 @@ struct MapDataLoader {
 
         return mapData
     }
+}
+
+struct MapData: Codable {
+    let cities: [City]
+    let edges: [CityEdge]
 }
