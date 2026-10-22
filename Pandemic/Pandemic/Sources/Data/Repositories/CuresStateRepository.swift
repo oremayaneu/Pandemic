@@ -1,10 +1,34 @@
+import Combine
 import Foundation
 
 class CuresStateRepository {
+    // MARK: - Property
+
+    private var cachedState: CuresState?
+
+    // MARK: - Publisher
+
+    private let stateSubject = CurrentValueSubject<CuresState?, Never>(nil)
+
+    var statePublisher: AnyPublisher<CuresState?, Never> {
+        stateSubject.eraseToAnyPublisher()
+    }
+
+    // MARK: - Dependency
+
     private let dataSource: UserDefaultsDataSource<CuresState>
+
+    // MARK: - Initialization
 
     init(dataSource: UserDefaultsDataSource<CuresState>? = nil) {
         self.dataSource = dataSource ?? UserDefaultsDataSource(key: "curesState")
+    }
+
+    // MARK: - Action
+
+    func updateCache(_ state: CuresState) {
+        cachedState = state
+        stateSubject.send(state)
     }
 
     func save(_ state: CuresState) {
@@ -12,10 +36,17 @@ class CuresStateRepository {
     }
 
     func load() -> CuresState? {
-        dataSource.load()
+        if let cached = cachedState {
+            return cached
+        }
+        let loaded = dataSource.load()
+        cachedState = loaded
+        return loaded
     }
 
     func delete() {
         dataSource.delete()
+        cachedState = nil
+        stateSubject.send(nil)
     }
 }

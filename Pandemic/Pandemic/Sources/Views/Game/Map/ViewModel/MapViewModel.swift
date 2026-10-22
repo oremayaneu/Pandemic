@@ -26,6 +26,26 @@ final class MapViewModel: ObservableObject {
         mapRepository.getAllEdges()
     }
 
+    // MARK: - Publisher
+
+    private func subscribeToCityStateChanges() {
+        cityStateRepository.statePublisher
+            .compactMap { $0 }
+            .assign(to: &$cityStates)
+    }
+
+    private func subscribeToPlayerChanges() {
+        playerRepository.statePublisher
+            .compactMap { $0 }
+            .assign(to: &$players)
+    }
+
+    private func subscribeToPlayerStateChanges() {
+        playerStateRepository.statePublisher
+            .compactMap { $0 }
+            .assign(to: &$playerStates)
+    }
+
     // MARK: - Dependency
 
     private let mapRepository: MapRepository
@@ -46,17 +66,16 @@ final class MapViewModel: ObservableObject {
         self.playerRepository = playerRepository
         self.playerStateRepository = playerStateRepository
 
-        loadCityState()
-        players = playerRepository.load() ?? []
-        playerStates = playerStateRepository.load() ?? [:]
+        loadCityStates()
+        loadPlayers()
+        loadPlayerStates()
+
+        subscribeToCityStateChanges()
+        subscribeToPlayerChanges()
+        subscribeToPlayerStateChanges()
     }
 
     // MARK: - Action
-
-    func reload() {
-        loadCityState()
-        playerStates = playerStateRepository.load() ?? [:]
-    }
 
     /// 指定された都市にいるプレイヤーを取得する
     func playersInCity(_ cityId: String) -> [Player] {
@@ -161,7 +180,7 @@ final class MapViewModel: ObservableObject {
 
     // MARK: - Private
 
-    private func loadCityState() {
+    private func loadCityStates() {
         if let loaded = cityStateRepository.load() {
             cityStates = loaded
         } else {
@@ -171,6 +190,14 @@ final class MapViewModel: ObservableObject {
                 }
             )
         }
+    }
+
+    private func loadPlayers() {
+        players = playerRepository.load() ?? []
+    }
+
+    private func loadPlayerStates() {
+        playerStates = playerStateRepository.load() ?? [:]
     }
 
     private func clampedOffset(

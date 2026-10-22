@@ -1,10 +1,34 @@
+import Combine
 import Foundation
 
 class InfectionCardDeckRepository {
+    // MARK: - Property
+
+    private var cachedDeck: InfectionCardDeck?
+
+    // MARK: - Publisher
+
+    private let stateSubject = CurrentValueSubject<InfectionCardDeck?, Never>(nil)
+
+    var statePublisher: AnyPublisher<InfectionCardDeck?, Never> {
+        stateSubject.eraseToAnyPublisher()
+    }
+
+    // MARK: - Dependency
+
     private let dataSource: UserDefaultsDataSource<InfectionCardDeck>
+
+    // MARK: - Initialization
 
     init(dataSource: UserDefaultsDataSource<InfectionCardDeck>? = nil) {
         self.dataSource = dataSource ?? UserDefaultsDataSource(key: "infectionCardDeck")
+    }
+
+    // MARK: - Action
+
+    func updateCache(_ deck: InfectionCardDeck) {
+        cachedDeck = deck
+        stateSubject.send(deck)
     }
 
     func save(_ deck: InfectionCardDeck) {
@@ -12,10 +36,17 @@ class InfectionCardDeckRepository {
     }
 
     func load() -> InfectionCardDeck? {
-        dataSource.load()
+        if let cached = cachedDeck {
+            return cached
+        }
+        let loaded = dataSource.load()
+        cachedDeck = loaded
+        return loaded
     }
 
     func delete() {
         dataSource.delete()
+        cachedDeck = nil
+        stateSubject.send(nil)
     }
 }
