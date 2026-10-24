@@ -13,7 +13,7 @@ struct GameView: View {
                     let isHorizonLayout = geometry.size.width > 1000
 
                     HStack(alignment: .top, spacing: 20) {
-                        CurrentPlayerView(player: viewModel.currentPlayer)
+                        CurrentPlayerView()
                         Spacer()
                         VirusCubeRemainingView()
                         if isHorizonLayout { InfectionRateView() }
@@ -32,7 +32,7 @@ struct GameView: View {
                     Spacer()
                     CuresFoundView()
                     PlayerCardDeckView()
-                    TurnDescriptionView(phase: viewModel.phase)
+                    TurnDescriptionView()
                 }
             }
             .padding(.horizontal)

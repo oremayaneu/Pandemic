@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TurnDescriptionView: View {
-    let phase: Phase
+    @StateObject private var viewModel = TurnDescriptionViewModel()
     @State private var isBlinking = false
 
     var body: some View {
@@ -10,13 +10,13 @@ struct TurnDescriptionView: View {
                 .foregroundColor(.white)
             Divider()
                 .background(.white)
-                .padding(.horizontal, -15) // paddingを5にするための調整
+                .padding(.horizontal, -15)
             Text("1. 4つのアクションを実行")
-                .foregroundColor(phase == .action ? (isBlinking ? .green : .white) : .white)
+                .foregroundColor(viewModel.phase == .action ? (isBlinking ? .green : .white) : .white)
             Text("2. プレイヤーカード2枚を引く\n  ・エピデミックの解決\n  ・手札を7枚以下にする")
-                .foregroundColor(phase == .cardDraw ? (isBlinking ? .green : .white) : .white)
+                .foregroundColor(viewModel.phase == .cardDraw ? (isBlinking ? .green : .white) : .white)
             Text("3. 感染の処理")
-                .foregroundColor(phase == .infection ? (isBlinking ? .green : .white) : .white)
+                .foregroundColor(viewModel.phase == .infection ? (isBlinking ? .green : .white) : .white)
         }
         .font(.caption)
         .padding(.horizontal, 20)
@@ -26,7 +26,7 @@ struct TurnDescriptionView: View {
         .onAppear {
             startBlinking()
         }
-        .onChange(of: phase) { _, _ in
+        .onChange(of: viewModel.phase) { _, _ in
             startBlinking()
         }
     }

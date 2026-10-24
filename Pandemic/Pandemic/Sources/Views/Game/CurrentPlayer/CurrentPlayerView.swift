@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CurrentPlayerView: View {
-    let player: Player?
+    @StateObject private var viewModel = CurrentPlayerViewModel()
 
     var body: some View {
         HStack(spacing: 6) {
@@ -10,11 +10,11 @@ struct CurrentPlayerView: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(player?.name ?? "Unknown") のターン")
+                Text("\(viewModel.currentPlayer?.name ?? "Unknown") のターン")
                     .font(.caption)
                     .foregroundColor(.white)
                     .fontWeight(.bold)
-                Text(player?.role.displayName ?? "")
+                Text(viewModel.currentPlayer?.role.displayName ?? "")
                     .font(.caption2)
                     .foregroundColor(.gray)
             }
