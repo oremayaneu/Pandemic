@@ -18,7 +18,7 @@ struct GameView: View {
                         VirusCubeRemainingView()
                         if isHorizonLayout { InfectionRateView() }
                         VStack(alignment: .center) {
-                            InfectionDeckView()
+                            InfectionCardDeckView()
                             if !isHorizonLayout { InfectionRateView() }
                         }
                     }

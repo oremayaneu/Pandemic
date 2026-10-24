@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct InfectionDeckView: View {
-    @StateObject private var viewModel = InfectionDeckViewModel()
+struct InfectionCardDeckView: View {
+    @StateObject private var viewModel = InfectionCardDeckViewModel()
 
     var body: some View {
         HStack(spacing: 20) {
@@ -39,5 +39,5 @@ struct InfectionDeckView: View {
 }
 
 #Preview {
-    InfectionDeckView()
+    InfectionCardDeckView()
 }
