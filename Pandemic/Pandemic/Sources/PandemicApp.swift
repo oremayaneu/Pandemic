@@ -4,7 +4,9 @@ import SwiftUI
 struct PandemicApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            NavigationStack {
+                StartView(viewModel: StartViewModel())
+            }
         }
     }
 }

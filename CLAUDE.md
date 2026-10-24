@@ -92,6 +92,8 @@ MVVM とクリーンアーキテクチャの原則に基づいた設計を目指
 
 - 依存性は `@ObservedObject` で ViewModel を受け取る
 - ファイルサイズは 200行以下を目指す
+- ボタン等のユーザーアクションから呼ぶ ViewModel のメソッドは `<機能>ButtonTapped()` と命名する
+  - 例：`startGameButtonTapped()`, `randomizeRolesButtonTapped()`
 
 ### ViewModel と Repository の構成
 
