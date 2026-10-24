@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-class StartViewModel: ObservableObject {
+final class StartViewModel: ObservableObject {
     // MARK: - Enum
 
     enum Difficulty: Hashable {
@@ -36,17 +36,50 @@ class StartViewModel: ObservableObject {
     private let playerRepository: PlayerRepository
     private let playerCardDeckRepository: PlayerCardDeckRepository
     private let infectionCardDeckRepository: InfectionCardDeckRepository
+    private let playerStateRepository: PlayerStateRepository
+    private let cityStateRepository: CityStateRepository
+    private let outbreakStateRepository: OutbreakStateRepository
+    private let infectionStateRepository: InfectionStateRepository
+    private let curesStateRepository: CuresStateRepository
+    private let currentTurnRepository: CurrentTurnRepository
+    private let mapRepository: MapRepository
+    private let saveGameStateUseCase: SaveGameStateUseCase
 
     // MARK: - Initialization
 
     init(
         playerRepository: PlayerRepository? = nil,
         playerCardDeckRepository: PlayerCardDeckRepository? = nil,
-        infectionCardDeckRepository: InfectionCardDeckRepository? = nil
+        infectionCardDeckRepository: InfectionCardDeckRepository? = nil,
+        playerStateRepository: PlayerStateRepository? = nil,
+        cityStateRepository: CityStateRepository? = nil,
+        outbreakStateRepository: OutbreakStateRepository? = nil,
+        infectionStateRepository: InfectionStateRepository? = nil,
+        curesStateRepository: CuresStateRepository? = nil,
+        currentTurnRepository: CurrentTurnRepository? = nil,
+        mapRepository: MapRepository? = nil
     ) {
         self.playerRepository = playerRepository ?? PlayerRepository()
         self.playerCardDeckRepository = playerCardDeckRepository ?? PlayerCardDeckRepository()
         self.infectionCardDeckRepository = infectionCardDeckRepository ?? InfectionCardDeckRepository()
+        self.playerStateRepository = playerStateRepository ?? PlayerStateRepository()
+        self.cityStateRepository = cityStateRepository ?? CityStateRepository()
+        self.outbreakStateRepository = outbreakStateRepository ?? OutbreakStateRepository()
+        self.infectionStateRepository = infectionStateRepository ?? InfectionStateRepository()
+        self.curesStateRepository = curesStateRepository ?? CuresStateRepository()
+        self.currentTurnRepository = currentTurnRepository ?? CurrentTurnRepository()
+        self.mapRepository = mapRepository ?? MapRepository()
+
+        self.saveGameStateUseCase = SaveGameStateUseCase(
+            playerCardDeckRepository: self.playerCardDeckRepository,
+            infectionCardDeckRepository: self.infectionCardDeckRepository,
+            playerStateRepository: self.playerStateRepository,
+            cityStateRepository: self.cityStateRepository,
+            outbreakStateRepository: self.outbreakStateRepository,
+            infectionStateRepository: self.infectionStateRepository,
+            curesStateRepository: self.curesStateRepository,
+            currentTurnRepository: self.currentTurnRepository
+        )
 
         checkGameInProgress()
     }
@@ -89,11 +122,28 @@ class StartViewModel: ObservableObject {
     }
 
     func resumeGameButtonTapped() {
-        // TODO: セーブデータを読み込んでゲーム再開
         isNavigatingToGame = true
     }
 
+    func getSaveGameInfo() -> (playerCount: Int, currentTurn: String, outbreakCount: Int)? {
+        guard let playerStates = playerStateRepository.load() else { return nil }
+        guard let currentTurn = currentTurnRepository.load() else { return nil }
+        guard let outbreakState = outbreakStateRepository.load() else { return nil }
+
+        let playerCount = playerStates.count
+        let currentPlayerName = currentTurn.currentPlayerId
+        let outbreakCount = outbreakState.outbreakCount
+
+        return (playerCount: playerCount, currentTurn: currentPlayerName, outbreakCount: outbreakCount)
+    }
+
     // MARK: - Private
+
+    private func checkGameInProgress() {
+        let hasCurrentTurn = currentTurnRepository.load() != nil
+        let hasPlayerStates = playerStateRepository.load() != nil
+        hasGameInProgress = hasCurrentTurn && hasPlayerStates
+    }
 
     private func assignRandomRoles(for count: Int) {
         var availableRoles = PlayerRole.allCases
@@ -120,23 +170,202 @@ class StartViewModel: ObservableObject {
     }
 
     private func initializeGame(playerCount: Int, roles: [PlayerRole], difficulty: Difficulty) {
-        // TODO: 全てのDBを初期化
+        assert(playerCount >= 2 && playerCount <= 4, "Invalid player count")
+        assert(roles.count == playerCount && allRolesAreUnique(roles), "Invalid roles")
 
-        var players: [Player] = []
-        for (index, role) in roles.enumerated() {
-            let player = Player(id: String("Player\(index + 1)"), role: role)
-            players.append(player)
-        }
-
-        playerRepository.save(players)
-
-        // TODO: プレイヤーカードデッキ初期化
-        // TODO: 感染カードデッキ初期化
-        // TODO: 初期感染処理
+        clearAllRepositories()
+        setupBoard()
+        setupInitialInfection()
+        buildPlayerCardDeck()
+        setupPlayersAndFirstPlayer()
+        saveGameStateUseCase.execute()
     }
 
-    private func checkGameInProgress() {
-        // TODO: ゲーム状態がUserDefaultsに保存されているかチェック
-        hasGameInProgress = false
+    // MARK: - Setup Steps
+
+    private func clearAllRepositories() {
+        playerRepository.delete()
+        playerCardDeckRepository.delete()
+        infectionCardDeckRepository.delete()
+        playerStateRepository.delete()
+        cityStateRepository.delete()
+        outbreakStateRepository.delete()
+        infectionStateRepository.delete()
+        curesStateRepository.delete()
+        currentTurnRepository.delete()
+    }
+
+    private func setupBoard() {
+        // OutbreakState = 0
+        let outbreakState = OutbreakState(outbreakCount: 0)
+        outbreakStateRepository.updateCache(outbreakState)
+
+        // InfectionState = 位置1（2枚引く）
+        let infectionState = InfectionState(infectionRatePosition: 1)
+        infectionStateRepository.updateCache(infectionState)
+
+        // 全都市のキューブ・治療薬初期化 & アトランタに研究施設
+        setupCitiesAndCures()
+    }
+
+    private func setupCitiesAndCures() {
+        let allCities = mapRepository.getAllCities()
+
+        var cityStates: [String: CityState] = [:]
+        for city in allCities {
+            var cityState = CityState(cityId: city.id)
+            if city.id == "atlanta" {
+                cityState.hasResearchStation = true
+            }
+            cityStates[city.id] = cityState
+        }
+
+        cityStateRepository.updateCache(cityStates)
+
+        let curesState = CuresState()
+        curesStateRepository.updateCache(curesState)
+    }
+
+    private func setupInitialInfection() {
+        // 感染カード48枚シャッフル
+        let allCities = mapRepository.getAllCities()
+        var infectionCards = allCities.map { $0.id }.shuffled()
+
+        // 初期感染3ラウンド（3→2→1個）
+        var cityStatesToUpdate = cityStateRepository.load() ?? [:]
+        var drawnCards: [String] = []
+
+        for round in 1...3 {
+            let cubeCount = 4 - round
+            for _ in 0..<3 {
+                guard !infectionCards.isEmpty else {
+                    assertionFailure("Not enough infection cards")
+                    return
+                }
+
+                let cityId = infectionCards.removeFirst()
+                drawnCards.append(cityId)
+
+                if var cityState = cityStatesToUpdate[cityId] {
+                    let currentCubes = cityState.cubes[.blue, default: 0] +
+                                      cityState.cubes[.yellow, default: 0] +
+                                      cityState.cubes[.black, default: 0] +
+                                      cityState.cubes[.red, default: 0]
+                    assert(currentCubes + cubeCount <= 3, "City cube limit exceeded")
+
+                    let city = allCities.first { $0.id == cityId }
+                    let color = city?.color ?? .blue
+                    cityState.cubes[color, default: 0] += cubeCount
+                    cityStatesToUpdate[cityId] = cityState
+                }
+            }
+        }
+
+        cityStateRepository.updateCache(cityStatesToUpdate)
+
+        // 感染捨て札へ9枚配置 & デッキに残り39枚配置
+        let infectionDeck = InfectionCardDeck(
+            drawPile: infectionCards,
+            discardPile: drawnCards
+        )
+        infectionCardDeckRepository.updateCache(infectionDeck)
+    }
+
+    private func buildPlayerCardDeck() {
+        let allCities = mapRepository.getAllCities()
+        let selectedPlayerCount = selectedPlayerCount ?? 2
+        let difficulty = selectedDifficulty ?? .standard
+
+        // 都市カード48枚 + イベントカード5枚をシャッフル
+        var cards: [String] = allCities.map { $0.id }
+        cards.append(contentsOf: ["event_airlift", "event_government_grant", "event_forecast",
+                                   "event_resilient_population", "event_one_quiet_night"])
+        cards.shuffle()
+
+        // 初期手札を配布
+        let handSize = selectedPlayerCount == 2 ? 4 : (selectedPlayerCount == 3 ? 3 : 2)
+        var playerHands: [String: [String]] = [:]
+        for i in 0..<selectedPlayerCount {
+            let playerId = "Player\(i + 1)"
+            var hand: [String] = []
+            for _ in 0..<handSize {
+                if !cards.isEmpty {
+                    hand.append(cards.removeFirst())
+                }
+            }
+            playerHands[playerId] = hand
+        }
+
+        // 残りカードをエピデミック枚数と同数の束に均等分割
+        let epidemicCount = difficulty.epidemicCardCount
+        var bundles: [[String]] = Array(repeating: [], count: epidemicCount)
+        var bundleIndex = 0
+        while !cards.isEmpty {
+            bundles[bundleIndex].append(cards.removeFirst())
+            bundleIndex = (bundleIndex + 1) % epidemicCount
+        }
+
+        // 各束にエピデミック1枚を追加してシャッフル
+        var playerDeck: [String] = []
+        let epidemicCards = (1...epidemicCount).map { "epidemic_\($0)" }
+
+        for (index, var bundle) in bundles.enumerated() {
+            bundle.append(epidemicCards[index])
+            bundle.shuffle()
+            playerDeck.append(contentsOf: bundle)
+        }
+
+        // プレイヤーカード保存
+        let playerCardDeck = PlayerCardDeck(drawPile: playerDeck, discardPile: [])
+        playerCardDeckRepository.updateCache(playerCardDeck)
+
+        // プレイヤーの手札を PlayerStateRepository に保存
+        var playerStates: [String: PlayerState] = [:]
+        for (playerId, hand) in playerHands {
+            playerStates[playerId] = PlayerState(playerId: playerId, hand: hand, currentCityId: "")
+        }
+        playerStateRepository.updateCache(playerStates)
+    }
+
+    private func setupPlayersAndFirstPlayer() {
+        let selectedPlayerCount = selectedPlayerCount ?? 2
+
+        // 全駒をアトランタに配置
+        var playerStates = playerStateRepository.load() ?? [:]
+        for i in 0..<selectedPlayerCount {
+            let playerId = "Player\(i + 1)"
+            if var playerState = playerStates[playerId] {
+                playerState.currentCityId = "atlanta"
+                playerStates[playerId] = playerState
+            }
+        }
+        playerStateRepository.updateCache(playerStates)
+
+        // 先手決定
+        let firstPlayerId = determineFirstPlayer()
+        let currentTurn = CurrentTurn(
+            currentPlayerId: firstPlayerId,
+            phase: .action,
+            actionCount: 4
+        )
+        currentTurnRepository.updateCache(currentTurn)
+
+        // プレイヤー情報を保存
+        savePlayerRepository()
+    }
+
+    private func determineFirstPlayer() -> String {
+        // RULES.md §3.4: 初期手札の都市カードで最大人口値を持つプレイヤーが先手
+        // City モデルに人口データがないため、選択順序（selectedRoles の順番）で決定
+        return "Player1"
+    }
+
+    private func savePlayerRepository() {
+        var players: [Player] = []
+        for (index, role) in selectedRoles.enumerated() {
+            let player = Player(id: "Player\(index + 1)", role: role)
+            players.append(player)
+        }
+        playerRepository.save(players)
     }
 }

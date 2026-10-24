@@ -5,27 +5,54 @@ struct ResumeGameView: View {
 
     var body: some View {
         VStack(spacing: 40) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("セーブデータ")
-                            .font(.headline)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("セーブデータ")
+                    .font(.headline)
 
-                        // TODO: セーブデータがある場合は表示
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("セーブデータがありません")
-                                .font(.subheadline)
+                if let saveInfo = viewModel.getSaveGameInfo() {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("プレイヤー数")
                                 .foregroundColor(.gray)
+                            Spacer()
+                            Text("\(saveInfo.playerCount)人")
+                                .fontWeight(.semibold)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .background(Color(uiColor: .systemGray6))
-                        .cornerRadius(8)
+
+                        HStack {
+                            Text("現在のプレイヤー")
+                                .foregroundColor(.gray)
+                            Spacer()
+                            Text(saveInfo.currentTurn)
+                                .fontWeight(.semibold)
+                        }
+
+                        HStack {
+                            Text("アウトブレイク")
+                                .foregroundColor(.gray)
+                            Spacer()
+                            Text("\(saveInfo.outbreakCount)/8")
+                                .fontWeight(.semibold)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .background(Color(uiColor: .systemGray6))
+                    .cornerRadius(8)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("セーブデータがありません")
+                            .font(.subheadline)
+                            .foregroundColor(.gray)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .background(Color(uiColor: .systemGray6))
+                    .cornerRadius(8)
                 }
-                .padding()
             }
-            .frame(maxHeight: .infinity)
+
+            Spacer()
 
             Button(action: {
                 viewModel.resumeGameButtonTapped()
@@ -38,10 +65,7 @@ struct ResumeGameView: View {
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
-            .disabled(true)
-            .fullScreenCover(isPresented: $viewModel.isNavigatingToGame) {
-                GameView()
-            }
+            .disabled(!viewModel.hasGameInProgress)
         }
         .padding()
         .foregroundColor(.white)

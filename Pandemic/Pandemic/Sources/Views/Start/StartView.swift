@@ -36,6 +36,9 @@ struct StartView: View {
             RoleDescriptionsPanel()
                 .presentationDetents([.fraction(0.5), .large])
         }
+        .fullScreenCover(isPresented: $viewModel.isNavigatingToGame) {
+            GameView()
+        }
     }
 }
 

@@ -136,9 +136,6 @@ struct NewGameView: View {
                     .cornerRadius(8)
             }
             .disabled(!viewModel.isReadyToStart)
-            .fullScreenCover(isPresented: $viewModel.isNavigatingToGame) {
-                GameView()
-            }
         }
         .padding()
         .foregroundColor(.white)
