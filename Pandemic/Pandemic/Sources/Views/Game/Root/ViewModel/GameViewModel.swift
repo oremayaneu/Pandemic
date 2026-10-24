@@ -8,6 +8,7 @@ class GameViewModel: ObservableObject {
     @Published var showPlayerInfo: Bool = false
     @Published var showExitConfirmation: Bool = false
     @Published var currentPlayer: Player?
+    @Published var phase: Phase = .action
 
     // MARK: - Publisher
 
@@ -23,6 +24,12 @@ class GameViewModel: ObservableObject {
                     .eraseToAnyPublisher()
             }
             .assign(to: &$currentPlayer)
+    }
+
+    private func subscribeToPhaseChanges() {
+        currentTurnRepository.statePublisher
+            .compactMap { $0?.phase }
+            .assign(to: &$phase)
     }
 
     // MARK: - Dependency
@@ -46,5 +53,6 @@ class GameViewModel: ObservableObject {
         }
 
         subscribeToCurrentTurnChanges()
+        subscribeToPhaseChanges()
     }
 }

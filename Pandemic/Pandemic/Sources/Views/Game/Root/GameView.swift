@@ -32,7 +32,7 @@ struct GameView: View {
                     Spacer()
                     CuresFoundView()
                     PlayerCardDeckView()
-                    TurnDescriptionView()
+                    TurnDescriptionView(phase: viewModel.phase)
                 }
             }
             .padding(.horizontal)
