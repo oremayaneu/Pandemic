@@ -31,6 +31,10 @@ struct PlayerCityCardView: View {
             }
         }
         .frame(width: 100, height: 150)
+        .overlay {
+            Rectangle()
+                .stroke(.gray, lineWidth: 1)
+        }
     }
 
     private var headerView: some View {

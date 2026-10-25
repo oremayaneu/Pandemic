@@ -6,10 +6,6 @@ struct PlayerEpidemicCardView: View {
             Image(.epidemicCard)
                 .resizable()
                 .scaledToFit()
-                .overlay {
-                    Rectangle()
-                        .stroke(.gray, lineWidth: 1)
-                }
             VStack {
                 HStack(spacing: 4) {
                     Image(systemName: "exclamationmark.triangle")
@@ -58,6 +54,10 @@ struct PlayerEpidemicCardView: View {
             .padding(.vertical, 15)
         }
         .frame(width: 100, height: 150)
+        .overlay {
+            Rectangle()
+                .stroke(.gray, lineWidth: 1)
+        }
     }
 }
 

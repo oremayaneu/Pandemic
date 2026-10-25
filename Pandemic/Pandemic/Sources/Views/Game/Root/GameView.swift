@@ -4,67 +4,72 @@ struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
     @Environment(\.dismiss) var dismiss
 
+    @State private var lastOffsetY: CGFloat = 360
+    @State private var bottomSheetOffset: CGFloat = 360
+    let bottomSheetHeight: CGFloat = 400
+    let barSheetHeight: CGFloat = 40
+
     var body: some View {
         NavigationStack {
-            ZStack {
-                MapView()
+            GeometryReader { screenGeometry in
+                ZStack(alignment: .bottom) {
+                    ZStack(alignment: .center) {
+                        MapView()
 
-                VStack(alignment: .leading, spacing: 0) {
-                    // 画面上部コンポーネント
-                    GeometryReader { geometry in
-                        let isHorizonLayout = geometry.size.width > 1000
+                        VStack(alignment: .leading, spacing: 0) {
+                            // 画面上部コンポーネント
+                            GeometryReader { geometry in
+                                let isHorizonLayout = geometry.size.width > 1000
 
-                        HStack(alignment: .top, spacing: 20) {
-                            CurrentPlayerView()
-                            Spacer()
-                            VirusCubeRemainingView()
-                            if isHorizonLayout { InfectionRateView() }
-                            VStack(alignment: .center) {
-                                InfectionCardDeckView()
-                                if !isHorizonLayout { InfectionRateView() }
+                                HStack(alignment: .top, spacing: 20) {
+                                    CurrentPlayerView()
+                                    Spacer()
+                                    VirusCubeRemainingView()
+                                    if isHorizonLayout { InfectionRateView() }
+                                    VStack(alignment: .center) {
+                                        InfectionCardDeckView()
+                                        if !isHorizonLayout { InfectionRateView() }
+                                    }
+                                }
                             }
-                        }
-                    }
-
-                    Spacer()
-
-                    // 画面下部コンポーネント
-                    HStack(alignment: .bottom, spacing: 20) {
-                        OutbreakView()
-                        Spacer()
-                        CuresFoundView()
-                        PlayerCardDeckView()
-                        TurnDescriptionView()
-                    }
-                }
-                .padding(.horizontal)
-
-                if viewModel.showPlayerInfo {
-                    VStack {
-                        HStack {
-                            Text("プレイヤー情報")
-                                .font(.headline)
-                                .fontWeight(.bold)
 
                             Spacer()
 
-                            Button(action: { viewModel.showPlayerInfo = false }) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.title2)
-                                    .foregroundColor(.gray)
+                            // 画面下部コンポーネント
+                            HStack(alignment: .bottom, spacing: 20) {
+                                OutbreakView()
+                                Spacer()
+                                CuresFoundView()
+                                PlayerCardDeckView()
+                                TurnDescriptionView()
                             }
+                            .padding(.bottom, barSheetHeight + 5)
                         }
-                        .padding(12)
-                        .background(Color.white)
-
-                        PlayerCardsAreaView()
-                            .frame(maxHeight: .infinity)
+                        .padding(.horizontal)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.white)
-                    .cornerRadius(12)
-                    .padding(12)
+
+                    // BottomSheet
+                    ActionBottomSheetView()
+                        .frame(height: bottomSheetHeight)
+                        .cornerRadius(12)
+                        .shadow(radius: 5)
+                        .offset(y: bottomSheetOffset)
+                        .gesture(
+                            DragGesture().onChanged { value in
+                                let newOffset = lastOffsetY
+                                + value.translation.height
+
+                                bottomSheetOffset = min(
+                                    max(newOffset, 0),
+                                    bottomSheetHeight - barSheetHeight
+                                )
+                            }
+                                .onEnded { _ in
+                                    lastOffsetY = bottomSheetOffset
+                                }
+                        )
                 }
+                .ignoresSafeArea(edges: .bottom)
             }
             .toolbar {
 #if os(iOS)
@@ -75,14 +80,8 @@ struct GameView: View {
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        Button(action: {}) {
-                            Image(systemName: "questionmark.circle.fill")
-                        }
-
-                        Button(action: { viewModel.showPlayerInfo = true }) {
-                            Image(systemName: "person.2.fill")
-                        }
+                    Button(action: {}) {
+                        Image(systemName: "questionmark.circle.fill")
                     }
                 }
 #else
@@ -93,14 +92,8 @@ struct GameView: View {
                 }
 
                 ToolbarItem(placement: .automatic) {
-                    HStack(spacing: 12) {
-                        Button(action: {}) {
-                            Image(systemName: "questionmark.circle.fill")
-                        }
-
-                        Button(action: { viewModel.showPlayerInfo = true }) {
-                            Image(systemName: "person.2.fill")
-                        }
+                    Button(action: {}) {
+                        Image(systemName: "questionmark.circle.fill")
                     }
                 }
 #endif

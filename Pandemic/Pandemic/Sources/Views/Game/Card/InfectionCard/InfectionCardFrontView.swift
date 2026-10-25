@@ -96,11 +96,11 @@ struct InfectionCardView: View {
                 .padding(10)
             }
         }
+        .frame(width: 150, height: 100)
         .overlay {
             Rectangle()
-                .stroke(city.color.swiftUIColor.opacity(0.75), lineWidth: 2)
+                .stroke(.gray, lineWidth: 1)
         }
-        .frame(width: 150, height: 100)
     }
 }
 

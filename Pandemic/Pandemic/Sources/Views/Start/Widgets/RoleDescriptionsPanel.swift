@@ -27,7 +27,7 @@ struct RoleDescriptionsPanel: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
-                        .background(Color(uiColor: .systemGray6))
+                        .background(Color.gray.opacity(0.2))
                         .cornerRadius(8)
                     }
                 }

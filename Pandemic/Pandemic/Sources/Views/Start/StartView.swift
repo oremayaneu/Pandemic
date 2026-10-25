@@ -16,7 +16,9 @@ struct StartView: View {
                 }
         }
         .navigationTitle("パンデミック")
+#if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+#endif
         .toolbar {
 #if os(iOS)
             ToolbarItem(placement: .topBarTrailing) {
@@ -36,9 +38,15 @@ struct StartView: View {
             RoleDescriptionsPanel()
                 .presentationDetents([.fraction(0.5), .large])
         }
+#if os(iOS)
         .fullScreenCover(isPresented: $viewModel.isNavigatingToGame) {
             GameView()
         }
+#else
+        .navigationDestination(isPresented: $viewModel.isNavigatingToGame) {
+            GameView()
+        }
+#endif
     }
 }
 

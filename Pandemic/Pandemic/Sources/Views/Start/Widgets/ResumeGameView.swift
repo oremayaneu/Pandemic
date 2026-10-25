@@ -37,7 +37,7 @@ struct ResumeGameView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
-                    .background(Color(uiColor: .systemGray6))
+                    .background(Color.gray.opacity(0.2))
                     .cornerRadius(8)
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
@@ -47,7 +47,7 @@ struct ResumeGameView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
-                    .background(Color(uiColor: .systemGray6))
+                    .background(Color.gray.opacity(0.2))
                     .cornerRadius(8)
                 }
             }
@@ -61,7 +61,7 @@ struct ResumeGameView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.blue)
+                    .background(viewModel.hasGameInProgress ? Color.blue : Color.gray)
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }

@@ -1,11 +1,17 @@
 import SwiftUI
 
 enum Event: String, Codable {
-    case airlift
-    case governmentGrant
-    case forecast
-    case resilientPopulation
-    case oneQuietNight
+    case airlift = "airlift"
+    case governmentGrant = "government_grant"
+    case forecast = "forecast"
+    case resilientPopulation = "resilient_population"
+    case oneQuietNight = "one_quiet_night"
+
+    static func from(_ string: String) -> Event? {
+        let string = string.replacingOccurrences(of: "event_", with: "")
+        print(string)
+        return Event(rawValue: string)
+    }
 
     var title: String {
         switch self {
@@ -34,6 +40,21 @@ enum Event: String, Codable {
             return "感染カードの捨て札からカード1枚を取り、そのカードをゲームから取り除く。このカードは、エピデミック時の「感染」と「度合いの増加」ステップの間に使用することができる。"
         case .oneQuietNight:
             return "次の「感染の処理」フェイズを実行しない(感染カードを引かなくてよい)。"
+        }
+    }
+
+    var imageResource: ImageResource {
+        switch self {
+        case .airlift:
+            return .eventAirlift
+        case .governmentGrant:
+            return .eventGovernmentGrant
+        case .forecast:
+            return .eventForecast
+        case .resilientPopulation:
+            return .eventResilientPopulation
+        case .oneQuietNight:
+            return .eventOneQuietNight
         }
     }
 }
