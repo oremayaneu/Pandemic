@@ -117,21 +117,21 @@
       "nameJa": "リマ",
       "color": "yellow",
       "x": 0.26,
-      "y": 0.7
+      "y": 0.68
     },
     {
       "id": "santiago",
       "nameJa": "サンティアゴ",
       "color": "yellow",
-      "x": 0.28,
-      "y": 0.88
+      "x": 0.27,
+      "y": 0.84
     },
     {
       "id": "buenos_aires",
       "nameJa": "ブエノスアイレス",
       "color": "yellow",
-      "x": 0.33,
-      "y": 0.77
+      "x": 0.31,
+      "y": 0.76
     },
     {
       "id": "sao_paulo",
@@ -333,8 +333,8 @@
       "id": "sydney",
       "nameJa": "シドニー",
       "color": "red",
-      "x": 0.9,
-      "y": 0.77
+      "x": 0.91,
+      "y": 0.76
     }
   ],
   "edges": [

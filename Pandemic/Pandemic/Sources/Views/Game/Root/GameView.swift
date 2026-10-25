@@ -4,10 +4,10 @@ struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
     @Environment(\.dismiss) var dismiss
 
-    @State private var lastOffsetY: CGFloat = 360
-    @State private var bottomSheetOffset: CGFloat = 360
+    @State private var lastOffsetY: CGFloat = 330
+    @State private var bottomSheetOffset: CGFloat = 330
     let bottomSheetHeight: CGFloat = 400
-    let barSheetHeight: CGFloat = 40
+    let barSheetHeight: CGFloat = 70
 
     var body: some View {
         NavigationStack {
@@ -15,6 +15,7 @@ struct GameView: View {
                 ZStack(alignment: .bottom) {
                     ZStack(alignment: .center) {
                         MapView()
+                            .padding(.bottom, 30)
 
                         VStack(alignment: .leading, spacing: 0) {
                             // 画面上部コンポーネント
