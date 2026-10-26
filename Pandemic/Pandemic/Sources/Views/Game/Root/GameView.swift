@@ -56,15 +56,15 @@ struct GameView: View {
                         .shadow(radius: 5)
                         .offset(y: bottomSheetOffset)
                         .gesture(
-                            DragGesture().onChanged { value in
-                                let newOffset = lastOffsetY
-                                + value.translation.height
+                            DragGesture()
+                                .onChanged { value in
+                                    let newOffset = lastOffsetY + value.translation.height
 
-                                bottomSheetOffset = min(
-                                    max(newOffset, 0),
-                                    bottomSheetHeight - barSheetHeight
-                                )
-                            }
+                                    bottomSheetOffset = min(
+                                        max(newOffset, 0),
+                                        bottomSheetHeight - barSheetHeight
+                                    )
+                                }
                                 .onEnded { _ in
                                     lastOffsetY = bottomSheetOffset
                                 }

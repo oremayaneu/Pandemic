@@ -7,13 +7,10 @@ struct ActionBottomSheetView: View {
     var body: some View {
         VStack(spacing: 0) {
             // ドラッグハンドル
-            VStack {
-                Capsule()
-                    .fill(Color.gray.opacity(0.5))
-                    .frame(width: 40, height: 5)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 16)
+            Capsule()
+                .fill(Color.gray.opacity(0.5))
+                .frame(width: 40, height: 5)
+                .padding(.vertical, 5)
 
             TabView {
                 PlayerActionAreaView(viewModel: playerActionViewModel)

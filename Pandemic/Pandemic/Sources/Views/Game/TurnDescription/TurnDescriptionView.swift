@@ -20,7 +20,7 @@ struct TurnDescriptionView: View {
         }
         .font(.caption)
         .padding(.horizontal, 20)
-        .padding(.top, 10)
+        .padding(.vertical, 5)
         .frame(width: 200)
         .background(Color.gameBoardBackground.opacity(0.6))
         .onAppear {
