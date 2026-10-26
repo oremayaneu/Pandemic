@@ -346,7 +346,7 @@ final class StartViewModel: ObservableObject {
         let currentTurn = CurrentTurn(
             currentPlayerId: firstPlayerId,
             phase: .action,
-            actionCount: 4
+            actionCount: 1
         )
         currentTurnRepository.updateCache(currentTurn)
 

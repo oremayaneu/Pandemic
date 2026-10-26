@@ -4,9 +4,9 @@ struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
     @Environment(\.dismiss) var dismiss
 
-    @State private var lastOffsetY: CGFloat = 330
-    @State private var bottomSheetOffset: CGFloat = 330
-    let bottomSheetHeight: CGFloat = 400
+    @State private var lastOffsetY: CGFloat = 200
+    @State private var bottomSheetOffset: CGFloat = 200
+    let bottomSheetHeight: CGFloat = 270
     let barSheetHeight: CGFloat = 70
 
     var body: some View {
