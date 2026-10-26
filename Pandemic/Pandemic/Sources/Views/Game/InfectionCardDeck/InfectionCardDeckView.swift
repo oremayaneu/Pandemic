@@ -5,31 +5,33 @@ struct InfectionCardDeckView: View {
 
     var body: some View {
         HStack(spacing: 20) {
-            ZStack {
+            ZStack(alignment: .bottomTrailing) {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.infectionBackground.opacity(0.6))
                 RoundedRectangle(cornerRadius: 4)
                     .stroke(Color.infectionTheme, lineWidth: 2)
-                VStack(spacing: 2) {
-                    Text("感染カード")
-                    Text("山札置き場")
-                    Text("\(viewModel.deckCount)枚")
-                        .fontWeight(.bold)
-                }
+
+                if viewModel.drawPileCount > 0 { InfectionCardBackView() }
+
+                Text("x\(viewModel.drawPileCount)")
+                    .fontWeight(.bold)
+                    .padding(.horizontal, 5)
+                    .background(.black.opacity(0.5))
             }
             .frame(width: 150, height: 100)
 
-            ZStack {
+            ZStack(alignment: .bottomTrailing) {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.infectionBackground.opacity(0.6))
                 RoundedRectangle(cornerRadius: 4)
                     .stroke(Color.infectionTheme, lineWidth: 2)
-                VStack(spacing: 2) {
-                    Text("感染カード")
-                    Text("捨て札置き場")
-                    Text("\(viewModel.discardPileCount)枚")
-                        .fontWeight(.bold)
-                }
+
+                if viewModel.discardPileCount > 0 { InfectionCardFrontView(cityId: viewModel.discardPileIDs.last!) }
+
+                Text("x\(viewModel.discardPileCount)")
+                    .fontWeight(.bold)
+                    .padding(.horizontal, 5)
+                    .background(.black.opacity(0.5))
             }
             .frame(width: 150, height: 100)
         }

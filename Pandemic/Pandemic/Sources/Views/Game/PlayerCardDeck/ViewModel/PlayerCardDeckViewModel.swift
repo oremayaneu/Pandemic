@@ -4,19 +4,35 @@ import Foundation
 class PlayerCardDeckViewModel: ObservableObject {
     // MARK: - State
 
-    @Published var deckCount: Int = 0
-    @Published var discardPileCount: Int = 0
+    @Published var drawPileIDs: [String] = []
+    @Published var discardPileIDs: [String] = []
+
+    // MARK: - Property
+
+    var drawPileCount: Int {
+        drawPileIDs.count
+    }
+
+    var discardPileCount: Int {
+        discardPileIDs.count
+    }
+
+    var discardCards: [PlayerCard] {
+        discardPileIDs.map {
+            PlayerCard(id: $0)
+        }
+    }
 
     // MARK: - Publisher
 
     private func subscribeToPlayerCardDeckChanges() {
         playerCardDeckRepository.statePublisher
-            .compactMap { $0?.drawPile.count }
-            .assign(to: &$deckCount)
+            .compactMap { $0?.drawPile }
+            .assign(to: &$drawPileIDs)
 
         playerCardDeckRepository.statePublisher
-            .compactMap { $0?.discardPile.count }
-            .assign(to: &$discardPileCount)
+            .compactMap { $0?.discardPile }
+            .assign(to: &$discardPileIDs)
     }
 
     // MARK: - Dependency
@@ -29,8 +45,8 @@ class PlayerCardDeckViewModel: ObservableObject {
         self.playerCardDeckRepository = playerCardDeckRepository ?? PlayerCardDeckRepository()
 
         if let loaded = self.playerCardDeckRepository.load() {
-            deckCount = loaded.drawPile.count
-            discardPileCount = loaded.discardPile.count
+            drawPileIDs = loaded.drawPile
+            discardPileIDs = loaded.discardPile
         }
 
         subscribeToPlayerCardDeckChanges()
