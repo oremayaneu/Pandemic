@@ -10,8 +10,7 @@ struct CityNodeView: View {
     }
 
     private var anglePerCube: CGFloat {
-        guard totalCubes > 1 else { return 0 }
-        return 180 / CGFloat(totalCubes - 1)
+        return 45
     }
 
     private var color: Color {
@@ -83,21 +82,21 @@ struct CityNodeView: View {
                 Image(.researchStation)
                     .resizable()
                     .frame(width: 30, height: 30)
-                    .offset(y: 5)
+                    .offset(y: 7)
             }
 
             // プレイヤー駒（ノードに重ねる）
             if !playersInCity.isEmpty {
-                HStack(spacing: 2) {
+                HStack(spacing: -5) {
                     ForEach(playersInCity) { player in
                         Image(.playerPiece)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                            .frame(width: 14)
+                            .frame(width: 12)
                             .colorMultiply(player.role.color)
                     }
                 }
-                .offset(y: -12)
+                .offset(y: -7)
             }
 
             // 都市名ラベル（下部に配置）

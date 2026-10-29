@@ -25,8 +25,8 @@ struct InfectionCardFrontView: View {
             ZStack(alignment: .center) {
                 // Body: 周辺マップ
                 Canvas { context, size in
-                    let mapWidth = 1474.0
-                    let mapHeight = 1067.0
+                    let mapWidth = 1474.0 * 2 / 3
+                    let mapHeight = 1067.0 * 2 / 3
 
                     // city座標（相対 0.0～1.0）を絶対座標に変換
                     let cityAbsX = city.x * mapWidth
