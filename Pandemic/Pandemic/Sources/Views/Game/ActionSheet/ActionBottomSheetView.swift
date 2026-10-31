@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct ActionBottomSheetView: View {
-    @StateObject private var playerActionViewModel = PlayerActionAreaViewModel()
-    @StateObject private var otherPlayersViewModel = OtherPlayersAreaViewModel()
+    @StateObject private var viewModel = ActionBottomSheetViewModel()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -12,16 +11,26 @@ struct ActionBottomSheetView: View {
                 .frame(width: 40, height: 5)
                 .padding(.vertical, 5)
 
-            TabView {
-                PlayerActionAreaView(viewModel: playerActionViewModel)
-                    .tabItem {
-                        Label("自分の手札とアクション", systemImage: "play.fill")
+            if !viewModel.sortedPlayer.isEmpty,
+               let playerHandList = viewModel.playerHandList,
+               let currentTurn = viewModel.currentTurn
+            {
+                TabView {
+                    ForEach(viewModel.sortedPlayer) { player in
+                        PlayerActionAreaView(
+                            player: player,
+                            playerHand: playerHandList[player.id] ?? [],
+                            currentTurn: currentTurn,
+                            actionHandler: { action, targetID in
+                                viewModel.playerActionTapped(action, sourcePlayerID: player.id, targetPlayerID: targetID)
+                            },
+                            finishActionHandler: { viewModel.finishActionTapped() }
+                        )
+                            .tabItem {
+                                Label("\(player.id)", systemImage: "person")
+                            }
                     }
-
-                OtherPlayersAreaView(viewModel: otherPlayersViewModel)
-                    .tabItem {
-                        Label("他プレイヤーの手札", systemImage: "person.2.fill")
-                    }
+                }
             }
         }
         .background(Color.gameActionSheetBackground)
