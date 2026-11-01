@@ -2,8 +2,8 @@ import SwiftUI
 
 struct PlayerActionAreaView: View {
     var player: Player
-    @State var playerHand: [PlayerCard]
-    @State var currentTurn: CurrentTurn
+    var playerHand: [PlayerCard]
+    var currentTurn: CurrentTurn
     var adjacentCities: [City]
     var actionHandler: (PlayerAction, String?, String?) -> Void
     var finishActionHandler: () -> Void

@@ -15,14 +15,14 @@ final class SaveGameStateUseCase {
     // MARK: - Initialization
 
     init(
-        playerCardDeckRepository: PlayerCardDeckRepository,
-        infectionCardDeckRepository: InfectionCardDeckRepository,
+        playerCardDeckRepository: PlayerCardDeckRepository = .shared,
+        infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
-        cityStateRepository: CityStateRepository,
-        outbreakStateRepository: OutbreakStateRepository,
-        infectionStateRepository: InfectionStateRepository,
-        curesStateRepository: CuresStateRepository,
-        currentTurnRepository: CurrentTurnRepository
+        cityStateRepository: CityStateRepository = .shared,
+        outbreakStateRepository: OutbreakStateRepository = .shared,
+        infectionStateRepository: InfectionStateRepository = .shared,
+        curesStateRepository: CuresStateRepository = .shared,
+        currentTurnRepository: CurrentTurnRepository = .shared
     ) {
         self.playerCardDeckRepository = playerCardDeckRepository
         self.infectionCardDeckRepository = infectionCardDeckRepository

@@ -20,8 +20,8 @@ class OutbreakViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(outbreakStateRepository: OutbreakStateRepository? = nil) {
-        self.outbreakStateRepository = outbreakStateRepository ?? OutbreakStateRepository()
+    init(outbreakStateRepository: OutbreakStateRepository = .shared) {
+        self.outbreakStateRepository = outbreakStateRepository
 
         if let loaded = self.outbreakStateRepository.load() {
             outbreakCount = loaded.outbreakCount

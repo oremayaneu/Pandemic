@@ -42,14 +42,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     init(
         mapRepository: MapRepository? = nil,
-        currentTurnRepository: CurrentTurnRepository? = nil,
+        currentTurnRepository: CurrentTurnRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
-        playerRepository: PlayerRepository? = nil,
+        playerRepository: PlayerRepository = .shared,
     ) {
         self.mapRepository = mapRepository ?? MapRepository()
-        self.currentTurnRepository = currentTurnRepository ?? CurrentTurnRepository()
+        self.currentTurnRepository = currentTurnRepository
         self.playerStateRepository = playerStateRepository
-        self.playerRepository = playerRepository ?? PlayerRepository()
+        self.playerRepository = playerRepository
 
         subscribeToCurrentTurnChanges()
         subscribeToPlayerHandChanges()

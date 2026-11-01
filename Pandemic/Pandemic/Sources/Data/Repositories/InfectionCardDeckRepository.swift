@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class InfectionCardDeckRepository {
+    // MARK: - Singleton
+
+    static let shared = InfectionCardDeckRepository()
+
     // MARK: - Property
 
     private var cachedDeck: InfectionCardDeck?

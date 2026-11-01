@@ -48,27 +48,27 @@ final class StartViewModel: ObservableObject {
     // MARK: - Initialization
 
     init(
-        playerRepository: PlayerRepository? = nil,
-        playerCardDeckRepository: PlayerCardDeckRepository? = nil,
-        infectionCardDeckRepository: InfectionCardDeckRepository? = nil,
+        playerRepository: PlayerRepository = .shared,
+        playerCardDeckRepository: PlayerCardDeckRepository = .shared,
+        infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
-        cityStateRepository: CityStateRepository? = nil,
-        outbreakStateRepository: OutbreakStateRepository? = nil,
-        infectionStateRepository: InfectionStateRepository? = nil,
-        curesStateRepository: CuresStateRepository? = nil,
-        currentTurnRepository: CurrentTurnRepository? = nil,
-        mapRepository: MapRepository? = nil
+        cityStateRepository: CityStateRepository = .shared,
+        outbreakStateRepository: OutbreakStateRepository = .shared,
+        infectionStateRepository: InfectionStateRepository = .shared,
+        curesStateRepository: CuresStateRepository = .shared,
+        currentTurnRepository: CurrentTurnRepository = .shared,
+        mapRepository: MapRepository = MapRepository()
     ) {
-        self.playerRepository = playerRepository ?? PlayerRepository()
-        self.playerCardDeckRepository = playerCardDeckRepository ?? PlayerCardDeckRepository()
-        self.infectionCardDeckRepository = infectionCardDeckRepository ?? InfectionCardDeckRepository()
+        self.playerRepository = playerRepository
+        self.playerCardDeckRepository = playerCardDeckRepository
+        self.infectionCardDeckRepository = infectionCardDeckRepository
         self.playerStateRepository = playerStateRepository
-        self.cityStateRepository = cityStateRepository ?? CityStateRepository()
-        self.outbreakStateRepository = outbreakStateRepository ?? OutbreakStateRepository()
-        self.infectionStateRepository = infectionStateRepository ?? InfectionStateRepository()
-        self.curesStateRepository = curesStateRepository ?? CuresStateRepository()
-        self.currentTurnRepository = currentTurnRepository ?? CurrentTurnRepository()
-        self.mapRepository = mapRepository ?? MapRepository()
+        self.cityStateRepository = cityStateRepository
+        self.outbreakStateRepository = outbreakStateRepository
+        self.infectionStateRepository = infectionStateRepository
+        self.curesStateRepository = curesStateRepository
+        self.currentTurnRepository = currentTurnRepository
+        self.mapRepository = mapRepository
 
         self.saveGameStateUseCase = SaveGameStateUseCase(
             playerCardDeckRepository: self.playerCardDeckRepository,

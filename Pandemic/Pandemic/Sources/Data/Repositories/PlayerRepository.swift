@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class PlayerRepository {
+    // MARK: - Singleton
+
+    static let shared = PlayerRepository()
+    
     // MARK: - Property
 
     private var cachedPlayers: [Player]?

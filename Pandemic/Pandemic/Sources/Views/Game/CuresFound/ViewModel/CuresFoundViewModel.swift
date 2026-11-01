@@ -30,8 +30,8 @@ class CuresFoundViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(curesStateRepository: CuresStateRepository? = nil) {
-        self.curesStateRepository = curesStateRepository ?? CuresStateRepository()
+    init(curesStateRepository: CuresStateRepository = .shared) {
+        self.curesStateRepository = curesStateRepository
 
         if let loaded = self.curesStateRepository.load() {
             curesFound = [

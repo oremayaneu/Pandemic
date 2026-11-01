@@ -20,8 +20,8 @@ class TurnDescriptionViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(currentTurnRepository: CurrentTurnRepository? = nil) {
-        self.currentTurnRepository = currentTurnRepository ?? CurrentTurnRepository()
+    init(currentTurnRepository: CurrentTurnRepository = .shared) {
+        self.currentTurnRepository = currentTurnRepository
 
         if let loaded = self.currentTurnRepository.load() {
             phase = loaded.phase

@@ -27,8 +27,8 @@ class VirusCubeRemainingViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(cityStateRepository: CityStateRepository? = nil) {
-        self.cityStateRepository = cityStateRepository ?? CityStateRepository()
+    init(cityStateRepository: CityStateRepository = .shared) {
+        self.cityStateRepository = cityStateRepository
         updateCubesRemaining(self.cityStateRepository.load() ?? [:])
         subscribeToCityStateChanges()
     }

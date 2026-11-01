@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class OutbreakStateRepository {
+    // MARK: - Singleton
+
+    static let shared = OutbreakStateRepository()
+    
     // MARK: - Property
 
     private var cachedState: OutbreakState?

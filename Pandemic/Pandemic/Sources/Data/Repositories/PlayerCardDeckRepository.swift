@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class PlayerCardDeckRepository {
+    // MARK: - Singleton
+
+    static let shared = PlayerCardDeckRepository()
+    
     // MARK: - Property
 
     private var cachedDeck: PlayerCardDeck?

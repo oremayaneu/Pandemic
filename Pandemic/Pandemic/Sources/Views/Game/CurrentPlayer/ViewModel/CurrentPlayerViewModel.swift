@@ -30,11 +30,11 @@ class CurrentPlayerViewModel: ObservableObject {
     // MARK: - Initialization
 
     init(
-        currentTurnRepository: CurrentTurnRepository? = nil,
-        playerRepository: PlayerRepository? = nil
+        currentTurnRepository: CurrentTurnRepository = .shared,
+        playerRepository: PlayerRepository = .shared
     ) {
-        self.currentTurnRepository = currentTurnRepository ?? CurrentTurnRepository()
-        self.playerRepository = playerRepository ?? PlayerRepository()
+        self.currentTurnRepository = currentTurnRepository
+        self.playerRepository = playerRepository
 
         if let loaded = self.currentTurnRepository.load() {
             if let players = self.playerRepository.load() {

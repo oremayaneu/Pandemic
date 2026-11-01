@@ -41,8 +41,8 @@ class PlayerCardDeckViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(playerCardDeckRepository: PlayerCardDeckRepository? = nil) {
-        self.playerCardDeckRepository = playerCardDeckRepository ?? PlayerCardDeckRepository()
+    init(playerCardDeckRepository: PlayerCardDeckRepository = .shared) {
+        self.playerCardDeckRepository = playerCardDeckRepository
 
         if let loaded = self.playerCardDeckRepository.load() {
             drawPileIDs = loaded.drawPile

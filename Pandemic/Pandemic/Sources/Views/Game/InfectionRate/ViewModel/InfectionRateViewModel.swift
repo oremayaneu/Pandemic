@@ -20,8 +20,8 @@ class InfectionRateViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(infectionStateRepository: InfectionStateRepository? = nil) {
-        self.infectionStateRepository = infectionStateRepository ?? InfectionStateRepository()
+    init(infectionStateRepository: InfectionStateRepository = .shared) {
+        self.infectionStateRepository = infectionStateRepository
 
         if let loaded = self.infectionStateRepository.load() {
             infectionRatePosition = loaded.infectionRatePosition

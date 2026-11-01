@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class CurrentTurnRepository {
+    // MARK: - Singleton
+
+    static let shared = CurrentTurnRepository()
+    
     // MARK: - Property
 
     private var cachedTurn: CurrentTurn?

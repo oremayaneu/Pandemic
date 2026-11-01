@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class CityStateRepository {
+    // MARK: - Singleton
+
+    static let shared = CityStateRepository()
+
     // MARK: - Property
 
     private var cachedStates: [String: CityState]?

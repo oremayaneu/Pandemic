@@ -35,8 +35,8 @@ class InfectionCardDeckViewModel: ObservableObject {
 
     // MARK: - Initialization
 
-    init(infectionCardDeckRepository: InfectionCardDeckRepository? = nil) {
-        self.infectionCardDeckRepository = infectionCardDeckRepository ?? InfectionCardDeckRepository()
+    init(infectionCardDeckRepository: InfectionCardDeckRepository = .shared) {
+        self.infectionCardDeckRepository = infectionCardDeckRepository
 
         if let loaded = self.infectionCardDeckRepository.load() {
             drawPileIDs = loaded.drawPile
