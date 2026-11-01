@@ -11,21 +11,12 @@ struct ActionBottomSheetView: View {
                 .frame(width: 40, height: 5)
                 .padding(.vertical, 5)
 
-            if let players = viewModel.players,
-               let playerHandList = viewModel.playerHandList,
-               let currentTurn = viewModel.currentTurn
-            {
+            if let players = viewModel.players {
                 TabView {
                     ForEach(players) { player in
                         PlayerActionAreaView(
                             player: player,
-                            playerHand: playerHandList[player.id] ?? [],
-                            currentTurn: currentTurn,
-                            adjacentCities: viewModel.playerAdjacentCities(player.id),
-                            actionHandler: { action, targetPlayerID, targetCityID in
-                                viewModel.playerActionTapped(action, sourcePlayerID: player.id, targetPlayerID: targetPlayerID, targetCityID: targetCityID)
-                            },
-                            finishActionHandler: { viewModel.finishActionTapped() }
+                            viewModel: viewModel
                         )
                             .tabItem {
                                 Label("\(player.id)", systemImage: "person")

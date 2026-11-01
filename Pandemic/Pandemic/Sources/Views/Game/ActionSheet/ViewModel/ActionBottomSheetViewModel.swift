@@ -41,12 +41,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
     // MARK: - Initialization
 
     init(
-        mapRepository: MapRepository? = nil,
+        mapRepository: MapRepository = MapRepository(),
         currentTurnRepository: CurrentTurnRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
     ) {
-        self.mapRepository = mapRepository ?? MapRepository()
+        self.mapRepository = mapRepository
         self.currentTurnRepository = currentTurnRepository
         self.playerStateRepository = playerStateRepository
         self.playerRepository = playerRepository
@@ -59,21 +59,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Action
 
-    func isValidPlayerAction(_ action: PlayerAction) -> Bool {
-        false
-    }
-
-    func playerActionTapped(_ action: PlayerAction, sourcePlayerID: String, targetPlayerID: String? = nil, targetCityID: String? = nil) {
-        switch action {
-        case .driveFerry:
-            handleDriveFerry(targetPlayerID: targetPlayerID, targetCityID: targetCityID)
-        default:
-            break
-        }
-
-        currentTurnRepository.nextPhase()
-    }
-
     func finishActionTapped() {
         currentTurnRepository.finishAction()
     }
@@ -81,6 +66,15 @@ final class ActionBottomSheetViewModel: ObservableObject {
     func playerAdjacentCities(_ playerID: String) -> [City] {
         guard let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId else { return [] }
         return mapRepository.getAdjacentCities(cityID: currentCityID)
+    }
+
+    /// 駆けつける
+    func handleDriveFerry(to targetCityID: String?) {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let targetCityID
+        else { return }
+        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        currentTurnRepository.nextPhase()
     }
 
     // MARK: - Private
@@ -94,12 +88,5 @@ final class ActionBottomSheetViewModel: ObservableObject {
                     PlayerCard(id: $0)
                 }
             }
-    }
-
-    private func handleDriveFerry(targetPlayerID: String?, targetCityID: String?) {
-        guard let targetPlayerID,
-              let targetCityID
-        else { return }
-        playerStateRepository.movePlayer(targetPlayerID: targetPlayerID, targetCityID: targetCityID)
     }
 }

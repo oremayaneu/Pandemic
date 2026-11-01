@@ -54,10 +54,10 @@ class PlayerStateRepository {
         stateSubject.send(nil)
     }
 
-    func movePlayer(targetPlayerID: String, targetCityID: String) {
+    func movePlayer(playerID: String, toCityID: String) {
         guard let cachedPlayerStates else { return }
         var newStates = cachedPlayerStates
-        newStates[targetPlayerID]?.currentCityId = targetCityID
+        newStates[playerID]?.currentCityId = toCityID
         updateCache(newStates)
     }
 }
