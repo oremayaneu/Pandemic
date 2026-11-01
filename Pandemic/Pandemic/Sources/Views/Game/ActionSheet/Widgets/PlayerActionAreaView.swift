@@ -4,7 +4,8 @@ struct PlayerActionAreaView: View {
     var player: Player
     @State var playerHand: [PlayerCard]
     @State var currentTurn: CurrentTurn
-    var actionHandler: (PlayerAction, String?) -> Void
+    var adjacentCities: [City]
+    var actionHandler: (PlayerAction, String?, String?) -> Void
     var finishActionHandler: () -> Void
 
     var isCurrentPlayer: Bool {
@@ -53,18 +54,27 @@ struct PlayerActionAreaView: View {
                     .foregroundColor(.white)
                     .font(.subheadline)
                 HStack(spacing: 10) {
-                    ActionButton(title: "駆けつける", action: { actionHandler(.driveFerry, nil) }, isDisabled: !isCurrentPlayer)
-                    ActionButton(title: "直行便", action: { actionHandler(.directFlight, nil) }, isDisabled: !isCurrentPlayer)
-                    ActionButton(title: "シャトル", action: { actionHandler(.shuttleFlight, nil) }, isDisabled: !isCurrentPlayer)
+                    Menu {
+                        ForEach(adjacentCities) { city in
+                            Button(city.name) {
+                                actionHandler(.driveFerry, currentTurn.currentPlayerId, city.id)
+                            }
+                        }
+                    } label: {
+                        ActionButton(title: "駆けつける", action: {  }, isDisabled: !isCurrentPlayer)
+                    }
+                    .disabled(!isCurrentPlayer)
+                    ActionButton(title: "直行便", action: { actionHandler(.directFlight, nil, nil) }, isDisabled: !isCurrentPlayer)
+                    ActionButton(title: "シャトル", action: { actionHandler(.shuttleFlight, nil, nil) }, isDisabled: !isCurrentPlayer)
                 }
                 HStack(spacing: 10) {
-                    ActionButton(title: "チャーター", action: { actionHandler(.charterFlight, nil) }, isDisabled: !isCurrentPlayer)
-                    ActionButton(title: "研究施設", action: { actionHandler(.buildResearchStation, nil) }, isDisabled: !isCurrentPlayer)
-                    ActionButton(title: "治療", action: { actionHandler(.treatDisease, nil) }, isDisabled: !isCurrentPlayer)
+                    ActionButton(title: "チャーター", action: { actionHandler(.charterFlight, nil, nil) }, isDisabled: !isCurrentPlayer)
+                    ActionButton(title: "研究施設", action: { actionHandler(.buildResearchStation, nil, nil) }, isDisabled: !isCurrentPlayer)
+                    ActionButton(title: "治療", action: { actionHandler(.treatDisease, nil, nil) }, isDisabled: !isCurrentPlayer)
                 }
                 HStack(spacing: 10) {
-                    ActionButton(title: "知識共有", action: { actionHandler(.shareKnowledge, nil) }, isDisabled: !isCurrentPlayer)
-                    ActionButton(title: "治療薬", action: { actionHandler(.discoverCure, nil) }, isDisabled: !isCurrentPlayer)
+                    ActionButton(title: "知識共有", action: { actionHandler(.shareKnowledge, nil, nil) }, isDisabled: !isCurrentPlayer)
+                    ActionButton(title: "治療薬", action: { actionHandler(.discoverCure, nil, nil) }, isDisabled: !isCurrentPlayer)
                     Button(action: { finishActionHandler() }) {
                         Text("アクション終了")
                             .foregroundColor(isCurrentPlayer ? .red : .gray)
@@ -108,7 +118,8 @@ struct ActionButton: View {
         player: Player(id: "Player1", role: .contingencyPlanner),
         playerHand: [PlayerCard(id: "tokyo")],
         currentTurn: CurrentTurn(currentPlayerId: "Player1", phase: .action, actionCount: 1),
-        actionHandler: { _, _ in },
+        adjacentCities: [],
+        actionHandler: { _, _, _ in },
         finishActionHandler: {}
     )
 }

@@ -59,7 +59,7 @@ final class MapViewModel: ObservableObject {
         mapRepository: MapRepository = MapRepository(),
         cityStateRepository: CityStateRepository = CityStateRepository(),
         playerRepository: PlayerRepository = PlayerRepository(),
-        playerStateRepository: PlayerStateRepository = PlayerStateRepository()
+        playerStateRepository: PlayerStateRepository = .shared
     ) {
         self.mapRepository = mapRepository
         self.cityStateRepository = cityStateRepository

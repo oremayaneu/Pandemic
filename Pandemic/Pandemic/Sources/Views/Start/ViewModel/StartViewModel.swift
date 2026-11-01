@@ -51,7 +51,7 @@ final class StartViewModel: ObservableObject {
         playerRepository: PlayerRepository? = nil,
         playerCardDeckRepository: PlayerCardDeckRepository? = nil,
         infectionCardDeckRepository: InfectionCardDeckRepository? = nil,
-        playerStateRepository: PlayerStateRepository? = nil,
+        playerStateRepository: PlayerStateRepository = .shared,
         cityStateRepository: CityStateRepository? = nil,
         outbreakStateRepository: OutbreakStateRepository? = nil,
         infectionStateRepository: InfectionStateRepository? = nil,
@@ -62,7 +62,7 @@ final class StartViewModel: ObservableObject {
         self.playerRepository = playerRepository ?? PlayerRepository()
         self.playerCardDeckRepository = playerCardDeckRepository ?? PlayerCardDeckRepository()
         self.infectionCardDeckRepository = infectionCardDeckRepository ?? InfectionCardDeckRepository()
-        self.playerStateRepository = playerStateRepository ?? PlayerStateRepository()
+        self.playerStateRepository = playerStateRepository
         self.cityStateRepository = cityStateRepository ?? CityStateRepository()
         self.outbreakStateRepository = outbreakStateRepository ?? OutbreakStateRepository()
         self.infectionStateRepository = infectionStateRepository ?? InfectionStateRepository()

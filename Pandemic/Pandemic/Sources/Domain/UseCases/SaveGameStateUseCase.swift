@@ -17,7 +17,7 @@ final class SaveGameStateUseCase {
     init(
         playerCardDeckRepository: PlayerCardDeckRepository,
         infectionCardDeckRepository: InfectionCardDeckRepository,
-        playerStateRepository: PlayerStateRepository,
+        playerStateRepository: PlayerStateRepository = .shared,
         cityStateRepository: CityStateRepository,
         outbreakStateRepository: OutbreakStateRepository,
         infectionStateRepository: InfectionStateRepository,

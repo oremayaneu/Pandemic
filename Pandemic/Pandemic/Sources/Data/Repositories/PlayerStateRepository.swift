@@ -2,6 +2,10 @@ import Combine
 import Foundation
 
 class PlayerStateRepository {
+    // MARK: - Singleton
+
+    static let shared = PlayerStateRepository()
+
     // MARK: - Property
 
     private var cachedPlayerStates: [String: PlayerState]?
@@ -48,5 +52,12 @@ class PlayerStateRepository {
         dataSource.delete()
         cachedPlayerStates = nil
         stateSubject.send(nil)
+    }
+
+    func movePlayer(targetPlayerID: String, targetCityID: String) {
+        guard let cachedPlayerStates else { return }
+        var newStates = cachedPlayerStates
+        newStates[targetPlayerID]?.currentCityId = targetCityID
+        updateCache(newStates)
     }
 }

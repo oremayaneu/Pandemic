@@ -21,8 +21,9 @@ struct ActionBottomSheetView: View {
                             player: player,
                             playerHand: playerHandList[player.id] ?? [],
                             currentTurn: currentTurn,
-                            actionHandler: { action, targetID in
-                                viewModel.playerActionTapped(action, sourcePlayerID: player.id, targetPlayerID: targetID)
+                            adjacentCities: viewModel.playerAdjacentCities(player.id),
+                            actionHandler: { action, targetPlayerID, targetCityID in
+                                viewModel.playerActionTapped(action, sourcePlayerID: player.id, targetPlayerID: targetPlayerID, targetCityID: targetCityID)
                             },
                             finishActionHandler: { viewModel.finishActionTapped() }
                         )
