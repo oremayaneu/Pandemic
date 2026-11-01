@@ -49,4 +49,16 @@ class CurrentTurnRepository {
         cachedTurn = nil
         stateSubject.send(nil)
     }
+
+    func nextPhase(nextPlayerID: String? = nil) {
+        guard let cachedTurn,
+              let nextTurn = cachedTurn.nextPhase(nextPlayerID: nextPlayerID) else { return }
+        updateCache(nextTurn)
+    }
+
+    func finishAction() {
+        guard let cachedTurn else { return }
+        let nextTurn = CurrentTurn(currentPlayerId: cachedTurn.currentPlayerId, phase: .cardDraw, actionCount: 0)
+        updateCache(nextTurn)
+    }
 }

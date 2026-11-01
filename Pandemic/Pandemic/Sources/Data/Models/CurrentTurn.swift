@@ -14,6 +14,31 @@ struct CurrentTurn: Codable {
         self.phase = phase
         self.actionCount = phase == .action ? actionCount : 0
     }
+
+    func nextPhase(nextPlayerID: String?) -> Self? {
+        var id = self.currentPlayerId
+        var phase = self.phase
+        var count = self.actionCount
+
+        switch self.phase {
+        case .action:
+            if self.actionCount < 4 {
+                count += 1
+            } else {
+                phase = .cardDraw
+                count = 0
+            }
+        case .cardDraw:
+            phase = .infection
+        case .infection:
+            guard let nextPlayerID else { return nil }
+            id = nextPlayerID
+            phase = .action
+            count = 1
+        }
+
+        return CurrentTurn(currentPlayerId: id, phase: phase, actionCount: count)
+    }
 }
 
 enum Phase: String, Codable {

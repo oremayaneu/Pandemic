@@ -11,12 +11,12 @@ struct ActionBottomSheetView: View {
                 .frame(width: 40, height: 5)
                 .padding(.vertical, 5)
 
-            if !viewModel.sortedPlayer.isEmpty,
+            if let players = viewModel.players,
                let playerHandList = viewModel.playerHandList,
                let currentTurn = viewModel.currentTurn
             {
                 TabView {
-                    ForEach(viewModel.sortedPlayer) { player in
+                    ForEach(players) { player in
                         PlayerActionAreaView(
                             player: player,
                             playerHand: playerHandList[player.id] ?? [],

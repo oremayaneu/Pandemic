@@ -11,10 +11,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     var players: [Player]?
 
-    var sortedPlayer: [Player] {
-        (players ?? []).sorted(by: {$0.id < $1.id})
-    }
-
     // MARK: - Publisher
 
     private func subscribeToCurrentTurnChanges() {
@@ -60,12 +56,16 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Action
 
+    func isValidPlayerAction(_ action: PlayerAction) -> Bool {
+        false
+    }
+
     func playerActionTapped(_ action: PlayerAction, sourcePlayerID: String, targetPlayerID: String? = nil) {
-        // TODO: 各アクション処理
+        currentTurnRepository.nextPhase()
     }
 
     func finishActionTapped() {
-        // TODO: アクション終了処理
+        currentTurnRepository.finishAction()
     }
 
     // MARK: - Private

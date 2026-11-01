@@ -37,16 +37,23 @@ class PlayerRepository {
 
     func load() -> [Player]? {
         if let cached = cachedPlayers {
-            return cached
+            return sortedPlayer(cached)
         }
         let loaded = dataSource.load()
         cachedPlayers = loaded
-        return loaded
+        return sortedPlayer(loaded)
     }
 
     func delete() {
         dataSource.delete()
         cachedPlayers = nil
         stateSubject.send(nil)
+    }
+
+    // MARK: - Private
+
+    private func sortedPlayer(_ players: [Player]?) -> [Player] {
+        guard let players else { return [] }
+        return players.sorted(by: {$0.id < $1.id})
     }
 }
