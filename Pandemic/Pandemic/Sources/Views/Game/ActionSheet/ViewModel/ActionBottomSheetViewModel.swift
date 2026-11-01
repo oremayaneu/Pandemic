@@ -6,6 +6,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     @Published var currentTurn: CurrentTurn?
     @Published var playerHandList: [String: [PlayerCard]]?
+    // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
 
     // MARK: - Property
 
@@ -38,6 +39,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let playerStateRepository: PlayerStateRepository
     private let playerRepository: PlayerRepository
 
+    private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
+
     // MARK: - Initialization
 
     init(
@@ -45,11 +48,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository: CurrentTurnRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
+        discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase()
     ) {
         self.mapRepository = mapRepository
         self.currentTurnRepository = currentTurnRepository
         self.playerStateRepository = playerStateRepository
         self.playerRepository = playerRepository
+
+        self.discardPlayerCardUseCase = discardPlayerCardUseCase
 
         subscribeToCurrentTurnChanges()
         subscribeToPlayerHandChanges()
@@ -63,17 +69,44 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.finishAction()
     }
 
-    func playerAdjacentCities(_ playerID: String) -> [City] {
-        guard let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId else { return [] }
+    // 現在地の隣接都市を返却
+    func adjacentCities() -> [City] {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return [] }
         return mapRepository.getAdjacentCities(cityID: currentCityID)
     }
 
+    // 手札の都市カードを返却
+    func playerCityCard(of playerID: String) -> [City] {
+        guard let handList = playerHandList?[playerID]
+        else { return [] }
+        return handList
+            .filter { $0.type == .city }
+            .compactMap{ mapRepository.getCity(cityID: $0.id) }
+    }
+
     /// 駆けつける
-    func handleDriveFerry(to targetCityID: String?) {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let targetCityID
-        else { return }
+    func handleDriveFerry(to targetCityID: String) {
+        guard let playerID = currentTurn?.currentPlayerId else { return }
         playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        currentTurnRepository.nextPhase()
+    }
+
+    /// 直行便
+    func canDirectFlight() -> Bool {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let handList = playerHandList?[playerID]
+        else { return false }
+        return !handList
+            .filter { $0.type == .city }
+            .isEmpty
+    }
+
+    func handleDirectFlight(to targetCityID: String) {
+        guard let playerID = currentTurn?.currentPlayerId else { return }
+        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 

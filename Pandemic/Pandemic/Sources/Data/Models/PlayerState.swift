@@ -14,4 +14,12 @@ struct PlayerState: Codable {
         self.hand = hand
         self.currentCityId = currentCityId
     }
+
+    func discardCard(cardID: String) -> Self {
+        PlayerState(
+            playerId: self.playerId,
+            hand: self.hand.filter { $0 != cardID },
+            currentCityId: self.currentCityId
+        )
+    }
 }

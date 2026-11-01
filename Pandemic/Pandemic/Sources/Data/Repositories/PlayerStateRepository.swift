@@ -60,4 +60,17 @@ class PlayerStateRepository {
         newStates[playerID]?.currentCityId = toCityID
         updateCache(newStates)
     }
+
+    func discardCard(playerID: String, cardID: String) {
+        guard let cachedPlayerStates else { return }
+        var newStates: [String: PlayerState] = [:]
+        for (id, state) in cachedPlayerStates {
+            if playerID == id {
+                newStates[id] = state.discardCard(cardID: cardID)
+            } else {
+                newStates[id] = state
+            }
+        }
+        updateCache(newStates)
+    }
 }

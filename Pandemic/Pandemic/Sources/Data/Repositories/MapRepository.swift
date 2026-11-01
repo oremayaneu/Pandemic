@@ -13,6 +13,12 @@ class MapRepository {
 
     // MARK: - Action
 
+    func getCity(cityID: String) -> City? {
+        return getAllCities()
+            .filter { $0.id == cityID }
+            .first
+    }
+
     func getAllCities() -> [City] {
         dataSource.loadMapData().cities
     }
@@ -30,13 +36,5 @@ class MapRepository {
             .filter { $0.toCityID == cityID }
             .compactMap { getCity(cityID: $0.fromCityID) }
         return toCities + fromCities
-    }
-
-    // MARK: - Private
-
-    private func getCity(cityID: String) -> City? {
-        return getAllCities()
-            .filter { $0.id == cityID }
-            .first
     }
 }

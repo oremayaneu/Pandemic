@@ -53,8 +53,9 @@ struct PlayerActionAreaView: View {
                         .foregroundColor(.white)
                         .font(.subheadline)
                     HStack(spacing: 10) {
+                        // 駆けつける
                         Menu {
-                            ForEach(viewModel.playerAdjacentCities(player.id)) { city in
+                            ForEach(viewModel.adjacentCities()) { city in
                                 Button(city.name) {
                                     viewModel.handleDriveFerry(to: city.id)
                                 }
@@ -63,7 +64,17 @@ struct PlayerActionAreaView: View {
                             ActionButtonLabel(title: PlayerAction.driveFerry.rawValue, isDisabled: !isCurrentPlayer)
                         }
                         .disabled(!isCurrentPlayer)
-                        ActionButtonLabel(title: PlayerAction.directFlight.rawValue, isDisabled: !isCurrentPlayer)
+                        // 直行便
+                        Menu {
+                            ForEach(viewModel.playerCityCard(of: player.id)) { city in
+                                Button(city.name) {
+                                    viewModel.handleDirectFlight(to: city.id)
+                                }
+                            }
+                        } label: {
+                            ActionButtonLabel(title: PlayerAction.directFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canDirectFlight())
+                        }
+                        .disabled(!isCurrentPlayer || !viewModel.canDirectFlight())
                         ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer)
                     }
                     HStack(spacing: 10) {
