@@ -1,5 +1,3 @@
-import Foundation
-
 struct PlayerState: Codable {
     let playerId: String
     var hand: [String]

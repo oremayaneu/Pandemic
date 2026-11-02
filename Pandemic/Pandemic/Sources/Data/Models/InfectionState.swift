@@ -1,5 +1,3 @@
-import Foundation
-
 struct InfectionState: Codable {
     var infectionRatePosition: Int
 

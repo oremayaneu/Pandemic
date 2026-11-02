@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 class InfectionStateRepository {
     // MARK: - Singleton

@@ -228,6 +228,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
               let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
         else { return }
         removeVirusCubeUseCase.execute(playerID: playerID, cityID: currentCityID, color: color, phase: .treatDisease)
+        currentTurnRepository.nextPhase()
     }
 
     // MARK: - Private

@@ -1,5 +1,3 @@
-import Foundation
-
 struct InfectionCardDeck: Codable {
     var drawPile: [String]
     var discardPile: [String]

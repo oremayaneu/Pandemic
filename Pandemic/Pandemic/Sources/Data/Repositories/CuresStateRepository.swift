@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 class CuresStateRepository {
     // MARK: - Singleton

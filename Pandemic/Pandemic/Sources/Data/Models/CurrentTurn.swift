@@ -1,5 +1,3 @@
-import Foundation
-
 struct CurrentTurn: Codable {
     var currentPlayerId: String
     var phase: Phase
