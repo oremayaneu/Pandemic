@@ -6,6 +6,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     @Published var currentTurn: CurrentTurn?
     @Published var playerHandList: [String: [PlayerCard]]?
+    @Published var showsRemoveResearchStationDialog: Bool = false
     // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
 
     // MARK: - Property
@@ -42,6 +43,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let currentTurnRepository: CurrentTurnRepository
     private let playerStateRepository: PlayerStateRepository
     private let playerRepository: PlayerRepository
+    private let cityStateRepository: CityStateRepository
 
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
 
@@ -52,12 +54,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository: CurrentTurnRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
+        cityStateRepository: CityStateRepository = .shared,
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase()
     ) {
         self.mapRepository = mapRepository
         self.currentTurnRepository = currentTurnRepository
         self.playerStateRepository = playerStateRepository
         self.playerRepository = playerRepository
+        self.cityStateRepository = cityStateRepository
 
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
 
@@ -71,6 +75,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func finishActionTapped() {
         currentTurnRepository.finishAction()
+    }
+
+    // 調査基地がある都市を返却
+    func getResearchStationCities() -> [City] {
+        cityStateRepository.getResearchStationCityIDs()
+            .compactMap {
+                mapRepository.getCity(cityID: $0)
+            }
     }
 
     // 現在地の隣接都市を返却
@@ -128,6 +140,36 @@ final class ActionBottomSheetViewModel: ObservableObject {
               let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
         else { return }
         playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
+        currentTurnRepository.nextPhase()
+    }
+
+    /// 調査基地の建設
+    func canBuildResearchStation() -> Bool {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let handList = playerHandList?[playerID],
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return false }
+        return handList.contains(where: { $0.id == currentCityID })
+    }
+
+    func buildResearchStationTapped() {
+        if getResearchStationCities().count < 6 {
+            handleBuildResearchStation()
+        } else {
+            showsRemoveResearchStationDialog = true
+        }
+    }
+
+    func removeResearchStationCityTapped(from cityID: String) {
+        handleBuildResearchStation(from: cityID)
+    }
+
+    private func handleBuildResearchStation(from removeCityID: String? = nil) {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return }
+        cityStateRepository.buildResearchStation(buildCityID: currentCityID, removeCityID: removeCityID)
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
         currentTurnRepository.nextPhase()
     }

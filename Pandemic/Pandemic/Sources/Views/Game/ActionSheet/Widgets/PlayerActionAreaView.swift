@@ -91,7 +91,23 @@ struct PlayerActionAreaView: View {
                     }
                     HStack(spacing: 10) {
                         ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer)
-                        ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isCurrentPlayer)
+
+                        /// 調査基地の建設
+                        ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canBuildResearchStation())
+                            .onTapGesture {
+                                viewModel.buildResearchStationTapped()
+                            }
+                            .disabled(!isCurrentPlayer || !viewModel.canBuildResearchStation())
+                            .confirmationDialog("調査基地を取り除く都市を選択", isPresented: $viewModel.showsRemoveResearchStationDialog, titleVisibility: .visible) {
+                                ForEach(viewModel.getResearchStationCities()) { city in
+                                    Button(city.name) {
+                                        viewModel.removeResearchStationCityTapped(from: city.id)
+                                    }
+                                }
+                            } message: {
+                                Text("調査基地の建設は6個までです。1つ取り除いてください。")
+                            }
+
                         ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isCurrentPlayer)
                     }
                     HStack(spacing: 10) {

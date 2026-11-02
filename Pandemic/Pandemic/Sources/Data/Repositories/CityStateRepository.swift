@@ -53,4 +53,27 @@ class CityStateRepository {
         cachedStates = nil
         stateSubject.send(nil)
     }
+
+    /// 調査基地がある都市IDを返す
+    func getResearchStationCityIDs() -> [String] {
+        guard let cachedStates else { return [] }
+
+        var IDs: [String] = []
+        for (id, state) in cachedStates {
+            if state.hasResearchStation {
+                IDs += [id]
+            }
+        }
+        return IDs
+    }
+
+    func buildResearchStation(buildCityID: String, removeCityID: String? = nil) {
+        guard let cachedStates else { return }
+        var newStates = cachedStates
+        newStates[buildCityID]?.hasResearchStation = true
+        if let removeCityID {
+            newStates[removeCityID]?.hasResearchStation = false
+        }
+        updateCache(newStates)
+    }
 }
