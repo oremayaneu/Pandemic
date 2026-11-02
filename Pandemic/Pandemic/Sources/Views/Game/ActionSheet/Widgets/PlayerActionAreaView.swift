@@ -81,7 +81,7 @@ struct PlayerActionAreaView: View {
                         Menu {
                             ForEach(viewModel.allCities) { city in
                                 Button(city.name) {
-                                    viewModel.handleDirectFlight(to: city.id)
+                                    viewModel.handleCharterFlight(to: city.id)
                                 }
                             }
                         } label: {
