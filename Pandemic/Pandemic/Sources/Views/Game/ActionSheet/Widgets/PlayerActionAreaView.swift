@@ -53,7 +53,7 @@ struct PlayerActionAreaView: View {
                         .foregroundColor(.white)
                         .font(.subheadline)
                     HStack(spacing: 10) {
-                        // 駆けつける
+                        /// 駆けつける
                         Menu {
                             ForEach(viewModel.adjacentCities()) { city in
                                 Button(city.name) {
@@ -64,7 +64,8 @@ struct PlayerActionAreaView: View {
                             ActionButtonLabel(title: PlayerAction.driveFerry.rawValue, isDisabled: !isCurrentPlayer)
                         }
                         .disabled(!isCurrentPlayer)
-                        // 直行便
+
+                        /// 直行便
                         Menu {
                             ForEach(viewModel.playerCityCard(of: player.id)) { city in
                                 Button(city.name) {
@@ -75,10 +76,21 @@ struct PlayerActionAreaView: View {
                             ActionButtonLabel(title: PlayerAction.directFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canDirectFlight())
                         }
                         .disabled(!isCurrentPlayer || !viewModel.canDirectFlight())
-                        ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer)
+
+                        /// チャーター便
+                        Menu {
+                            ForEach(viewModel.allCities) { city in
+                                Button(city.name) {
+                                    viewModel.handleDirectFlight(to: city.id)
+                                }
+                            }
+                        } label: {
+                            ActionButtonLabel(title: PlayerAction.charterFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canCharterFlight())
+                        }
+                        .disabled(!isCurrentPlayer || !viewModel.canCharterFlight())
                     }
                     HStack(spacing: 10) {
-                        ActionButtonLabel(title: PlayerAction.charterFlight.rawValue, isDisabled: !isCurrentPlayer)
+                        ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer)
                         ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isCurrentPlayer)
                         ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isCurrentPlayer)
                     }

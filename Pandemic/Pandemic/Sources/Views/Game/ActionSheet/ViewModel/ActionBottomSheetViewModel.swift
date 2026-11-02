@@ -12,6 +12,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     var players: [Player]?
 
+    var allCities: [City] {
+        mapRepository.getAllCities()
+    }
+
     // MARK: - Publisher
 
     private func subscribeToCurrentTurnChanges() {
@@ -107,6 +111,24 @@ final class ActionBottomSheetViewModel: ObservableObject {
         guard let playerID = currentTurn?.currentPlayerId else { return }
         playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: targetCityID)
+        currentTurnRepository.nextPhase()
+    }
+
+    /// チャーター便
+    func canCharterFlight() -> Bool {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let handList = playerHandList?[playerID],
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return false }
+        return handList.contains(where: { $0.id == currentCityID })
+    }
+
+    func handleCharterFlight(to targetCityID: String) {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return }
+        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
         currentTurnRepository.nextPhase()
     }
 
