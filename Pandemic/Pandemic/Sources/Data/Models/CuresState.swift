@@ -1,5 +1,3 @@
-import Foundation
-
 struct CuresState: Codable {
     var blue: CureStatus
     var yellow: CureStatus
@@ -16,5 +14,20 @@ struct CuresState: Codable {
         self.yellow = yellow
         self.black = black
         self.red = red
+    }
+
+    func getStatus(_ color: VirusColor) -> CureStatus {
+        switch color {
+        case .blue: blue
+        case .yellow: yellow
+        case .black: black
+        case .red: red
+        }
+    }
+
+    func getCureFoundColors() -> [VirusColor] {
+        VirusColor.allCases.filter {
+            getStatus($0) != .notFound
+        }
     }
 }

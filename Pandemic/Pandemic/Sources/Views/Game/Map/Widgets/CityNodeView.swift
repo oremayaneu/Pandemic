@@ -17,20 +17,6 @@ struct CityNodeView: View {
         city.color.swiftUIColor
     }
 
-    private func cubeImage(for color: VirusColor) -> ImageResource {
-        switch color {
-        case .blue:
-            return .cubeBlue
-        case .yellow:
-            return .cubeYellow
-        case .black:
-            return .cubeBlack
-        case .red:
-            return .cubeRed
-        }
-    }
-
-
     var body: some View {
         ZStack {
             // キューブを周囲に配置
@@ -59,7 +45,7 @@ struct CityNodeView: View {
                                 height: cubeSize
                             )
 
-                            let imageResource = cubeImage(for: color)
+                            let imageResource = color.cubeImage
                             context.draw(Image(imageResource), in: rect)
 
                             cubeIndex += 1

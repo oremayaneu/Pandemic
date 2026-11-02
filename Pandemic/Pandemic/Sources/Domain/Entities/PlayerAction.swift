@@ -3,10 +3,10 @@ enum PlayerAction: String {
     case directFlight = "直行便"
     case charterFlight = "チャーター便"
     case shuttleFlight = "シャトル便"
-    case buildResearchStation = "調査基地"
-    case treatDisease = "感染者治療"
-    case shareKnowledge = "知識共有"
-    case discoverCure = "治療薬発見"
+    case buildResearchStation = "調査基地の設置"
+    case treatDisease = "感染者の治療"
+    case shareKnowledge = "知識の共有"
+    case discoverCure = "治療薬の発見"
 
     var description: String {
         return switch self {
@@ -19,7 +19,7 @@ enum PlayerAction: String {
         case .shuttleFlight:
             "現在地に調査基地がある場合、別の調査基地がある都市へ移動する"
         case .buildResearchStation:
-            "現在地の都市カードを捨て、現在地に調査基地を建設する。調査基地がすでに6個すべて配置されている場合は、盤上の任意の調査基地を取り除き、現在地に置き直す"
+            "現在地の都市カードを捨て、現在地に調査基地を設置する。調査基地がすでに6個すべて設置されている場合は、盤上の任意の調査基地を取り除き、現在地に置き直す"
         case .treatDisease:
             "現在地にある疾患キューブを1個取り除く。治療薬発見済みの色を治療する場合、その都市にある同色キューブをすべて取り除く"
         case .shareKnowledge:

@@ -6,6 +6,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     @Published var currentTurn: CurrentTurn?
     @Published var playerHandList: [String: [PlayerCard]]?
+    @Published var cityStates: [String: CityState]?
     @Published var showsRemoveResearchStationDialog: Bool = false
     // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
 
@@ -37,6 +38,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .assign(to: &$playerHandList)
     }
 
+    private func subscribeToCityStatesChanges() {
+        cityStateRepository.statePublisher
+            .compactMap { $0 }
+            .assign(to: &$cityStates)
+    }
+
     // MARK: - Dependency
 
     private let mapRepository: MapRepository
@@ -46,6 +53,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let cityStateRepository: CityStateRepository
 
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
+    private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
 
     // MARK: - Initialization
 
@@ -55,7 +63,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
-        discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase()
+        discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
+        removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
     ) {
         self.mapRepository = mapRepository
         self.currentTurnRepository = currentTurnRepository
@@ -64,11 +73,13 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.cityStateRepository = cityStateRepository
 
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
+        self.removeVirusCubeUseCase = removeVirusCubeUseCase
 
         subscribeToCurrentTurnChanges()
         subscribeToPlayerHandChanges()
+        subscribeToCityStatesChanges()
 
-        loadPlayerInfo()
+        initialLoad()
     }
 
     // MARK: - Action
@@ -95,8 +106,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // 手札の都市カードを返却
     func playerCityCard(of playerID: String) -> [City] {
-        guard let handList = playerHandList?[playerID]
-        else { return [] }
+        guard let handList = playerHandList?[playerID] else { return [] }
         return handList
             .filter { $0.type == .city }
             .compactMap{ mapRepository.getCity(cityID: $0.id) }
@@ -167,7 +177,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.nextPhase()
     }
 
-    /// 調査基地の建設
+    /// 調査基地の設置
     func canBuildResearchStation() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
               let handList = playerHandList?[playerID],
@@ -197,9 +207,32 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.nextPhase()
     }
 
+    /// 感染者の治療
+    func removableDisease() -> [VirusColor] {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId,
+              let cityStates,
+              let state = cityStates[currentCityID]
+        else { return [] }
+        return state.cubes.compactMap { key, value in
+            value > 0 ? key : nil
+        }
+    }
+
+    func canTreatDisease() -> Bool {
+        return !removableDisease().isEmpty
+    }
+
+    func handleTreatDisease(color: VirusColor) {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return }
+        removeVirusCubeUseCase.execute(playerID: playerID, cityID: currentCityID, color: color, phase: .treatDisease)
+    }
+
     // MARK: - Private
 
-    private func loadPlayerInfo() {
+    private func initialLoad() {
         currentTurn = currentTurnRepository.load()
         players = playerRepository.load()
         playerHandList = playerStateRepository.load()?
@@ -208,5 +241,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
                     PlayerCard(id: $0)
                 }
             }
+        cityStates = cityStateRepository.load()
     }
 }

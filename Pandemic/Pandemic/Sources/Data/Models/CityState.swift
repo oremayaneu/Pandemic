@@ -1,4 +1,8 @@
-import Foundation
+enum RemoveCubeNum {
+    case none
+    case one
+    case all
+}
 
 struct CityState: Codable {
     let cityId: String
@@ -15,5 +19,24 @@ struct CityState: Codable {
             uniqueKeysWithValues: VirusColor.allCases.map { ($0, 0) }
         )
         self.hasResearchStation = hasResearchStation
+    }
+
+    func removeCubeState(color: VirusColor, num: RemoveCubeNum) -> Self? {
+        guard let cubeNum = cubes[color],
+              cubeNum > 0
+        else { return nil }
+
+        var newCubes = cubes
+        newCubes[color] = switch num {
+        case .all: 0
+        case .one: cubeNum - 1
+        case .none: cubeNum
+        }
+
+        return CityState(
+            cityId: cityId,
+            cubes: newCubes,
+            hasResearchStation: hasResearchStation
+        )
     }
 }

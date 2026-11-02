@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 class CityStateRepository {
     // MARK: - Singleton
@@ -74,6 +73,20 @@ class CityStateRepository {
         if let removeCityID {
             newStates[removeCityID]?.hasResearchStation = false
         }
+        updateCache(newStates)
+    }
+
+    func setVirusCube(in cityID: String, color: VirusColor, num: Int = 1) {
+        // TODO: ウイルスキューブの増加
+    }
+
+    func removeVirusCube(in cityID: String, color: VirusColor, num: RemoveCubeNum) {
+        guard let cachedStates,
+              let state = cachedStates[cityID],
+              let newState = state.removeCubeState(color: color, num: num)
+        else { return }
+        var newStates = cachedStates
+        newStates[cityID] = newState
         updateCache(newStates)
     }
 }

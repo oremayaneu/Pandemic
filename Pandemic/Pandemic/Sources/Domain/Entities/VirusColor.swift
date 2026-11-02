@@ -18,4 +18,17 @@ enum VirusColor: String, CaseIterable, Codable {
             return .red
         }
     }
+
+    var cubeImage: ImageResource {
+        switch self {
+        case .blue:
+            return .cubeBlue
+        case .yellow:
+            return .cubeYellow
+        case .black:
+            return .cubeBlack
+        case .red:
+            return .cubeRed
+        }
+    }
 }

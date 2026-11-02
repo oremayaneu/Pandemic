@@ -102,7 +102,7 @@ struct PlayerActionAreaView: View {
                         }
                         .disabled(!isCurrentPlayer || !viewModel.canShuttleFlight())
 
-                        /// 調査基地の建設
+                        /// 調査基地の設置
                         ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canBuildResearchStation())
                             .onTapGesture {
                                 viewModel.buildResearchStationTapped()
@@ -115,10 +115,25 @@ struct PlayerActionAreaView: View {
                                     }
                                 }
                             } message: {
-                                Text("調査基地の建設は6個までです。1つ取り除いてください。")
+                                Text("基地の設置は6個までです。1つ取り除いてください。")
                             }
 
-                        ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isCurrentPlayer)
+                        /// 感染者の治療
+                        Menu {
+                            ForEach(viewModel.removableDisease(), id: \.self) { virusColor in
+                                Button(action: {
+                                    viewModel.handleTreatDisease(color: virusColor)
+                                }) {
+                                    HStack {
+                                        Image(virusColor.cubeImage)
+                                        Text(virusColor.rawValue)
+                                    }
+                                }
+                            }
+                        } label: {
+                            ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canTreatDisease())
+                        }
+                        .disabled(!isCurrentPlayer || !viewModel.canTreatDisease())
                     }
                     HStack(spacing: 10) {
                         ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isCurrentPlayer)

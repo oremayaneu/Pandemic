@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 class PlayerRepository {
     // MARK: - Singleton
@@ -52,6 +51,11 @@ class PlayerRepository {
         dataSource.delete()
         cachedPlayers = nil
         stateSubject.send(nil)
+    }
+
+    func getPlayer(id: String) -> Player? {
+        guard let cachedPlayers else { return nil }
+        return cachedPlayers.filter { $0.id == id }.first
     }
 
     // MARK: - Private
