@@ -78,7 +78,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     // 調査基地がある都市を返却
-    func getResearchStationCities() -> [City] {
+    func researchStationCities() -> [City] {
         cityStateRepository.getResearchStationCityIDs()
             .compactMap {
                 mapRepository.getCity(cityID: $0)
@@ -144,6 +144,29 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.nextPhase()
     }
 
+    /// シャトル便
+    func canShuttleFlight() -> Bool {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId,
+              researchStationCities().count > 1
+        else { return false }
+
+        return researchStationCities().contains(where: { $0.id == currentCityID })
+    }
+
+    func flyableResearchStationCities() -> [City] {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return [] }
+        return researchStationCities().filter { $0.id != currentCityID }
+    }
+
+    func handleShuttleFlight(to targetCityID: String) {
+        guard let playerID = currentTurn?.currentPlayerId else { return }
+        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        currentTurnRepository.nextPhase()
+    }
+
     /// 調査基地の建設
     func canBuildResearchStation() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
@@ -154,7 +177,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func buildResearchStationTapped() {
-        if getResearchStationCities().count < 6 {
+        if researchStationCities().count < 6 {
             handleBuildResearchStation()
         } else {
             showsRemoveResearchStationDialog = true

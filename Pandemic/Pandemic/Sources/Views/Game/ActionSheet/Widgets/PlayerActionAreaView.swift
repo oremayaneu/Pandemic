@@ -90,7 +90,17 @@ struct PlayerActionAreaView: View {
                         .disabled(!isCurrentPlayer || !viewModel.canCharterFlight())
                     }
                     HStack(spacing: 10) {
-                        ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer)
+                        /// シャトル便
+                        Menu {
+                            ForEach(viewModel.flyableResearchStationCities()) { city in
+                                Button(city.name) {
+                                    viewModel.handleShuttleFlight(to: city.id)
+                                }
+                            }
+                        } label: {
+                            ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canShuttleFlight())
+                        }
+                        .disabled(!isCurrentPlayer || !viewModel.canShuttleFlight())
 
                         /// 調査基地の建設
                         ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canBuildResearchStation())
@@ -99,7 +109,7 @@ struct PlayerActionAreaView: View {
                             }
                             .disabled(!isCurrentPlayer || !viewModel.canBuildResearchStation())
                             .confirmationDialog("調査基地を取り除く都市を選択", isPresented: $viewModel.showsRemoveResearchStationDialog, titleVisibility: .visible) {
-                                ForEach(viewModel.getResearchStationCities()) { city in
+                                ForEach(viewModel.researchStationCities()) { city in
                                     Button(city.name) {
                                         viewModel.removeResearchStationCityTapped(from: city.id)
                                     }
