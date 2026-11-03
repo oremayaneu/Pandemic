@@ -135,7 +135,25 @@ struct PlayerActionAreaView: View {
                         .disabled(!isCurrentPlayer || !viewModel.canTreatDisease())
                     }
                     HStack(spacing: 10) {
-                        ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isCurrentPlayer)
+                        /// 知識の共有
+                        Menu {
+                            ForEach(viewModel.methodsShareKnowledge().sorted(by: { $0.key < $1.key }), id: \.key) { playerID, methods in
+                                ForEach(methods.sorted(by: { $0.key.rawValue < $1.key.rawValue }), id: \.key) { method, cityIDs in
+                                    Menu("\(playerID)\(method == .give ? "に" : "から")\(method.rawValue)") {
+                                        ForEach(cityIDs, id: \.self) { cityID in
+                                            if let cityName = viewModel.getCity(from: cityID)?.name {
+                                                Button(cityName) {
+                                                    viewModel.handleShareKnowledge(targetPlayerID: playerID, cityID: cityID, method: method)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canShareKnowledge())
+                        }
+                        .disabled(!isCurrentPlayer || !viewModel.canShareKnowledge())
 
                         /// 治療薬の発見
                         Menu {

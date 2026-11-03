@@ -20,4 +20,12 @@ struct PlayerState: Codable {
             currentCityId: self.currentCityId
         )
     }
+
+    func getCard(cardID: String) -> Self {
+        PlayerState(
+            playerId: self.playerId,
+            hand: self.hand + [cardID],
+            currentCityId: self.currentCityId
+        )
+    }
 }

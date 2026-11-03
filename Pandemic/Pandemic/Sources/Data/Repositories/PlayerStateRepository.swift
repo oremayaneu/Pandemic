@@ -72,4 +72,16 @@ class PlayerStateRepository {
         }
         updateCache(newStates)
     }
+
+    func giveCard(from fromPlayerID: String, to toPlayerID: String, cardID: String) {
+        guard let cachedPlayerStates,
+              let fromPlayerState = cachedPlayerStates[fromPlayerID],
+              let toPlayerState = cachedPlayerStates[toPlayerID],
+              fromPlayerState.hand.contains(cardID)
+        else { return }
+        var newStates = cachedPlayerStates
+        newStates[fromPlayerID] = fromPlayerState.discardCard(cardID: cardID)
+        newStates[toPlayerID] = toPlayerState.getCard(cardID: cardID)
+        updateCache(newStates)
+    }
 }

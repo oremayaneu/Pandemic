@@ -2,6 +2,13 @@ import Combine
 import Foundation
 
 final class ActionBottomSheetViewModel: ObservableObject {
+    // MARK: - Enum
+
+    enum MethodShareKnowledge: String {
+        case give = "渡す"
+        case take = "受け取る"
+    }
+
     // MARK: - State
 
     @Published var currentTurn: CurrentTurn?
@@ -104,11 +111,15 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Action
 
+    func getCity(from cityID: String) -> City? {
+        mapRepository.getCity(cityID: cityID)
+    }
+
     // 調査基地がある都市を返却
     func researchStationCities() -> [City] {
         cityStateRepository.getResearchStationCityIDs()
             .compactMap {
-                mapRepository.getCity(cityID: $0)
+                getCity(from: $0)
             }
     }
 
@@ -125,7 +136,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         guard let handList = playerHandList?[playerID] else { return [] }
         return handList
             .filter { $0.type == .city }
-            .compactMap{ mapRepository.getCity(cityID: $0.id) }
+            .compactMap{ getCity(from: $0.id) }
     }
 
     /// 駆けつける
@@ -247,6 +258,52 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.nextPhase()
     }
 
+    /// 知識の共有
+    func canShareKnowledge() -> Bool {
+        !methodsShareKnowledge()
+            .values
+            .flatMap { $0.values }
+            .allSatisfy(\.isEmpty)
+    }
+
+    func methodsShareKnowledge() -> [String: [MethodShareKnowledge: [String]]] {
+        guard let players,
+              let currentPlayer,
+              let currentCityID = playerStateRepository.load()?[currentPlayer.id]?.currentCityId
+        else { return [:] }
+        let otherPlayersIDs = players
+            .filter { $0.id != currentPlayer.id }
+            .map { $0.id }
+        var shareableCard: [String: [MethodShareKnowledge: [String]]] = [:]
+        for otherPlayerID in otherPlayersIDs {
+            shareableCard[otherPlayerID] = [.give: [], .take: []]
+            // 渡せるカードの記録
+            if currentPlayer.role == .researcher {
+                shareableCard[otherPlayerID]![.give]! += playerCityCard(of: currentPlayer.id).compactMap { $0.id }
+            } else {
+                if playerCityCard(of: currentPlayer.id).contains(where: { $0.id == currentCityID }) {
+                    shareableCard[otherPlayerID]?[.give]! += [currentCityID]
+                }
+            }
+            // 受け取れるカードの記録
+            if playerCityCard(of: otherPlayerID).contains(where: { $0.id == currentCityID }) {
+                shareableCard[otherPlayerID]![.take]! += [currentCityID]
+            }
+        }
+        return shareableCard
+    }
+
+    func handleShareKnowledge(targetPlayerID: String, cityID: String, method: MethodShareKnowledge) {
+        guard let currentPlayer else { return }
+        switch method {
+        case .give:
+            playerStateRepository.giveCard(from: currentPlayer.id, to: targetPlayerID, cardID: cityID)
+        case .take:
+            playerStateRepository.giveCard(from: targetPlayerID, to: currentPlayer.id, cardID: cityID)
+        }
+        currentTurnRepository.nextPhase()
+    }
+
     /// 治療薬の発見
     func canDiscoverCure() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
@@ -269,7 +326,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         else { return [] }
         let cityCard = handList.filter { $0.type == .city }
         return cityCard.filter {
-            mapRepository.getCity(cityID: $0.id)?.color == selectedDiscoverCureColor
+            getCity(from: $0.id)?.color == selectedDiscoverCureColor
         }
     }
 
