@@ -61,16 +61,21 @@ class PlayerStateRepository {
         updateCache(newStates)
     }
 
+    func getCard(playerID: String, cardID: String) {
+        guard let cachedPlayerStates,
+              let playerState = cachedPlayerStates[playerID]
+        else { return }
+        var newStates = cachedPlayerStates
+        newStates[playerID] = playerState.getCard(cardID: cardID)
+        updateCache(newStates)
+    }
+
     func discardCard(playerID: String, cardID: String) {
-        guard let cachedPlayerStates else { return }
-        var newStates: [String: PlayerState] = [:]
-        for (id, state) in cachedPlayerStates {
-            if playerID == id {
-                newStates[id] = state.discardCard(cardID: cardID)
-            } else {
-                newStates[id] = state
-            }
-        }
+        guard let cachedPlayerStates,
+              let playerState = cachedPlayerStates[playerID]
+        else { return }
+        var newStates = cachedPlayerStates
+        newStates[playerID] = playerState.discardCard(cardID: cardID)
         updateCache(newStates)
     }
 

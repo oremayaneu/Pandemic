@@ -75,6 +75,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let playerRepository: PlayerRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
+    private let playerCardDeckRepository: PlayerCardDeckRepository
 
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
@@ -88,6 +89,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerRepository: PlayerRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
+        playerCardDeckRepository: PlayerCardDeckRepository = .shared,
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
         removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
     ) {
@@ -97,6 +99,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.playerRepository = playerRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
+        self.playerCardDeckRepository = playerCardDeckRepository
 
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
@@ -371,6 +374,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         // sheetに表示する要素をあらかじめnilチェックする
         guard requiredSameColorCardNum != nil else { return }
         selectedDiscoverCureColor = color
+        selectedDiscardCardIDsForDiscoverCure = []
         showsDiscoverCureSheet = true
     }
 
@@ -412,6 +416,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// プレイヤーカードをドロー
     func drawPlayerCard() {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let cardID = playerCardDeckRepository.drawCard()
+        else { return }
+        playerStateRepository.getCard(playerID: playerID, cardID: cardID)
         // TODO: 引けない場合は敗北
     }
 
