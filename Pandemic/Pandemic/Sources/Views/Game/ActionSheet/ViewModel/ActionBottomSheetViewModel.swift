@@ -276,6 +276,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .map { $0.id }
         var shareableCard: [String: [MethodShareKnowledge: [String]]] = [:]
         for otherPlayerID in otherPlayersIDs {
+            // 同じ都市にいないプレイヤーとは共有できない
+            if playerStateRepository.load()?[otherPlayerID]?.currentCityId != currentCityID { continue }
+
             shareableCard[otherPlayerID] = [.give: [], .take: []]
             // 渡せるカードの記録
             if currentPlayer.role == .researcher {
