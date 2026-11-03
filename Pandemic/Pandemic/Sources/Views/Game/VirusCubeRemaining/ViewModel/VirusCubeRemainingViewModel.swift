@@ -51,5 +51,7 @@ class VirusCubeRemainingViewModel: ObservableObject {
         yellowCubesRemaining = 24 - (usedCubes[.yellow] ?? 0)
         blackCubesRemaining = 24 - (usedCubes[.black] ?? 0)
         redCubesRemaining = 24 - (usedCubes[.red] ?? 0)
+
+        // TODO: キューブ不足の場合は敗北
     }
 }

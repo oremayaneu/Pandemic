@@ -410,6 +410,11 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.finishAction()
     }
 
+    /// プレイヤーカードをドロー
+    func drawPlayerCard() {
+        // TODO: 引けない場合は敗北
+    }
+
     // MARK: - Private
 
     private func initialLoad() {

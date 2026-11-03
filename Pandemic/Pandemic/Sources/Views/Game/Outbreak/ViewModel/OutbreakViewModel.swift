@@ -11,12 +11,18 @@ class OutbreakViewModel: ObservableObject {
     private func subscribeToOutbreakStateChanges() {
         outbreakStateRepository.statePublisher
             .compactMap { $0?.outbreakCount }
-            .assign(to: &$outbreakCount)
+            .removeDuplicates()
+            .sink { [weak self] count in
+                guard let self else { return }
+                updateCount(count)
+            }
+            .store(in: &cancellables)
     }
 
     // MARK: - Dependency
 
     private let outbreakStateRepository: OutbreakStateRepository
+    private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Initialization
 
@@ -28,5 +34,15 @@ class OutbreakViewModel: ObservableObject {
         }
 
         subscribeToOutbreakStateChanges()
+    }
+
+    // MARK: - Private
+
+    func updateCount(_ count: Int) {
+        outbreakCount = count
+
+        if count == 8 {
+            // TODO: 敗北
+        }
     }
 }
