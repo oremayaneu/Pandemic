@@ -34,8 +34,9 @@ class PlayerRepository {
         stateSubject.send(players)
     }
 
-    func save(_ players: [Player]) {
-        dataSource.save(players)
+    func save() {
+        guard let cachedPlayers else { return }
+        dataSource.save(cachedPlayers)
     }
 
     func load() -> [Player]? {

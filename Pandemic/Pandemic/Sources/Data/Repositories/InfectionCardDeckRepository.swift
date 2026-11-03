@@ -34,8 +34,9 @@ class InfectionCardDeckRepository {
         stateSubject.send(deck)
     }
 
-    func save(_ deck: InfectionCardDeck) {
-        dataSource.save(deck)
+    func save() {
+        guard let cachedDeck else { return }
+        dataSource.save(cachedDeck)
     }
 
     func load() -> InfectionCardDeck? {

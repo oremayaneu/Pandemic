@@ -366,6 +366,7 @@ final class StartViewModel: ObservableObject {
             let player = Player(id: "Player\(index + 1)", role: role)
             players.append(player)
         }
-        playerRepository.save(players)
+        playerRepository.updateCache(players)
+        playerRepository.save()
     }
 }

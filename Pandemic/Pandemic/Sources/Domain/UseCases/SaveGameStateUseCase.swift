@@ -35,29 +35,13 @@ final class SaveGameStateUseCase {
     // MARK: - Execute
     /// キャッシュからロードし、DBに書き込みを行う
     func execute() {
-        if let outbreakState = outbreakStateRepository.load() {
-            outbreakStateRepository.save(outbreakState)
-        }
-        if let infectionState = infectionStateRepository.load() {
-            infectionStateRepository.save(infectionState)
-        }
-        if let cityStates = cityStateRepository.load() {
-            cityStateRepository.save(cityStates)
-        }
-        if let curesState = curesStateRepository.load() {
-            curesStateRepository.save(curesState)
-        }
-        if let infectionDeck = infectionCardDeckRepository.load() {
-            infectionCardDeckRepository.save(infectionDeck)
-        }
-        if let playerCardDeck = playerCardDeckRepository.load() {
-            playerCardDeckRepository.save(playerCardDeck)
-        }
-        if let playerStates = playerStateRepository.load() {
-            playerStateRepository.save(playerStates)
-        }
-        if let currentTurn = currentTurnRepository.load() {
-            currentTurnRepository.save(currentTurn)
-        }
+        outbreakStateRepository.save()
+        infectionStateRepository.save()
+        cityStateRepository.save()
+        curesStateRepository.save()
+        infectionCardDeckRepository.save()
+        playerCardDeckRepository.save()
+        playerStateRepository.save()
+        currentTurnRepository.save()
     }
 }

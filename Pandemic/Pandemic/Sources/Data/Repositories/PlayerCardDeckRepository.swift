@@ -34,8 +34,9 @@ class PlayerCardDeckRepository {
         stateSubject.send(deck)
     }
 
-    func save(_ deck: PlayerCardDeck) {
-        dataSource.save(deck)
+    func save() {
+        guard let cachedDeck else { return }
+        dataSource.save(cachedDeck)
     }
 
     func load() -> PlayerCardDeck? {

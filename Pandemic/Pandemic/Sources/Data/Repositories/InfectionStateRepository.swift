@@ -34,8 +34,9 @@ class InfectionStateRepository {
         stateSubject.send(state)
     }
 
-    func save(_ state: InfectionState) {
-        dataSource.save(state)
+    func save() {
+        guard let cachedState else { return }
+        dataSource.save(cachedState)
     }
 
     func load() -> InfectionState? {

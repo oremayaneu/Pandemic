@@ -34,8 +34,9 @@ class CurrentTurnRepository {
         stateSubject.send(turn)
     }
 
-    func save(_ turn: CurrentTurn) {
-        dataSource.save(turn)
+    func save() {
+        guard let cachedTurn else { return }
+        dataSource.save(cachedTurn)
     }
 
     func load() -> CurrentTurn? {
