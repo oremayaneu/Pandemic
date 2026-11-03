@@ -142,7 +142,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// 駆けつける
     func handleDriveFerry(to targetCityID: String) {
         guard let playerID = currentTurn?.currentPlayerId else { return }
-        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        movePlayer(playerID: playerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
@@ -158,8 +158,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleDirectFlight(to targetCityID: String) {
         guard let playerID = currentTurn?.currentPlayerId else { return }
-        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: targetCityID)
+        movePlayer(playerID: playerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
@@ -176,8 +176,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
         guard let playerID = currentTurn?.currentPlayerId,
               let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
         else { return }
-        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
+        movePlayer(playerID: playerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
@@ -200,7 +200,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleShuttleFlight(to targetCityID: String) {
         guard let playerID = currentTurn?.currentPlayerId else { return }
-        playerStateRepository.movePlayer(playerID: playerID, toCityID: targetCityID)
+        movePlayer(playerID: playerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
@@ -304,6 +304,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         case .take:
             playerStateRepository.giveCard(from: targetPlayerID, to: currentPlayer.id, cardID: cityID)
         }
+        // TODO: 枚数オーバーの処理
         currentTurnRepository.nextPhase()
     }
 
@@ -406,5 +407,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
             }
         cityStates = cityStateRepository.load()
         curesState = curesStateRepository.load()
+    }
+
+    private func movePlayer(playerID: String, toCityID: String) {
+        playerStateRepository.movePlayer(playerID: playerID, toCityID: toCityID)
+        guard let players,
+              let player = players.filter({ $0.id == playerID }).first
+        else { return }
+        // 衛生兵の移動時に自動でキューブを除去
+        removeVirusCubeUseCase.execute(player: player, cityID: toCityID, phase: .move)
     }
 }
