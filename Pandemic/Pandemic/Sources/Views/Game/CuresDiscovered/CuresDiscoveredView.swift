@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct CuresFoundView: View {
-    @StateObject private var viewModel = CuresFoundViewModel()
+struct CuresDiscoveredView: View {
+    @StateObject private var viewModel = CuresDiscoveredViewModel()
 
     var body: some View {
         VStack(alignment: .center, spacing: 8) {
@@ -27,10 +27,10 @@ struct CuresFoundView: View {
                 }
                 .frame(maxWidth: .infinity)
                 GridRow {
-                    CureIcon(color: VirusColor.yellow.swiftUIColor, status: viewModel.curesFound[.yellow] ?? .notFound)
-                    CureIcon(color: VirusColor.red.swiftUIColor, status: viewModel.curesFound[.red] ?? .notFound)
-                    CureIcon(color: VirusColor.blue.swiftUIColor, status: viewModel.curesFound[.blue] ?? .notFound)
-                    CureIcon(color: VirusColor.black.swiftUIColor, status: viewModel.curesFound[.black] ?? .notFound)
+                    CureIcon(color: VirusColor.yellow.swiftUIColor, status: viewModel.curesDiscovered[.yellow] ?? .notDiscovered)
+                    CureIcon(color: VirusColor.red.swiftUIColor, status: viewModel.curesDiscovered[.red] ?? .notDiscovered)
+                    CureIcon(color: VirusColor.blue.swiftUIColor, status: viewModel.curesDiscovered[.blue] ?? .notDiscovered)
+                    CureIcon(color: VirusColor.black.swiftUIColor, status: viewModel.curesDiscovered[.black] ?? .notDiscovered)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -43,5 +43,5 @@ struct CuresFoundView: View {
 }
 
 #Preview {
-    CuresFoundView()
+    CuresDiscoveredView()
 }

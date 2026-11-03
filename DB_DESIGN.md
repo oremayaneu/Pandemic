@@ -179,8 +179,8 @@ struct CuresState: Codable {
 }
 
 enum CureStatus: String, Codable {
-    case not_found = "not_found"
-    case found = "found"
+    case notDiscovered = "not_discovered"
+    case discovered = "discovered"
     case eradicated = "eradicated"
 }
 ```
@@ -215,7 +215,7 @@ enum CureStatus: String, Codable {
 | InfectionRateViewModel | infectionState | infectionState |
 | InfectionDeckViewModel | playerCardDeck, infectionCardDeck | playerCardDeck, infectionCardDeck |
 | OutbreakViewModel | outbreakState | outbreakState |
-| CuresFoundViewModel | curesState | curesState |
+| CuresDiscoveredViewModel | curesState | curesState |
 | VirusCubeRemainingViewModel | cityStates（逆算） | - |
 
 ## 5. 保存・読み込みフロー

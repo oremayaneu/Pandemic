@@ -1,7 +1,7 @@
 import Foundation
 
 enum CureStatus: String, Codable {
-    case notFound = "not_found"
-    case found = "found"
+    case notDiscovered = "not_discovered"
+    case discovered = "discovered"
     case eradicated = "eradicated"
 }

@@ -356,7 +356,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         }
         return colorCount.compactMap { key, value in
             guard value >= requiredCardNum,
-                  curesState?.getStatus(key) == .notFound
+                  curesState?.getStatus(key) == .notDiscovered
             else { return nil }
             return key
         }

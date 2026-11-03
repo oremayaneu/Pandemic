@@ -33,7 +33,7 @@ final class RemoveVirusCubeUseCase {
         case .treatDisease:
             guard let color else { return }
             let cureStatus = curesState.getStatus(color)
-            if player.role == .medic || cureStatus != .notFound {
+            if player.role == .medic || cureStatus != .notDiscovered {
                 num = .all
             } else {
                 num = .one
@@ -46,7 +46,7 @@ final class RemoveVirusCubeUseCase {
             )
         case .move:
             if player.role == .medic {
-                let colors: [VirusColor] = curesState.getCureFoundColors()
+                let colors: [VirusColor] = curesState.getCureDiscoveredColors()
                 num = .all
 
                 for color in colors {

@@ -5,10 +5,10 @@ struct CuresState: Codable {
     var red: CureStatus
 
     init(
-        blue: CureStatus = .notFound,
-        yellow: CureStatus = .notFound,
-        black: CureStatus = .notFound,
-        red: CureStatus = .notFound
+        blue: CureStatus = .notDiscovered,
+        yellow: CureStatus = .notDiscovered,
+        black: CureStatus = .notDiscovered,
+        red: CureStatus = .notDiscovered
     ) {
         self.blue = blue
         self.yellow = yellow
@@ -25,22 +25,22 @@ struct CuresState: Codable {
         }
     }
 
-    func getCureFoundColors() -> [VirusColor] {
+    func getCureDiscoveredColors() -> [VirusColor] {
         VirusColor.allCases.filter {
-            getStatus($0) != .notFound
+            getStatus($0) != .notDiscovered
         }
     }
 
     mutating func discoverCure(of color: VirusColor) {
         switch color {
         case .blue:
-            blue = .found
+            blue = .discovered
         case .yellow:
-            yellow = .found
+            yellow = .discovered
         case .red:
-            red = .found
+            red = .discovered
         case .black:
-            black = .found
+            black = .discovered
         }
     }
 

@@ -26,6 +26,6 @@ struct CureIcon: View {
             }
         }
         .compositingGroup()
-        .opacity(status != .notFound ? 1 : 0.2)
+        .opacity(status != .notDiscovered ? 1 : 0.2)
     }
 }

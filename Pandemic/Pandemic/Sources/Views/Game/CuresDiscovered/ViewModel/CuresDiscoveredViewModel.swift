@@ -1,11 +1,11 @@
 import Combine
 import Foundation
 
-class CuresFoundViewModel: ObservableObject {
+class CuresDiscoveredViewModel: ObservableObject {
     // MARK: - State
 
-    @Published var curesFound: [VirusColor: CureStatus] = Dictionary(
-        uniqueKeysWithValues: VirusColor.allCases.map { ($0, .notFound) }
+    @Published var curesDiscovered: [VirusColor: CureStatus] = Dictionary(
+        uniqueKeysWithValues: VirusColor.allCases.map { ($0, .notDiscovered) }
     )
 
     // MARK: - Publisher
@@ -21,7 +21,7 @@ class CuresFoundViewModel: ObservableObject {
                     .red: state.red
                 ]
             }
-            .assign(to: &$curesFound)
+            .assign(to: &$curesDiscovered)
     }
 
     // MARK: - Dependency
@@ -34,7 +34,7 @@ class CuresFoundViewModel: ObservableObject {
         self.curesStateRepository = curesStateRepository
 
         if let loaded = self.curesStateRepository.load() {
-            curesFound = [
+            curesDiscovered = [
                 .blue: loaded.blue,
                 .yellow: loaded.yellow,
                 .black: loaded.black,

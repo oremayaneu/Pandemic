@@ -355,7 +355,7 @@
 - `cities{}`: 色、人口値、隣接都市ID、色別キューブ数、調査基地の有無
 - `playerDeck` と `playerDiscardPile`
 - `infectionDeck` と `infectionDiscardPile`
-- `curesFound` と `diseasesEradicated`（色ごと）
+- `curesDiscovered` と `diseasesEradicated`（色ごと）
 - `infectionRatePosition`、`outbreakCount`、`remainingCubesByColor`
 - `pendingInfectionSkip`（穏やかな夜の適用待ち状態）
 

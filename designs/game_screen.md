@@ -136,14 +136,14 @@ iOS/macOS で異なる配置：
 - **ViewModel**: `OutbreakViewModel`
 - **実装状態**: ✅ 実装済み
 
-#### CuresFoundView
+#### CuresDiscoveredView
 - **位置**: 下部中央
 - **表示内容**:
   - 「治療薬発見」ラベル
   - 4色のキューブアイコン
   - 発見済みは色付け、未発見はグレー
-- **状態更新**: CuresFoundViewModel でリアルタイム監視
-- **ViewModel**: `CuresFoundViewModel`
+- **状態更新**: CuresDiscoveredViewModel でリアルタイム監視
+- **ViewModel**: `CuresDiscoveredViewModel`
 - **実装状態**: ✅ 実装済み
 
 #### PlayerCardDeckView

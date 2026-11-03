@@ -40,7 +40,7 @@ struct GameView: View {
                             HStack(alignment: .bottom, spacing: 20) {
                                 OutbreakView()
                                 Spacer()
-                                CuresFoundView()
+                                CuresDiscoveredView()
                                 PlayerCardDeckView()
                                 TurnDescriptionView()
                             }
