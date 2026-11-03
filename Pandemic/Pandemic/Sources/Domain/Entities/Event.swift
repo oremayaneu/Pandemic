@@ -9,7 +9,6 @@ enum Event: String, Codable {
 
     static func from(_ string: String) -> Event? {
         let string = string.replacingOccurrences(of: "event_", with: "")
-        print(string)
         return Event(rawValue: string)
     }
 

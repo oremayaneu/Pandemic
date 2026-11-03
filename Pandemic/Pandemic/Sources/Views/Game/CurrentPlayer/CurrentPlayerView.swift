@@ -9,6 +9,7 @@ struct CurrentPlayerView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 16)
+                .colorMultiply(viewModel.currentPlayer?.role.color ?? .white)
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(viewModel.currentPlayer?.name ?? "Unknown") のターン")
                     .font(.caption)

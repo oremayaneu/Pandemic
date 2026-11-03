@@ -14,15 +14,14 @@ struct PlayerActionAreaView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: 10) {
             if let playerHand = viewModel.playerHandList?[player.id] {
                 // 手札エリア
                 GeometryReader { geometry in
                     let cardCount = playerHand.count
 
-                    let screenWidth = geometry.size.width
-                    let displayableAreaWidth = screenWidth - 20 * 2 - 10
-                    let displayableCardCount = Int(displayableAreaWidth) / (100 + 8)
+                    let maxWidth = geometry.size.width
+                    let displayableCardCount = Int(maxWidth) / (100 + 8)
 
                     if cardCount <= displayableCardCount {
                         HStack(spacing: 8) {
@@ -31,7 +30,7 @@ struct PlayerActionAreaView: View {
                             }
                         }
                     } else if cardCount > 1 {   // カード1枚なのに表示が入りきらないパターンを見切る
-                        let distance = (displayableAreaWidth - 100) / CGFloat(cardCount - 1)
+                        let distance = (maxWidth - 100) / CGFloat(cardCount - 1)
 
                         ZStack(alignment: .topLeading) {
                             ForEach(
