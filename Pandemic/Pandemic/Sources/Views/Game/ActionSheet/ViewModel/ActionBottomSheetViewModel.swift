@@ -276,8 +276,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .map { $0.id }
         var shareableCard: [String: [MethodShareKnowledge: [String]]] = [:]
         for otherPlayerID in otherPlayersIDs {
+            guard let otherPlayer = players.filter({ $0.id == otherPlayerID }).first else { continue }
             // 同じ都市にいないプレイヤーとは共有できない
-            if playerStateRepository.load()?[otherPlayerID]?.currentCityId != currentCityID { continue }
+            guard playerStateRepository.load()?[otherPlayerID]?.currentCityId == currentCityID else { continue }
 
             shareableCard[otherPlayerID] = [.give: [], .take: []]
             // 渡せるカードの記録
@@ -289,8 +290,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 }
             }
             // 受け取れるカードの記録
-            if playerCityCard(of: otherPlayerID).contains(where: { $0.id == currentCityID }) {
-                shareableCard[otherPlayerID]![.take]! += [currentCityID]
+            if otherPlayer.role == .researcher {
+                shareableCard[otherPlayerID]![.take]! += playerCityCard(of: otherPlayerID).compactMap { $0.id }
+            } else {
+                if playerCityCard(of: otherPlayerID).contains(where: { $0.id == currentCityID }) {
+                    shareableCard[otherPlayerID]![.take]! += [currentCityID]
+                }
             }
         }
         return shareableCard
