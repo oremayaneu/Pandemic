@@ -386,7 +386,18 @@ final class ActionBottomSheetViewModel: ObservableObject {
         for cardID in selectedDiscardCardIDsForDiscoverCure {
             discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
         }
-        curesStateRepository.discoverCure(of: selectedDiscoverCureColor)
+
+        // キューブがなければ根絶
+        guard let cityStates = cityStateRepository.load() else { return }
+        var usedCubes = 0
+        for cityState in cityStates.values {
+            usedCubes += cityState.cubes[selectedDiscoverCureColor] ?? 0
+        }
+        if usedCubes == 0 {
+            curesStateRepository.eradicateCure(of: selectedDiscoverCureColor)
+        } else {
+            curesStateRepository.discoverCure(of: selectedDiscoverCureColor)
+        }
         currentTurnRepository.nextPhase()
     }
 

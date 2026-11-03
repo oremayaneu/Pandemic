@@ -59,6 +59,22 @@ final class RemoveVirusCubeUseCase {
             }
         }
 
-        // TODO: 根絶チェック
+        // 根絶チェック
+        guard let cityStates = cityStateRepository.load() else { return }
+        var usedCubes: [VirusColor: Int] = [:]
+        for color in VirusColor.allCases {
+            usedCubes[color] = 0
+        }
+        for cityState in cityStates.values {
+            for (color, count) in cityState.cubes {
+                usedCubes[color, default: 0] += count
+            }
+        }
+        for color in VirusColor.allCases {
+            let cureStatus = curesState.getStatus(color)
+            if usedCubes[color] == 0 && cureStatus == .discovered {
+                curesStateRepository.eradicateCure(of: color)
+            }
+        }
     }
 }
