@@ -138,14 +138,24 @@ struct PlayerActionAreaView: View {
                     HStack(spacing: 10) {
                         ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isCurrentPlayer)
                         ActionButtonLabel(title: PlayerAction.discoverCure.rawValue, isDisabled: !isCurrentPlayer)
-                        Button(action: { viewModel.finishActionTapped() }) {
-                            Text("アクション終了")
-                                .foregroundColor(isCurrentPlayer ? .red : .gray)
-                                .font(.caption)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                        }
-                        .disabled(!isCurrentPlayer)
+
+                        /// アクション終了
+                        Text("アクション終了")
+                            .foregroundColor(isCurrentPlayer ? .red : .gray)
+                            .font(.caption)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .onTapGesture {
+                                viewModel.finishActionButtonTapped()
+                            }
+                            .disabled(!isCurrentPlayer)
+                            .confirmationDialog("アクションの終了", isPresented: $viewModel.showsFinishActionDialog, titleVisibility: .visible) {
+                                Button("終了", role: .destructive) {
+                                    viewModel.finishActionGo()
+                                }
+                            } message: {
+                                Text("アクションを4回消費せずに終了しますか？")
+                            }
                     }
                 }
                 .frame(width: 300)

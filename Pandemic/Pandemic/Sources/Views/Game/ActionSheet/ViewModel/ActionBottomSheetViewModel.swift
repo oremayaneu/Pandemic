@@ -8,6 +8,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var playerHandList: [String: [PlayerCard]]?
     @Published var cityStates: [String: CityState]?
     @Published var showsRemoveResearchStationDialog: Bool = false
+    @Published var showsFinishActionDialog: Bool = false
     // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
 
     // MARK: - Property
@@ -83,10 +84,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     // MARK: - Action
-
-    func finishActionTapped() {
-        currentTurnRepository.finishAction()
-    }
 
     // 調査基地がある都市を返却
     func researchStationCities() -> [City] {
@@ -229,6 +226,15 @@ final class ActionBottomSheetViewModel: ObservableObject {
         else { return }
         removeVirusCubeUseCase.execute(playerID: playerID, cityID: currentCityID, color: color, phase: .treatDisease)
         currentTurnRepository.nextPhase()
+    }
+
+    /// アクション終了
+    func finishActionButtonTapped() {
+        showsFinishActionDialog = true
+    }
+
+    func finishActionGo() {
+        currentTurnRepository.finishAction()
     }
 
     // MARK: - Private
