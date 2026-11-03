@@ -4,13 +4,14 @@ struct PlayerActionAreaView: View {
     var player: Player
     @ObservedObject var viewModel: ActionBottomSheetViewModel
 
-    var isCurrentPlayer: Bool {
+    var isActionPhase: Bool {
         player.id == viewModel.currentTurn?.currentPlayerId
+        && viewModel.currentTurn?.phase == .action
     }
 
     var actionCount: Int {
         guard let currentTurn = viewModel.currentTurn else { return 0 }
-        return isCurrentPlayer ? currentTurn.actionCount : 0
+        return isActionPhase ? currentTurn.actionCount : 0
     }
 
     var body: some View {
@@ -60,9 +61,9 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.driveFerry.rawValue, isDisabled: !isCurrentPlayer)
+                            ActionButtonLabel(title: PlayerAction.driveFerry.rawValue, isDisabled: !isActionPhase)
                         }
-                        .disabled(!isCurrentPlayer)
+                        .disabled(!isActionPhase)
 
                         /// 直行便
                         Menu {
@@ -72,9 +73,9 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.directFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canDirectFlight())
+                            ActionButtonLabel(title: PlayerAction.directFlight.rawValue, isDisabled: !isActionPhase || !viewModel.canDirectFlight())
                         }
-                        .disabled(!isCurrentPlayer || !viewModel.canDirectFlight())
+                        .disabled(!isActionPhase || !viewModel.canDirectFlight())
 
                         /// チャーター便
                         Menu {
@@ -84,9 +85,9 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.charterFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canCharterFlight())
+                            ActionButtonLabel(title: PlayerAction.charterFlight.rawValue, isDisabled: !isActionPhase || !viewModel.canCharterFlight())
                         }
-                        .disabled(!isCurrentPlayer || !viewModel.canCharterFlight())
+                        .disabled(!isActionPhase || !viewModel.canCharterFlight())
                     }
                     HStack(spacing: 10) {
                         /// シャトル便
@@ -97,16 +98,16 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canShuttleFlight())
+                            ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isActionPhase || !viewModel.canShuttleFlight())
                         }
-                        .disabled(!isCurrentPlayer || !viewModel.canShuttleFlight())
+                        .disabled(!isActionPhase || !viewModel.canShuttleFlight())
 
                         /// 調査基地の設置
-                        ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canBuildResearchStation())
+                        ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isActionPhase || !viewModel.canBuildResearchStation())
                             .onTapGesture {
                                 viewModel.buildResearchStationTapped()
                             }
-                            .disabled(!isCurrentPlayer || !viewModel.canBuildResearchStation())
+                            .disabled(!isActionPhase || !viewModel.canBuildResearchStation())
                             .confirmationDialog("調査基地を取り除く都市を選択", isPresented: $viewModel.showsRemoveResearchStationDialog, titleVisibility: .visible) {
                                 ForEach(viewModel.researchStationCities()) { city in
                                     Button(city.name) {
@@ -130,9 +131,9 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canTreatDisease())
+                            ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isActionPhase || !viewModel.canTreatDisease())
                         }
-                        .disabled(!isCurrentPlayer || !viewModel.canTreatDisease())
+                        .disabled(!isActionPhase || !viewModel.canTreatDisease())
                     }
                     HStack(spacing: 10) {
                         /// 知識の共有
@@ -151,9 +152,9 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canShareKnowledge())
+                            ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isActionPhase || !viewModel.canShareKnowledge())
                         }
-                        .disabled(!isCurrentPlayer || !viewModel.canShareKnowledge())
+                        .disabled(!isActionPhase || !viewModel.canShareKnowledge())
 
                         /// 治療薬の発見
                         Menu {
@@ -168,20 +169,20 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                         } label: {
-                            ActionButtonLabel(title: PlayerAction.discoverCure.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canDiscoverCure())
+                            ActionButtonLabel(title: PlayerAction.discoverCure.rawValue, isDisabled: !isActionPhase || !viewModel.canDiscoverCure())
                         }
-                        .disabled(!isCurrentPlayer || !viewModel.canDiscoverCure())
+                        .disabled(!isActionPhase || !viewModel.canDiscoverCure())
 
                         /// アクション終了
                         Text("アクション終了")
-                            .foregroundColor(isCurrentPlayer ? .red : .gray)
+                            .foregroundColor(isActionPhase ? .red : .gray)
                             .font(.caption)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .onTapGesture {
                                 viewModel.finishActionButtonTapped()
                             }
-                            .disabled(!isCurrentPlayer)
+                            .disabled(!isActionPhase)
                             .confirmationDialog("アクションの終了", isPresented: $viewModel.showsFinishActionDialog, titleVisibility: .visible) {
                                 Button("終了", role: .destructive) {
                                     viewModel.confirmFinishAction()
