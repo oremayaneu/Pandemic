@@ -52,4 +52,16 @@ class CuresStateRepository {
         cachedState = nil
         stateSubject.send(nil)
     }
+
+    func discoverCure(of color: VirusColor) {
+        guard var newState = cachedState else { return }
+        newState.discoverCure(of: color)
+        updateCache(newState)
+    }
+
+    func eradicateCure(of color: VirusColor) {
+        guard var newState = cachedState else { return }
+        newState.eradicateCure(of: color)
+        updateCache(newState)
+    }
 }

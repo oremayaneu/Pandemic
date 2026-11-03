@@ -30,4 +30,30 @@ struct CuresState: Codable {
             getStatus($0) != .notFound
         }
     }
+
+    mutating func discoverCure(of color: VirusColor) {
+        switch color {
+        case .blue:
+            blue = .found
+        case .yellow:
+            yellow = .found
+        case .red:
+            red = .found
+        case .black:
+            black = .found
+        }
+    }
+
+    mutating func eradicateCure(of color: VirusColor) {
+        switch color {
+        case .blue:
+            blue = .eradicated
+        case .yellow:
+            yellow = .eradicated
+        case .red:
+            red = .eradicated
+        case .black:
+            black = .eradicated
+        }
+    }
 }

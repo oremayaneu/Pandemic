@@ -137,7 +137,23 @@ struct PlayerActionAreaView: View {
                     }
                     HStack(spacing: 10) {
                         ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isCurrentPlayer)
-                        ActionButtonLabel(title: PlayerAction.discoverCure.rawValue, isDisabled: !isCurrentPlayer)
+
+                        /// 治療薬の発見
+                        Menu {
+                            ForEach(viewModel.discoverableCureVirusColors(), id: \.self) { virusColor in
+                                Button(action: {
+                                    viewModel.discoverableCureVirusColorButtonTapped(color: virusColor)
+                                }) {
+                                    HStack {
+                                        Image(virusColor.cubeImage)
+                                        Text(virusColor.rawValue)
+                                    }
+                                }
+                            }
+                        } label: {
+                            ActionButtonLabel(title: PlayerAction.discoverCure.rawValue, isDisabled: !isCurrentPlayer || !viewModel.canDiscoverCure())
+                        }
+                        .disabled(!isCurrentPlayer || !viewModel.canDiscoverCure())
 
                         /// アクション終了
                         Text("アクション終了")
@@ -151,7 +167,7 @@ struct PlayerActionAreaView: View {
                             .disabled(!isCurrentPlayer)
                             .confirmationDialog("アクションの終了", isPresented: $viewModel.showsFinishActionDialog, titleVisibility: .visible) {
                                 Button("終了", role: .destructive) {
-                                    viewModel.finishActionGo()
+                                    viewModel.confirmFinishAction()
                                 }
                             } message: {
                                 Text("アクションを4回消費せずに終了しますか？")
@@ -165,6 +181,11 @@ struct PlayerActionAreaView: View {
         .frame(maxWidth: .infinity)
         .frame(maxHeight: .infinity)
         .background(Color.gameActionSheetBackground)
+        .sheet(isPresented: $viewModel.showsDiscoverCureSheet) {
+            DiscoverCureActionSheetView(
+                viewModel: viewModel
+            )
+        }
     }
 }
 

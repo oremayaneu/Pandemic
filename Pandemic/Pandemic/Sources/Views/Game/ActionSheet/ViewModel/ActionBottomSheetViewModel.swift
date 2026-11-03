@@ -7,13 +7,22 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var currentTurn: CurrentTurn?
     @Published var playerHandList: [String: [PlayerCard]]?
     @Published var cityStates: [String: CityState]?
+    @Published var curesState: CuresState?
     @Published var showsRemoveResearchStationDialog: Bool = false
+    @Published var showsDiscoverCureSheet: Bool = false
+    @Published var selectedDiscoverCureColor: VirusColor?
+    @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
     @Published var showsFinishActionDialog: Bool = false
     // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
 
     // MARK: - Property
 
     var players: [Player]?
+
+    var currentPlayer: Player? {
+        guard let playerID = currentTurn?.currentPlayerId else { return nil }
+        return playerRepository.getPlayer(id: playerID)
+    }
 
     var allCities: [City] {
         mapRepository.getAllCities()
@@ -45,6 +54,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .assign(to: &$cityStates)
     }
 
+    private func subscribeToCuresStateChanges() {
+        curesStateRepository.statePublisher
+            .compactMap { $0 }
+            .assign(to: &$curesState)
+    }
+
     // MARK: - Dependency
 
     private let mapRepository: MapRepository
@@ -52,6 +67,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let playerStateRepository: PlayerStateRepository
     private let playerRepository: PlayerRepository
     private let cityStateRepository: CityStateRepository
+    private let curesStateRepository: CuresStateRepository
 
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
@@ -64,6 +80,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
+        curesStateRepository: CuresStateRepository = .shared,
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
         removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
     ) {
@@ -72,6 +89,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.playerStateRepository = playerStateRepository
         self.playerRepository = playerRepository
         self.cityStateRepository = cityStateRepository
+        self.curesStateRepository = curesStateRepository
 
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
@@ -79,6 +97,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         subscribeToCurrentTurnChanges()
         subscribeToPlayerHandChanges()
         subscribeToCityStatesChanges()
+        subscribeToCuresStateChanges()
 
         initialLoad()
     }
@@ -221,10 +240,87 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func handleTreatDisease(color: VirusColor) {
+        guard let currentPlayer,
+              let playerState = playerStateRepository.load()?[currentPlayer.id]
+        else { return }
+        removeVirusCubeUseCase.execute(player: currentPlayer, cityID: playerState.currentCityId, color: color, phase: .treatDisease)
+        currentTurnRepository.nextPhase()
+    }
+
+    /// 治療薬の発見
+    func canDiscoverCure() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
               let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return false }
+
+        guard researchStationCities().contains(where: { $0.id == currentCityID }) else { return false }
+        return !discoverableCureVirusColors().isEmpty
+    }
+
+    var requiredSameColorCardNum: Int? {
+        guard let currentPlayer else { return nil }
+        return currentPlayer.role == .scientist ? 4 : 5
+    }
+
+    func discardableCardForDiscoverCure() -> [PlayerCard] {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let handList = playerHandList?[playerID],
+              let selectedDiscoverCureColor
+        else { return [] }
+        let cityCard = handList.filter { $0.type == .city }
+        return cityCard.filter {
+            mapRepository.getCity(cityID: $0.id)?.color == selectedDiscoverCureColor
+        }
+    }
+
+    func selectDiscardCardForDiscoverCure(id: String) {
+        if selectedDiscardCardIDsForDiscoverCure.contains(id) {
+            selectedDiscardCardIDsForDiscoverCure.removeAll(where: {
+                $0 == id
+            })
+        } else {
+            selectedDiscardCardIDsForDiscoverCure += [id]
+        }
+    }
+
+    func discoverableCureVirusColors() -> [VirusColor] {
+        guard let currentPlayer,
+              let requiredCardNum = requiredSameColorCardNum
+        else { return [] }
+        var colorCount: [VirusColor: Int] = Dictionary(
+            uniqueKeysWithValues: VirusColor.allCases.map { ($0, 0) }
+        )
+        for city in playerCityCard(of: currentPlayer.id) {
+            colorCount[city.color]? += 1
+        }
+        return colorCount.compactMap { key, value in
+            guard value >= requiredCardNum,
+                  curesState?.getStatus(key) == .notFound
+            else { return nil }
+            return key
+        }
+    }
+
+    func discoverableCureVirusColorButtonTapped(color: VirusColor) {
+        // sheetに表示する要素をあらかじめnilチェックする
+        guard requiredSameColorCardNum != nil else { return }
+        selectedDiscoverCureColor = color
+        showsDiscoverCureSheet = true
+    }
+
+    var canConfirmDiscoverCure: Bool {
+        selectedDiscardCardIDsForDiscoverCure.count == requiredSameColorCardNum
+    }
+
+    func handleDiscoverCure() {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let selectedDiscoverCureColor
         else { return }
-        removeVirusCubeUseCase.execute(playerID: playerID, cityID: currentCityID, color: color, phase: .treatDisease)
+
+        for cardID in selectedDiscardCardIDsForDiscoverCure {
+            discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+        }
+        curesStateRepository.discoverCure(of: selectedDiscoverCureColor)
         currentTurnRepository.nextPhase()
     }
 
@@ -233,7 +329,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         showsFinishActionDialog = true
     }
 
-    func finishActionGo() {
+    func confirmFinishAction() {
         currentTurnRepository.finishAction()
     }
 
@@ -249,5 +345,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 }
             }
         cityStates = cityStateRepository.load()
+        curesState = curesStateRepository.load()
     }
 }

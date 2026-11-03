@@ -8,18 +8,15 @@ final class RemoveVirusCubeUseCase {
 
     // MARK: - Dependency
 
-    private let playerRepository: PlayerRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
 
     // MARK: - Initialization
 
     init(
-        playerRepository: PlayerRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared
     ) {
-        self.playerRepository = playerRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
     }
@@ -27,10 +24,8 @@ final class RemoveVirusCubeUseCase {
     // MARK: - Execute
     /// キューブの除去
     /// プレイヤーが衛生兵または治療薬が発見以上であれば全て除去
-    func execute(playerID: String, cityID: String, color: VirusColor? = nil, phase: Phase) {
-        guard let player = playerRepository.getPlayer(id: playerID),
-              let curesState = curesStateRepository.load()
-        else { return }
+    func execute(player: Player, cityID: String, color: VirusColor? = nil, phase: Phase) {
+        guard let curesState = curesStateRepository.load() else { return }
 
         var num: RemoveCubeNum = .none
 
