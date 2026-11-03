@@ -10,40 +10,43 @@ struct VirusCubeRemainingView: View {
                 .fontWeight(.bold)
                 .foregroundColor(.white)
 
-            HStack(spacing: 10) {
-                HStack(spacing: 6) {
+            HStack(spacing: 0) {
+                HStack(spacing: 0) {
                     Image(systemName: "cube.fill")
                         .foregroundColor(VirusColor.yellow.swiftUIColor)
                     Text("\(viewModel.yellowCubesRemaining)")
                         .foregroundColor(.white)
+                        .frame(width: 30)
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: 0) {
                     Image(systemName: "cube.fill")
                         .foregroundColor(VirusColor.red.swiftUIColor)
                     Text("\(viewModel.redCubesRemaining)")
                         .foregroundColor(.white)
+                        .frame(width: 30)
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: 0) {
                     Image(systemName: "cube.fill")
                         .foregroundColor(VirusColor.blue.swiftUIColor)
                     Text("\(viewModel.blueCubesRemaining)")
                         .foregroundColor(.white)
+                        .frame(width: 30)
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: 0) {
                     Image(systemName: "cube.fill")
                         .foregroundColor(VirusColor.black.swiftUIColor)
                     Text("\(viewModel.blackCubesRemaining)")
                         .foregroundColor(.white)
+                        .frame(width: 30)
                 }
             }
         }
         .font(.caption)
         .fontWeight(.bold)
-        .padding()
-        .frame(width: 210)
+        .padding(12)
         .background(Color.gameBoardBackground.opacity(0.6))
         .cornerRadius(8)
     }
