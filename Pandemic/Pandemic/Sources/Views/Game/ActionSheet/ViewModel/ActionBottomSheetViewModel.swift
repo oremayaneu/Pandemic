@@ -20,6 +20,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var selectedDiscoverCureColor: VirusColor?
     @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
     @Published var showsFinishActionDialog: Bool = false
+    @Published var showsSkillDialog: Bool = false
     // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
 
     // MARK: - Property
@@ -124,6 +125,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .compactMap {
                 getCity(from: $0)
             }
+    }
+
+    // 現在地を返却
+    func currentCity() -> City? {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        else { return nil }
+        return getCity(from: currentCityID)
     }
 
     // 現在地の隣接都市を返却
@@ -413,6 +422,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func confirmFinishAction() {
         currentTurnRepository.finishAction()
+    }
+
+    // MARK: - Skill
+
+    func skillButtonTapped() {
+        showsSkillDialog = true
     }
 
     /// プレイヤーカードをドロー
