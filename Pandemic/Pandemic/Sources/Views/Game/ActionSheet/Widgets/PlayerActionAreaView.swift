@@ -20,7 +20,7 @@ struct PlayerActionAreaView: View {
 
             ZStack(alignment: .top) {
                 HStack(alignment: .center) {
-                    Text("現在地: \(viewModel.currentCity()?.name ?? "")")
+                    Text("現在地: \(viewModel.currentCity(of: player.id)?.name ?? "")")
                         .foregroundColor(.white)
                         .font(.body)
                     Spacer()

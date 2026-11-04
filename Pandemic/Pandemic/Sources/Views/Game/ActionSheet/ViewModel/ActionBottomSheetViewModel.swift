@@ -128,10 +128,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     // 現在地を返却
-    func currentCity() -> City? {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
-        else { return nil }
+    func currentCity(of playerID: String) -> City? {
+        guard let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId else { return nil }
         return getCity(from: currentCityID)
     }
 
@@ -221,7 +219,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     func canBuildResearchStation() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
               let handList = playerHandList?[playerID],
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+              let currentCityID = currentCity(of: playerID)?.id
         else { return false }
         return handList.contains(where: { $0.id == currentCityID })
     }
@@ -240,7 +238,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     private func handleBuildResearchStation(from removeCityID: String? = nil) {
         guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+              let currentCityID = currentCity(of: playerID)?.id
         else { return }
         cityStateRepository.buildResearchStation(buildCityID: currentCityID, removeCityID: removeCityID)
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
@@ -250,7 +248,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// 感染者の治療
     func removableDisease() -> [VirusColor] {
         guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId,
+              let currentCityID = currentCity(of: playerID)?.id,
               let cityStates,
               let state = cityStates[currentCityID]
         else { return [] }
@@ -265,9 +263,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleTreatDisease(color: VirusColor) {
         guard let currentPlayer,
-              let playerState = playerStateRepository.load()?[currentPlayer.id]
+              let currentCityID = currentCity(of: currentPlayer.id)?.id
         else { return }
-        removeVirusCubeUseCase.execute(player: currentPlayer, cityID: playerState.currentCityId, color: color, phase: .treatDisease)
+        removeVirusCubeUseCase.execute(player: currentPlayer, cityID: currentCityID, color: color, phase: .treatDisease)
         currentTurnRepository.nextPhase()
     }
 
@@ -282,7 +280,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     func methodsShareKnowledge() -> [String: [MethodShareKnowledge: [String]]] {
         guard let players,
               let currentPlayer,
-              let currentCityID = playerStateRepository.load()?[currentPlayer.id]?.currentCityId
+              let currentCityID = currentCity(of: currentPlayer.id)?.id
         else { return [:] }
         let otherPlayersIDs = players
             .filter { $0.id != currentPlayer.id }
@@ -291,7 +289,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         for otherPlayerID in otherPlayersIDs {
             guard let otherPlayer = players.filter({ $0.id == otherPlayerID }).first else { continue }
             // 同じ都市にいないプレイヤーとは共有できない
-            guard playerStateRepository.load()?[otherPlayerID]?.currentCityId == currentCityID else { continue }
+            guard currentCity(of: otherPlayerID)?.id == currentCityID else { continue }
 
             shareableCard[otherPlayerID] = [.give: [], .take: []]
             // 渡せるカードの記録
@@ -329,7 +327,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// 治療薬の発見
     func canDiscoverCure() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+              let currentCityID = currentCity(of: playerID)?.id
         else { return false }
 
         guard researchStationCities().contains(where: { $0.id == currentCityID }) else { return false }
