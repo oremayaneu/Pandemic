@@ -112,7 +112,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         initialLoad()
     }
 
-    // MARK: - Action
+    // MARK: - Common
 
     func getCity(from cityID: String) -> City? {
         mapRepository.getCity(cityID: cityID)
@@ -142,6 +142,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .compactMap{ getCity(from: $0.id) }
     }
 
+    // MARK: - Player Action
     /// 駆けつける
     func handleDriveFerry(to targetCityID: String) {
         guard let playerID = currentTurn?.currentPlayerId else { return }

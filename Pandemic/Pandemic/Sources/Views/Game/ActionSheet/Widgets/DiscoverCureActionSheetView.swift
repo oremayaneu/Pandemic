@@ -8,10 +8,14 @@ struct DiscoverCureActionSheetView: View {
         GridItem(.adaptive(minimum: 100), spacing: 10)
     ]
 
+    var selectableCards: [PlayerCard] {
+        viewModel.discardableCardForDiscoverCure()
+    }
+
     var body: some View {
         NavigationStack {
             LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(viewModel.discardableCardForDiscoverCure()) { card in
+                ForEach(selectableCards) { card in
                     ZStack(alignment: .topTrailing) {
                         PlayerCardFrontView(card: card)
                             .onTapGesture {
@@ -43,7 +47,7 @@ struct DiscoverCureActionSheetView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(selectableCards.count <= 5 ? 0.4 : 0.65)])
         .presentationDragIndicator(.visible)
     }
 }
