@@ -15,7 +15,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var playerHandList: [String: [PlayerCard]]?
     @Published var cityStates: [String: CityState]?
     @Published var curesState: CuresState?
+    @Published var playerHasExcessCard: Player?
     @Published var showsDiscoverCureSheet: Bool = false
+    @Published var showsDiscardExcessCardSheet: Bool = false
     @Published var selectedDiscoverCureColor: VirusColor?
     @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
     @Published var showsFinishActionDialog: Bool = false
@@ -52,7 +54,11 @@ final class ActionBottomSheetViewModel: ObservableObject {
                     }
                 }
             }
-            .assign(to: &$playerHandList)
+            .sink { [weak self] playerHandList in
+                self?.playerHandList = playerHandList
+                self?.checkPlayerCardNum()
+            }
+            .store(in: &cancellables)
     }
 
     private func subscribeToCityStatesChanges() {
@@ -79,6 +85,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
+
+    private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Initialization
 
@@ -148,6 +156,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .compactMap{ getCity(from: $0.id) }
     }
 
+    func discardPlayerCard(of playerID: String, cardID: String) {
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+    }
+
     // MARK: - Player Action
     /// 駆けつける
     func handleDriveFerry(to targetCityID: String) {
@@ -168,7 +180,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleDirectFlight(to targetCityID: String) {
         guard let playerID = currentTurn?.currentPlayerId else { return }
-        discardPlayerCardUseCase.execute(playerID: playerID, cardID: targetCityID)
+        discardPlayerCard(of: playerID, cardID: targetCityID)
         movePlayer(playerID: playerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
@@ -186,7 +198,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         guard let playerID = currentTurn?.currentPlayerId,
               let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
         else { return }
-        discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
+        discardPlayerCard(of: playerID, cardID: currentCityID)
         movePlayer(playerID: playerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
@@ -232,7 +244,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
               let currentCityID = currentCity(of: playerID)?.id
         else { return }
         cityStateRepository.buildResearchStation(buildCityID: currentCityID, removeCityID: removeCityID)
-        discardPlayerCardUseCase.execute(playerID: playerID, cardID: currentCityID)
+        discardPlayerCard(of: playerID, cardID: currentCityID)
         currentTurnRepository.nextPhase()
     }
 
@@ -311,7 +323,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
         case .take:
             playerStateRepository.giveCard(from: targetPlayerID, to: currentPlayer.id, cardID: cityID)
         }
-        // TODO: 枚数オーバーの処理
         currentTurnRepository.nextPhase()
     }
 
@@ -387,7 +398,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         else { return }
 
         for cardID in selectedDiscardCardIDsForDiscoverCure {
-            discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+            discardPlayerCard(of: playerID, cardID: cardID)
         }
 
         // キューブがなければ根絶
@@ -411,6 +422,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func confirmFinishAction() {
         currentTurnRepository.finishAction()
+    }
+
+    /// カード枚数超過したプレイヤーの手札を返却
+    func excessCards() -> [PlayerCard] {
+        guard let playerHasExcessCard,
+              let playerHandList
+        else { return [] }
+        return playerHandList[playerHasExcessCard.id] ?? []
     }
 
     // MARK: - Skill
@@ -443,6 +462,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         curesState = curesStateRepository.load()
     }
 
+    /// プレイヤー移動の共通処理
     private func movePlayer(playerID: String, toCityID: String) {
         playerStateRepository.movePlayer(playerID: playerID, toCityID: toCityID)
         guard let players,
@@ -450,5 +470,18 @@ final class ActionBottomSheetViewModel: ObservableObject {
         else { return }
         // 衛生兵の移動時に自動でキューブを除去
         removeVirusCubeUseCase.execute(player: player, cityID: toCityID, phase: .move)
+    }
+
+    /// カード枚数超過プレイヤーの検知
+    private func checkPlayerCardNum() {
+        guard let players else { return }
+        for player in players {
+            guard let handList = playerHandList?[player.id] else { return }
+            if handList.count > 7 {
+                showsDiscardExcessCardSheet = true
+                playerHasExcessCard = player
+                break
+            }
+        }
     }
 }

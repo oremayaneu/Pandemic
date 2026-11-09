@@ -200,6 +200,17 @@ struct PlayerActionAreaView: View {
                     viewModel: viewModel
                 )
             }
+            .sheet(isPresented: $viewModel.showsDiscardExcessCardSheet) {
+                DiscardExcessCardSheetView(
+                    player: viewModel.playerHasExcessCard,
+                    cards: viewModel.excessCards(),
+                    handler: { playerID, cardID in
+                        viewModel.discardPlayerCard(of: playerID, cardID: cardID)
+                    }
+                )
+                .interactiveDismissDisabled(true)
+                .presentationBackground(.regularMaterial)   // シート内の要素が白飛びするのを回避
+            }
             .ignoresSafeArea(edges: .top)
         }
     }
