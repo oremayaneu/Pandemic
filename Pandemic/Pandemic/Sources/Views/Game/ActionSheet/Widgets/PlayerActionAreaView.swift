@@ -33,12 +33,11 @@ struct PlayerActionAreaView: View {
                     .confirmationDialog(player.role.displayName, isPresented: $viewModel.showsSkillDialog, titleVisibility: .visible) {
                         switch viewModel.currentPlayer?.role {
                         case .dispatcher:
-                            Button("キャンセル", role: .cancel) {}
+                            Button("閉じる", role: .close) {}
                         case .contingencyPlanner:
-                            
-                            Button("キャンセル", role: .cancel) {}
+                            Button("閉じる", role: .close) {}
                         default:
-                            Button("キャンセル", role: .cancel) {}
+                            Button("閉じる", role: .close) {}
                         }
                     } message: {
                         Text(player.role.abilityText)
@@ -84,124 +83,88 @@ struct PlayerActionAreaView: View {
                                 .font(.subheadline)
                             HStack(spacing: 10) {
                                 /// 駆けつける
-                                Menu {
-                                    ForEach(viewModel.adjacentCities()) { city in
-                                        Button(city.name) {
-                                            viewModel.handleDriveFerry(to: city.id)
-                                        }
+                                MoveActionButton(
+                                    key: .driveFerry,
+                                    isDisabled: !isActionPhase,
+                                    cities: viewModel.adjacentCities(),
+                                    handler: { cityID in
+                                        viewModel.handleDriveFerry(to: cityID)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.driveFerry.rawValue, isDisabled: !isActionPhase)
-                                }
-                                .disabled(!isActionPhase)
+                                )
 
                                 /// 直行便
-                                Menu {
-                                    ForEach(viewModel.playerCityCard(of: player.id)) { city in
-                                        Button(city.name) {
-                                            viewModel.handleDirectFlight(to: city.id)
-                                        }
+                                MoveActionButton(
+                                    key: .directFlight,
+                                    isDisabled: !isActionPhase || !viewModel.canDirectFlight(),
+                                    cities: viewModel.playerCityCard(of: player.id),
+                                    handler: { cityID in
+                                        viewModel.handleDirectFlight(to: cityID)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.directFlight.rawValue, isDisabled: !isActionPhase || !viewModel.canDirectFlight())
-                                }
-                                .disabled(!isActionPhase || !viewModel.canDirectFlight())
+                                )
 
                                 /// チャーター便
-                                Menu {
-                                    ForEach(viewModel.allCities) { city in
-                                        Button(city.name) {
-                                            viewModel.handleCharterFlight(to: city.id)
-                                        }
+                                MoveActionButton(
+                                    key: .charterFlight,
+                                    isDisabled: !isActionPhase || !viewModel.canCharterFlight(),
+                                    cities: viewModel.allCities,
+                                    handler: { cityID in
+                                        viewModel.handleCharterFlight(to: cityID)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.charterFlight.rawValue, isDisabled: !isActionPhase || !viewModel.canCharterFlight())
-                                }
-                                .disabled(!isActionPhase || !viewModel.canCharterFlight())
+                                )
                             }
                             HStack(spacing: 10) {
                                 /// シャトル便
-                                Menu {
-                                    ForEach(viewModel.flyableResearchStationCities()) { city in
-                                        Button(city.name) {
-                                            viewModel.handleShuttleFlight(to: city.id)
-                                        }
+                                MoveActionButton(
+                                    key: .shuttleFlight,
+                                    isDisabled: !isActionPhase || !viewModel.canShuttleFlight(),
+                                    cities: viewModel.flyableResearchStationCities(),
+                                    handler: { cityID in
+                                        viewModel.handleShuttleFlight(to: cityID)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.shuttleFlight.rawValue, isDisabled: !isActionPhase || !viewModel.canShuttleFlight())
-                                }
-                                .disabled(!isActionPhase || !viewModel.canShuttleFlight())
+                                )
 
                                 /// 調査基地の設置
-                                ActionButtonLabel(title: PlayerAction.buildResearchStation.rawValue, isDisabled: !isActionPhase || !viewModel.canBuildResearchStation())
-                                    .onTapGesture {
-                                        viewModel.buildResearchStationTapped()
+                                BuildResearchStationButton(
+                                    isDisabled: !isActionPhase || !viewModel.canBuildResearchStation(),
+                                    cities: viewModel.researchStationCities(),
+                                    needsRemoveStation: viewModel.needsRemoveResearchStation,
+                                    handler: { cityID in
+                                        viewModel.handleBuildResearchStation(from: cityID)
                                     }
-                                    .disabled(!isActionPhase || !viewModel.canBuildResearchStation())
-                                    .confirmationDialog("調査基地を取り除く都市を選択", isPresented: $viewModel.showsRemoveResearchStationDialog, titleVisibility: .visible) {
-                                        ForEach(viewModel.researchStationCities()) { city in
-                                            Button(city.name) {
-                                                viewModel.removeResearchStationCityTapped(from: city.id)
-                                            }
-                                        }
-                                    } message: {
-                                        Text("基地の設置は6個までです。1つ取り除いてください。")
-                                    }
+                                )
 
                                 /// 感染者の治療
-                                Menu {
-                                    ForEach(viewModel.removableDisease(), id: \.self) { virusColor in
-                                        Button(action: {
-                                            viewModel.handleTreatDisease(color: virusColor)
-                                        }) {
-                                            HStack {
-                                                Image(virusColor.cubeImage)
-                                                Text(virusColor.rawValue)
-                                            }
-                                        }
+                                TreatDiscoverButton(
+                                    key: .treatDisease,
+                                    isDisabled: !isActionPhase || !viewModel.canTreatDisease(),
+                                    colors: viewModel.removableDisease(),
+                                    handler: { virusColor in
+                                        viewModel.handleTreatDisease(color: virusColor)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.treatDisease.rawValue, isDisabled: !isActionPhase || !viewModel.canTreatDisease())
-                                }
-                                .disabled(!isActionPhase || !viewModel.canTreatDisease())
+                                )
                             }
                             HStack(spacing: 10) {
                                 /// 知識の共有
-                                Menu {
-                                    ForEach(viewModel.methodsShareKnowledge().sorted(by: { $0.key < $1.key }), id: \.key) { playerID, methods in
-                                        ForEach(methods.sorted(by: { $0.key.rawValue < $1.key.rawValue }), id: \.key) { method, cityIDs in
-                                            Menu("\(playerID)\(method == .give ? "に" : "から")\(method.rawValue)") {
-                                                ForEach(cityIDs, id: \.self) { cityID in
-                                                    if let cityName = viewModel.getCity(from: cityID)?.name {
-                                                        Button(cityName) {
-                                                            viewModel.handleShareKnowledge(targetPlayerID: playerID, cityID: cityID, method: method)
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
+                                ShareKnowledgeButton(
+                                    isDisabled: !isActionPhase || !viewModel.canShareKnowledge(),
+                                    methodsShareKnowledge: viewModel.methodsShareKnowledge(),
+                                    getCityHandler: { cityID in
+                                        viewModel.getCity(from: cityID)
+                                    },
+                                    handler: { playerID, cityID, method in
+                                        viewModel.handleShareKnowledge(targetPlayerID: playerID, cityID: cityID, method: method)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.shareKnowledge.rawValue, isDisabled: !isActionPhase || !viewModel.canShareKnowledge())
-                                }
-                                .disabled(!isActionPhase || !viewModel.canShareKnowledge())
+                                )
 
                                 /// 治療薬の発見
-                                Menu {
-                                    ForEach(viewModel.discoverableCureVirusColors(), id: \.self) { virusColor in
-                                        Button(action: {
-                                            viewModel.discoverableCureVirusColorButtonTapped(color: virusColor)
-                                        }) {
-                                            HStack {
-                                                Image(virusColor.cubeImage)
-                                                Text(virusColor.rawValue)
-                                            }
-                                        }
+                                TreatDiscoverButton(
+                                    key: .discoverCure,
+                                    isDisabled: !isActionPhase || !viewModel.canDiscoverCure(),
+                                    colors: viewModel.discoverableCureVirusColors(),
+                                    handler: { virusColor in
+                                        viewModel.discoverableCureVirusColorButtonTapped(color: virusColor)
                                     }
-                                } label: {
-                                    ActionButtonLabel(title: PlayerAction.discoverCure.rawValue, isDisabled: !isActionPhase || !viewModel.canDiscoverCure())
-                                }
-                                .disabled(!isActionPhase || !viewModel.canDiscoverCure())
+                                )
 
                                 /// アクション終了
                                 Text("アクション終了")
@@ -239,27 +202,4 @@ struct PlayerActionAreaView: View {
             .ignoresSafeArea(edges: .top)
         }
     }
-}
-
-struct ActionButtonLabel: View {
-
-    let title: String
-    var isDisabled = false
-
-    var body: some View {
-        Text(title)
-            .font(.caption)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(isDisabled ? Color.gray : Color.blue)
-            .foregroundColor(.white)
-            .cornerRadius(6)
-    }
-}
-
-#Preview {
-    PlayerActionAreaView(
-        player: Player(id: "Player1", role: .contingencyPlanner),
-        viewModel: ActionBottomSheetViewModel()
-    )
 }

@@ -15,7 +15,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var playerHandList: [String: [PlayerCard]]?
     @Published var cityStates: [String: CityState]?
     @Published var curesState: CuresState?
-    @Published var showsRemoveResearchStationDialog: Bool = false
     @Published var showsDiscoverCureSheet: Bool = false
     @Published var selectedDiscoverCureColor: VirusColor?
     @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
@@ -224,19 +223,11 @@ final class ActionBottomSheetViewModel: ObservableObject {
         return handList.contains(where: { $0.id == currentCityID })
     }
 
-    func buildResearchStationTapped() {
-        if researchStationCities().count < 6 {
-            handleBuildResearchStation()
-        } else {
-            showsRemoveResearchStationDialog = true
-        }
+    var needsRemoveResearchStation: Bool {
+        researchStationCities().count >= 6
     }
 
-    func removeResearchStationCityTapped(from cityID: String) {
-        handleBuildResearchStation(from: cityID)
-    }
-
-    private func handleBuildResearchStation(from removeCityID: String? = nil) {
+    func handleBuildResearchStation(from removeCityID: String? = nil) {
         guard let playerID = currentTurn?.currentPlayerId,
               let currentCityID = currentCity(of: playerID)?.id
         else { return }
