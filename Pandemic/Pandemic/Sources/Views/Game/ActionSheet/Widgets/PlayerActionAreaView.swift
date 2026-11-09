@@ -190,7 +190,8 @@ struct PlayerActionAreaView: View {
                 }
                 .padding(.top, topInset)
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
             .frame(maxHeight: .infinity)
             .background(Color.gameActionSheetBackground)

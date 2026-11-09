@@ -18,9 +18,9 @@ struct ActionBottomSheetView: View {
                             player: player,
                             viewModel: viewModel
                         )
-                            .tabItem {
-                                Label("\(player.id)", systemImage: "person")
-                            }
+                        .tabItem {
+                            Text(player.id)
+                        }
                     }
                 }
             }
