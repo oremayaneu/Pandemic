@@ -17,7 +17,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var curesState: CuresState?
     @Published var playerHasExcessCard: Player?
     @Published var showsDiscoverCureSheet: Bool = false
-    @Published var showsDiscardExcessCardSheet: Bool = false
     @Published var selectedDiscoverCureColor: VirusColor?
     @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
     @Published var showsFinishActionDialog: Bool = false
@@ -424,15 +423,28 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.finishAction()
     }
 
-    /// カード枚数超過したプレイヤーの手札を返却
-    func excessCards() -> [PlayerCard] {
-        guard let playerHasExcessCard,
-              let playerHandList
-        else { return [] }
-        return playerHandList[playerHasExcessCard.id] ?? []
+    // MARK: - Player Event
+    /// 空輸
+    func handleAirlift(of playerID: String, to cityID: String) {
     }
 
-    // MARK: - Skill
+    /// 政府の援助
+    func handleGovernmentGrant() {
+    }
+
+    /// 予測
+    func handleForecast() {
+    }
+
+    /// 人口回復
+    func handleResilientPopulation() {
+    }
+
+    /// 静かな夜
+    func handleOneQuietNight() {
+    }
+
+    // MARK: - Player Skill
 
     func skillButtonTapped() {
         showsSkillDialog = true
@@ -475,10 +487,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// カード枚数超過プレイヤーの検知
     private func checkPlayerCardNum() {
         guard let players else { return }
+        playerHasExcessCard = nil
         for player in players {
             guard let handList = playerHandList?[player.id] else { return }
             if handList.count > 7 {
-                showsDiscardExcessCardSheet = true
                 playerHasExcessCard = player
                 break
             }

@@ -4,14 +4,15 @@ struct PlayerActionAreaView: View {
     var player: Player
     @ObservedObject var viewModel: ActionBottomSheetViewModel
 
-    var isActionPhase: Bool {
+    var isActionable: Bool {
         player.id == viewModel.currentTurn?.currentPlayerId
         && viewModel.currentTurn?.phase == .action
+        && viewModel.playerHasExcessCard == nil // 手札枚数オーバーのプレイヤーがいる場合、イベントカード使用以外のアクション禁止
     }
 
     var actionCount: Int {
         guard let currentTurn = viewModel.currentTurn else { return 0 }
-        return isActionPhase ? currentTurn.actionCount : 0
+        return isActionable ? currentTurn.actionCount : 0
     }
 
     var body: some View {
@@ -20,14 +21,24 @@ struct PlayerActionAreaView: View {
 
             ZStack(alignment: .top) {
                 HStack(alignment: .center) {
-                    Text("現在地: \(viewModel.currentCity(of: player.id)?.name ?? "")")
-                        .foregroundColor(.white)
-                        .font(.body)
+                    // プレイヤーの現在地表示
+                    Label {
+                        Text(viewModel.currentCity(of: player.id)?.name ?? "")
+                            .foregroundColor(.white)
+                            .font(.caption)
+                    } icon: {
+                        Image(.playerPiece)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 16)
+                            .colorMultiply(player.role.color)
+                    }
                     Spacer()
+                    // 役職のスキルボタン
                     Button {
                         viewModel.skillButtonTapped()
                     } label: {
-                        Text("スキル").padding(3)
+                        Text(player.role.displayName).padding(3)
                     }
                     .buttonStyle(.glass)
                     .confirmationDialog(player.role.displayName, isPresented: $viewModel.showsSkillDialog, titleVisibility: .visible) {
@@ -56,7 +67,11 @@ struct PlayerActionAreaView: View {
                             if cardCount <= displayableCardCount {
                                 HStack(spacing: 8) {
                                     ForEach(playerHand) { card in
-                                        PlayerCardFrontView(card: card)
+                                        PlayerActionAreaCardView(
+                                            viewModel: viewModel,
+                                            player: player,
+                                            card: card
+                                        )
                                     }
                                 }
                             } else if cardCount > 1 {   // カード1枚なのに表示が入りきらないパターンを見切る
@@ -67,7 +82,11 @@ struct PlayerActionAreaView: View {
                                         Array(playerHand.enumerated()),
                                         id: \.element.id
                                     ) { index, card in
-                                        PlayerCardFrontView(card: card)
+                                        PlayerActionAreaCardView(
+                                            viewModel: viewModel,
+                                            player: player,
+                                            card: card
+                                        )
                                             .offset(x: CGFloat(index) * distance)
                                     }
                                 }
@@ -85,7 +104,7 @@ struct PlayerActionAreaView: View {
                                 /// 駆けつける
                                 MoveActionButton(
                                     key: .driveFerry,
-                                    isDisabled: !isActionPhase,
+                                    isDisabled: !isActionable,
                                     cities: viewModel.adjacentCities(),
                                     handler: { cityID in
                                         viewModel.handleDriveFerry(to: cityID)
@@ -95,7 +114,7 @@ struct PlayerActionAreaView: View {
                                 /// 直行便
                                 MoveActionButton(
                                     key: .directFlight,
-                                    isDisabled: !isActionPhase || !viewModel.canDirectFlight(),
+                                    isDisabled: !isActionable || !viewModel.canDirectFlight(),
                                     cities: viewModel.playerCityCard(of: player.id),
                                     handler: { cityID in
                                         viewModel.handleDirectFlight(to: cityID)
@@ -105,7 +124,7 @@ struct PlayerActionAreaView: View {
                                 /// チャーター便
                                 MoveActionButton(
                                     key: .charterFlight,
-                                    isDisabled: !isActionPhase || !viewModel.canCharterFlight(),
+                                    isDisabled: !isActionable || !viewModel.canCharterFlight(),
                                     cities: viewModel.allCities,
                                     handler: { cityID in
                                         viewModel.handleCharterFlight(to: cityID)
@@ -116,7 +135,7 @@ struct PlayerActionAreaView: View {
                                 /// シャトル便
                                 MoveActionButton(
                                     key: .shuttleFlight,
-                                    isDisabled: !isActionPhase || !viewModel.canShuttleFlight(),
+                                    isDisabled: !isActionable || !viewModel.canShuttleFlight(),
                                     cities: viewModel.flyableResearchStationCities(),
                                     handler: { cityID in
                                         viewModel.handleShuttleFlight(to: cityID)
@@ -125,7 +144,7 @@ struct PlayerActionAreaView: View {
 
                                 /// 調査基地の設置
                                 BuildResearchStationButton(
-                                    isDisabled: !isActionPhase || !viewModel.canBuildResearchStation(),
+                                    isDisabled: !isActionable || !viewModel.canBuildResearchStation(),
                                     cities: viewModel.researchStationCities(),
                                     needsRemoveStation: viewModel.needsRemoveResearchStation,
                                     handler: { cityID in
@@ -136,7 +155,7 @@ struct PlayerActionAreaView: View {
                                 /// 感染者の治療
                                 TreatDiscoverButton(
                                     key: .treatDisease,
-                                    isDisabled: !isActionPhase || !viewModel.canTreatDisease(),
+                                    isDisabled: !isActionable || !viewModel.canTreatDisease(),
                                     colors: viewModel.removableDisease(),
                                     handler: { virusColor in
                                         viewModel.handleTreatDisease(color: virusColor)
@@ -146,7 +165,7 @@ struct PlayerActionAreaView: View {
                             HStack(spacing: 10) {
                                 /// 知識の共有
                                 ShareKnowledgeButton(
-                                    isDisabled: !isActionPhase || !viewModel.canShareKnowledge(),
+                                    isDisabled: !isActionable || !viewModel.canShareKnowledge(),
                                     methodsShareKnowledge: viewModel.methodsShareKnowledge(),
                                     getCityHandler: { cityID in
                                         viewModel.getCity(from: cityID)
@@ -159,7 +178,7 @@ struct PlayerActionAreaView: View {
                                 /// 治療薬の発見
                                 TreatDiscoverButton(
                                     key: .discoverCure,
-                                    isDisabled: !isActionPhase || !viewModel.canDiscoverCure(),
+                                    isDisabled: !isActionable || !viewModel.canDiscoverCure(),
                                     colors: viewModel.discoverableCureVirusColors(),
                                     handler: { virusColor in
                                         viewModel.discoverableCureVirusColorButtonTapped(color: virusColor)
@@ -168,14 +187,14 @@ struct PlayerActionAreaView: View {
 
                                 /// アクション終了
                                 Text("アクション終了")
-                                    .foregroundColor(isActionPhase ? .red : .gray)
+                                    .foregroundColor(isActionable ? .red : .gray)
                                     .font(.caption)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
                                     .onTapGesture {
                                         viewModel.finishActionButtonTapped()
                                     }
-                                    .disabled(!isActionPhase)
+                                    .disabled(!isActionable)
                                     .confirmationDialog("アクションの終了", isPresented: $viewModel.showsFinishActionDialog, titleVisibility: .visible) {
                                         Button("終了", role: .destructive) {
                                             viewModel.confirmFinishAction()
@@ -199,19 +218,66 @@ struct PlayerActionAreaView: View {
                 DiscoverCureActionSheetView(
                     viewModel: viewModel
                 )
-            }
-            .sheet(isPresented: $viewModel.showsDiscardExcessCardSheet) {
-                DiscardExcessCardSheetView(
-                    player: viewModel.playerHasExcessCard,
-                    cards: viewModel.excessCards(),
-                    handler: { playerID, cardID in
-                        viewModel.discardPlayerCard(of: playerID, cardID: cardID)
-                    }
-                )
-                .interactiveDismissDisabled(true)
                 .presentationBackground(.regularMaterial)   // シート内の要素が白飛びするのを回避
             }
+            .overlay(
+                Group {
+                    // 手札オーバープレイヤーの警告
+                    if let playerHasExcessCard = viewModel.playerHasExcessCard {
+                        ToastView(
+                            iconName: "exclamationmark.triangle",
+                            message: "\(playerHasExcessCard.id)の手札枚数が超過"
+                        )
+                    }
+                },
+                alignment: .top
+            )
             .ignoresSafeArea(edges: .top)
         }
+    }
+}
+
+private struct PlayerActionAreaCardView: View {
+    @ObservedObject var viewModel: ActionBottomSheetViewModel
+    let player: Player
+    let card: PlayerCard
+
+    @State var showDialog = false
+
+    var title: String {
+        switch card.type {
+        case .city: viewModel.getCity(from: card.id)?.name ?? ""
+        case .event: Event.from(card.id)?.title ?? ""
+        case .epidemic: ""
+        }
+    }
+
+    var message: String {
+        switch card.type {
+        case .event: Event.from(card.id)?.description ?? ""
+        default: ""
+        }
+    }
+
+    var body: some View {
+        PlayerCardFrontView(card: card)
+            .onTapGesture {
+                showDialog = true
+            }
+            .confirmationDialog(title, isPresented: $showDialog, titleVisibility: .visible) {
+                if card.type == .event {
+                    Button("使用する", role: .confirm) {
+                        // TODO: イベントの使用
+                    }
+                }
+                if player.id == viewModel.playerHasExcessCard?.id {
+                    Button("捨てる", role: .destructive) {
+                        viewModel.discardPlayerCard(of: player.id, cardID: card.id)
+                    }
+                }
+                Button("閉じる", role: .close) {}
+            } message: {
+                Text(message)
+            }
     }
 }
