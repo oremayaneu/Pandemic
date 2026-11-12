@@ -423,6 +423,27 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository.finishAction()
     }
 
+    // MARK: - Player Card Draw
+    func drawPlayerCardButtonTapped() {
+        drawPlayerCard()
+        drawPlayerCard()
+        currentTurnRepository.nextPhase()
+    }
+
+    /// プレイヤーカードを1枚ドロー
+    private func drawPlayerCard() {
+        guard let playerID = currentTurn?.currentPlayerId,
+              let cardID = playerCardDeckRepository.drawCard()
+        else { return }
+        playerStateRepository.getCard(playerID: playerID, cardID: cardID)
+        // TODO: 引けない場合は敗北
+    }
+
+    // MARK: - Infection Card Draw
+    func drawInfectionCardButtonTapped() {
+        // TODO: 感染カードを引いた時の処理
+    }
+
     // MARK: - Player Event
     /// 空輸
     func handleAirlift(of playerID: String, to cityID: String) {
@@ -448,15 +469,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func skillButtonTapped() {
         showsSkillDialog = true
-    }
-
-    /// プレイヤーカードをドロー
-    func drawPlayerCard() {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let cardID = playerCardDeckRepository.drawCard()
-        else { return }
-        playerStateRepository.getCard(playerID: playerID, cardID: cardID)
-        // TODO: 引けない場合は敗北
     }
 
     // MARK: - Private

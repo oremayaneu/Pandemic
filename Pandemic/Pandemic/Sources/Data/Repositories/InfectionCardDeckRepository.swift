@@ -53,4 +53,12 @@ class InfectionCardDeckRepository {
         cachedDeck = nil
         stateSubject.send(nil)
     }
+
+    func drawCard() -> String? {
+        guard let cachedDeck else { return nil }
+        var drawPile = cachedDeck.drawPile
+        let drawnCard = drawPile.removeFirst()
+        updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile))
+        return drawnCard
+    }
 }
