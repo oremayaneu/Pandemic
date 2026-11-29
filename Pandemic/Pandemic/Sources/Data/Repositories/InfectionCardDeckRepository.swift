@@ -58,7 +58,7 @@ class InfectionCardDeckRepository {
         guard let cachedDeck else { return nil }
         var drawPile = cachedDeck.drawPile
         let drawnCard = drawPile.removeFirst()
-        updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile))
+        updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile + [drawnCard]))
         return drawnCard
     }
 
@@ -67,7 +67,7 @@ class InfectionCardDeckRepository {
         guard let cachedDeck else { return nil }
         var drawPile = cachedDeck.drawPile
         let drawnCard = drawPile.removeLast()
-        updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile))
+        updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile + [drawnCard]))
         return drawnCard
     }
 

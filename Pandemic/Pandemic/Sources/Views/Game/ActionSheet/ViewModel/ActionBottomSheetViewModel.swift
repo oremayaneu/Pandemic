@@ -80,11 +80,13 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let playerRepository: PlayerRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
-    private let playerCardDeckRepository: PlayerCardDeckRepository
 
     private let drawPlayerCardUseCase: DrawPlayerCardUseCase
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
+    private let drawInfectionCardUseCase: DrawInfectionCardUseCase
+    private let setVirusCubeUseCase: SetVirusCubeUseCase
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
+    private let saveGameStateUseCase: SaveGameStateUseCase
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -97,10 +99,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerRepository: PlayerRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
-        playerCardDeckRepository: PlayerCardDeckRepository = .shared,
         drawPlayerCardUseCase: DrawPlayerCardUseCase = DrawPlayerCardUseCase(),
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
-        removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
+        drawInfectionCardUseCase: DrawInfectionCardUseCase = DrawInfectionCardUseCase(),
+        setVirusCubeUseCase: SetVirusCubeUseCase = SetVirusCubeUseCase(),
+        removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase(),
+        saveGameStateUseCase: SaveGameStateUseCase = SaveGameStateUseCase()
     ) {
         self.mapRepository = mapRepository
         self.currentTurnRepository = currentTurnRepository
@@ -108,11 +112,13 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.playerRepository = playerRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
-        self.playerCardDeckRepository = playerCardDeckRepository
 
         self.drawPlayerCardUseCase = drawPlayerCardUseCase
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
+        self.drawInfectionCardUseCase = drawInfectionCardUseCase
+        self.setVirusCubeUseCase = setVirusCubeUseCase
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
+        self.saveGameStateUseCase = saveGameStateUseCase
 
         subscribeToCurrentTurnChanges()
         subscribeToPlayerHandChanges()
@@ -438,7 +444,18 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Infection Card Draw
     func drawInfectionCardButtonTapped() {
-        // TODO: 感染カードを引いた時の処理
+        guard let players,
+              let playerID = currentTurn?.currentPlayerId
+        else { return }
+
+        Task {
+            await drawInfectionCardUseCase.execute()
+        }
+        if let index = players.firstIndex(where: { $0.id == playerID }) {
+            currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % 4].id)
+        }
+        // プレイヤー交代のタイミングで全てのキャッシュをセーブ
+        saveGameStateUseCase.execute()
     }
 
     // MARK: - Player Event
