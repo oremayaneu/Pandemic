@@ -1,0 +1,90 @@
+final class SetVirusCubeUseCase {
+    // MARK: - Property
+
+    // 探索済みのcityID
+    var outbreakHistoryCityIDs: [String] = []
+    // 保護されるcityIDs
+    var protectCityIDs: [String] = []
+
+    // MARK: - Dependency
+
+    private let mapRepository: MapRepository
+    private let playerRepository: PlayerRepository
+    private let playerStateRepository: PlayerStateRepository
+    private let cityStateRepository: CityStateRepository
+    private let curesStateRepository: CuresStateRepository
+
+    // MARK: - Initialization
+
+    init(
+        mapRepository: MapRepository = MapRepository(),
+        playerRepository: PlayerRepository = .shared,
+        playerStateRepository: PlayerStateRepository = .shared,
+        cityStateRepository: CityStateRepository = .shared,
+        curesStateRepository: CuresStateRepository = .shared
+    ) {
+        self.mapRepository = mapRepository
+        self.playerRepository = playerRepository
+        self.playerStateRepository = playerStateRepository
+        self.cityStateRepository = cityStateRepository
+        self.curesStateRepository = curesStateRepository
+    }
+
+    // MARK: - Execute
+    /// 指定のcityIDにキューブを設置
+    /// outbreak発生した都市を記録し、キューブ配置を繰り返す
+    func execute(cityID: String, color: VirusColor, num: Int) async {
+        outbreakHistoryCityIDs = []
+        protectCityIDs = []
+
+        // 根絶色ならキューブ配置を実行しない
+        guard let curesState = curesStateRepository.load(),
+              curesState.getStatus(color) != .eradicated
+        else { return }
+
+        // 保護エリアの算出
+        calculateProtectArea(color: color)
+
+        // ループ処理
+        await setVirusCubeInAdjacentCity(cityID: cityID, color: color, num: num)
+    }
+
+    private func calculateProtectArea(color: VirusColor) {
+        // 保護エリアの算出
+        guard let playerState = playerStateRepository.load() else { return }
+        for (id, state) in playerState {
+            switch playerRepository.getPlayer(id: id)?.role {
+            case .quarantineSpecialist:
+                // 検疫官の場合は、現在地と隣接都市のキューブ配置とアウトブレイクを回避
+                protectCityIDs += [state.currentCityId]
+                protectCityIDs += mapRepository.getAdjacentCities(cityID: state.currentCityId).map { $0.id }
+            case .medic:
+                // 衛生兵かつcolorの治療薬発見済みの場合は、現在地のキューブ配置とアウトブレイクを回避
+                guard let curesState = curesStateRepository.load(),
+                      curesState.getStatus(color) != .notDiscovered
+                else { break }
+                protectCityIDs += [state.currentCityId]
+            default:
+                break
+            }
+        }
+    }
+
+    private func setVirusCubeInAdjacentCity(cityID: String, color: VirusColor, num: Int = 1) async {
+        // 保護エリア内は処理をスキップ
+        guard !protectCityIDs.contains(cityID) else { return }
+        // キューブを配置
+        let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
+        try? await Task.sleep(for: .seconds(1))
+        // アウトブレイクしていれば、隣接都市全てに同様の処理を繰り返す
+        guard isOutBreaking else { return }
+        // 探索履歴に追加
+        outbreakHistoryCityIDs += [cityID]
+        let adjacentCityIDs: [String] = mapRepository.getAdjacentCities(cityID: cityID).map { $0.id }
+        for adjacentCityID in adjacentCityIDs {
+            // 探索済みのcityIDはスキップ
+            guard !outbreakHistoryCityIDs.contains(adjacentCityID) else { continue }
+            await setVirusCubeInAdjacentCity(cityID: adjacentCityID, color: color)
+        }
+    }
+}

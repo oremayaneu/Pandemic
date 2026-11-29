@@ -77,8 +77,19 @@ class CityStateRepository {
         updateCache(newStates)
     }
 
-    func setVirusCube(in cityID: String, color: VirusColor, num: Int = 1) {
-        // TODO: ウイルスキューブの増加
+    // キューブを配置
+    /// parameter: 都市ID, キューブ色, 数
+    /// return: outbreakが起こるかどうか（衛生兵や検疫官の判定は呼び出し元で行う）
+    func setVirusCube(in cityID: String, color: VirusColor, num: Int) -> Bool {
+        guard let cachedStates,
+              let state = cachedStates[cityID],
+              let newState = state.setCubeState(color: color, num: num)
+        else { return false }
+        var newStates = cachedStates
+        newStates[cityID] = newState
+        updateCache(newStates)
+
+        return (state.cubes[color] ?? 0 + num) > 3
     }
 
     func removeVirusCube(in cityID: String, color: VirusColor, num: RemoveCubeNum) {

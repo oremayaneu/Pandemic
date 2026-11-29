@@ -429,8 +429,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
     // MARK: - Player Card Draw
     func drawPlayerCardButtonTapped() {
         guard let playerID = currentTurn?.currentPlayerId else { return }
-        drawPlayerCardUseCase.execute(playerID: playerID)
-        drawPlayerCardUseCase.execute(playerID: playerID)
+        Task {
+            await drawPlayerCardUseCase.execute(playerID: playerID)
+            await drawPlayerCardUseCase.execute(playerID: playerID)
+        }
         currentTurnRepository.nextPhase()
     }
 

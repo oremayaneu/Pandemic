@@ -21,6 +21,19 @@ struct CityState: Codable {
         self.hasResearchStation = hasResearchStation
     }
 
+    func setCubeState(color: VirusColor, num: Int) -> Self? {
+        guard let cubeNum = cubes[color] else { return nil }
+
+        var newCubes = cubes
+        newCubes[color] = min(cubeNum + num, 3) // 同色キューブは上限3個
+
+        return CityState(
+            cityId: cityId,
+            cubes: newCubes,
+            hasResearchStation: hasResearchStation
+        )
+    }
+
     func removeCubeState(color: VirusColor, num: RemoveCubeNum) -> Self? {
         guard let cubeNum = cubes[color],
               cubeNum > 0

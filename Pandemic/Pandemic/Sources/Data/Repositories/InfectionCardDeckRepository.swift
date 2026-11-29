@@ -63,7 +63,7 @@ class InfectionCardDeckRepository {
     }
 
     // エピデミックPh.2: 感染
-    func handleInfect() -> String? {
+    func drawLastCard() -> String? {
         guard let cachedDeck else { return nil }
         var drawPile = cachedDeck.drawPile
         let drawnCard = drawPile.removeLast()

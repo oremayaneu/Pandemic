@@ -23,7 +23,6 @@ final class RemoveVirusCubeUseCase {
 
     // MARK: - Execute
     /// キューブの除去
-    /// プレイヤーが衛生兵または治療薬が発見以上であれば全て除去
     func execute(player: Player, cityID: String, color: VirusColor? = nil, phase: Phase) {
         guard let curesState = curesStateRepository.load() else { return }
 
@@ -31,6 +30,7 @@ final class RemoveVirusCubeUseCase {
 
         switch phase {
         case .treatDisease:
+            // プレイヤーが衛生兵または治療薬が発見以上であれば全て除去
             guard let color else { return }
             let cureStatus = curesState.getStatus(color)
             if player.role == .medic || cureStatus != .notDiscovered {
@@ -45,6 +45,7 @@ final class RemoveVirusCubeUseCase {
                 num: num
             )
         case .move:
+            // プレイヤーが衛生兵かつ治療薬が発見以上であれば全て除去
             if player.role == .medic {
                 let colors: [VirusColor] = curesState.getCureDiscoveredColors()
                 num = .all
