@@ -61,4 +61,20 @@ class InfectionCardDeckRepository {
         updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile))
         return drawnCard
     }
+
+    // エピデミックPh.2: 感染
+    func handleInfect() -> String? {
+        guard let cachedDeck else { return nil }
+        var drawPile = cachedDeck.drawPile
+        let drawnCard = drawPile.removeLast()
+        updateCache(InfectionCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile))
+        return drawnCard
+    }
+
+    // エピデミックPh.3: 度合いの増加
+    func handleIntensify() {
+        guard let cachedDeck else { return }
+        let shuffledDiscardPile = cachedDeck.discardPile.shuffled()
+        updateCache(InfectionCardDeck(drawPile: shuffledDiscardPile + cachedDeck.drawPile, discardPile: []))
+    }
 }

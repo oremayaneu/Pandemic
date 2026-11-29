@@ -82,6 +82,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let curesStateRepository: CuresStateRepository
     private let playerCardDeckRepository: PlayerCardDeckRepository
 
+    private let drawPlayerCardUseCase: DrawPlayerCardUseCase
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
 
@@ -97,6 +98,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
         playerCardDeckRepository: PlayerCardDeckRepository = .shared,
+        drawPlayerCardUseCase: DrawPlayerCardUseCase = DrawPlayerCardUseCase(),
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
         removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
     ) {
@@ -108,6 +110,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.curesStateRepository = curesStateRepository
         self.playerCardDeckRepository = playerCardDeckRepository
 
+        self.drawPlayerCardUseCase = drawPlayerCardUseCase
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
 
@@ -425,18 +428,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Player Card Draw
     func drawPlayerCardButtonTapped() {
-        drawPlayerCard()
-        drawPlayerCard()
+        guard let playerID = currentTurn?.currentPlayerId else { return }
+        drawPlayerCardUseCase.execute(playerID: playerID)
+        drawPlayerCardUseCase.execute(playerID: playerID)
         currentTurnRepository.nextPhase()
-    }
-
-    /// プレイヤーカードを1枚ドロー
-    private func drawPlayerCard() {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let cardID = playerCardDeckRepository.drawCard()
-        else { return }
-        playerStateRepository.getCard(playerID: playerID, cardID: cardID)
-        // TODO: 引けない場合は敗北
     }
 
     // MARK: - Infection Card Draw

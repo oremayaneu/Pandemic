@@ -53,4 +53,10 @@ class InfectionStateRepository {
         cachedState = nil
         stateSubject.send(nil)
     }
+
+    func increaseRate() {
+        guard var cachedState else { return }
+        cachedState.increaseRate()
+        updateCache(cachedState)
+    }
 }

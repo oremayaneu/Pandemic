@@ -4,4 +4,8 @@ struct InfectionState: Codable {
     init(infectionRatePosition: Int = 1) {
         self.infectionRatePosition = infectionRatePosition
     }
+
+    mutating func increaseRate() {
+        infectionRatePosition += 1
+    }
 }

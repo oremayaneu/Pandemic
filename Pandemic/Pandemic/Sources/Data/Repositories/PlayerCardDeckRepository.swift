@@ -57,6 +57,9 @@ class PlayerCardDeckRepository {
     func drawCard() -> String? {
         guard let cachedDeck else { return nil }
         var drawPile = cachedDeck.drawPile
+
+        // 山札が0枚の場合、敗北
+        guard !drawPile.isEmpty else { return nil }
         let drawnCard = drawPile.removeFirst()
         updateCache(PlayerCardDeck(drawPile: drawPile, discardPile: cachedDeck.discardPile))
         return drawnCard
