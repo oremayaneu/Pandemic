@@ -1,6 +1,6 @@
 import SwiftUI
 
-func debugPrint(_ items: Any...,
+public func debugPrint(_ items: Any...,
             file: String = #file,
             line: Int = #line,
             function: String = #function) {

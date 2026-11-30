@@ -104,4 +104,13 @@ class CityStateRepository {
         newStates[cityID] = newState
         updateCache(newStates)
     }
+
+    func getRemainingCubeNum(of color: VirusColor) -> Int {
+        guard let cachedStates else { return 0 }
+        var num = 0
+        for cityState in cachedStates.values {
+            num += cityState.cubes[color] ?? 0
+        }
+        return 24 - num
+    }
 }

@@ -29,7 +29,7 @@ class VirusCubeRemainingViewModel: ObservableObject {
 
     init(cityStateRepository: CityStateRepository = .shared) {
         self.cityStateRepository = cityStateRepository
-        updateCubesRemaining(self.cityStateRepository.load() ?? [:])
+        updateCubesRemaining(cityStateRepository.load() ?? [:])
         subscribeToCityStateChanges()
     }
 
@@ -52,6 +52,17 @@ class VirusCubeRemainingViewModel: ObservableObject {
         blackCubesRemaining = 24 - (usedCubes[.black] ?? 0)
         redCubesRemaining = 24 - (usedCubes[.red] ?? 0)
 
-        // TODO: キューブ不足の場合は敗北
+        // 敗北
+        if isLost {
+            NotificationCenter.default.post(
+                name: Notification.Name("GameSet"),
+                object: self,
+                userInfo: ["status": GameStatus.lost, "reason": "ウイルスキューブが不足した"]
+            )
+        }
+    }
+
+    private var isLost: Bool {
+        blueCubesRemaining < 0 || yellowCubesRemaining < 0 || blackCubesRemaining < 0 || redCubesRemaining < 0
     }
 }

@@ -75,7 +75,9 @@ struct GameView: View {
             .toolbar {
 #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(action: { viewModel.showExitConfirmation = true }) {
+                    Button(action: {
+                        viewModel.closeButtonTapped()
+                    }) {
                         Image(systemName: "xmark")
                     }
                 }
@@ -87,7 +89,9 @@ struct GameView: View {
                 }
 #else
                 ToolbarItem(placement: .automatic) {
-                    Button(action: { viewModel.showExitConfirmation = true }) {
+                    Button(action: {
+                        viewModel.closeButtonTapped()
+                    }) {
                         Image(systemName: "xmark")
                     }
                 }
@@ -99,11 +103,11 @@ struct GameView: View {
                 }
 #endif
             }
-            .alert("ゲームを終了しますか？", isPresented: $viewModel.showExitConfirmation) {
-                Button("キャンセル", role: .cancel) {}
-                Button("終了", role: .destructive) {
-                    dismiss()
-                }
+        }
+        .commonAlert($viewModel.alertState)
+        .onChange(of: viewModel.shouldDismiss) { _, newValue in
+            if newValue {
+                dismiss()
             }
         }
     }

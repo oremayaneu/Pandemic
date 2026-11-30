@@ -56,4 +56,11 @@ struct CuresState: Codable {
             black = .eradicated
         }
     }
+
+    var isAllDiscovered: Bool {
+        blue != .notDiscovered &&
+        yellow != .notDiscovered &&
+        red != .notDiscovered &&
+        black != .notDiscovered
+    }
 }

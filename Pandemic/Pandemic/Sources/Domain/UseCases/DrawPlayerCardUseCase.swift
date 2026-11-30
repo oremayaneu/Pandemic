@@ -1,3 +1,5 @@
+import SwiftUI
+
 final class DrawPlayerCardUseCase {
     // MARK: - Dependency
 
@@ -32,7 +34,12 @@ final class DrawPlayerCardUseCase {
     /// 手札に追加する
     func execute(playerID: String) async {
         guard let cardID = playerCardDeckRepository.drawCard() else {
-            // TODO: 引けない場合は敗北
+            // 敗北
+            NotificationCenter.default.post(
+                name: Notification.Name("GameSet"),
+                object: self,
+                userInfo: ["status": GameStatus.lost, "reason": "プレイヤーカードが不足した"]
+            )
             return
         }
         // エピデミックカードの場合は手札に追加せず、エピデミックの処理を開始

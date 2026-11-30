@@ -1,3 +1,5 @@
+import SwiftUI
+
 final class DiscoverCureUseCase {
     // MARK: - Dependency
 
@@ -29,6 +31,13 @@ final class DiscoverCureUseCase {
             curesStateRepository.discoverCure(of: color)
         }
 
-        // TODO: 勝利判定
+        if curesStateRepository.isAllDiscovered {
+            // 勝利
+            NotificationCenter.default.post(
+                name: Notification.Name("GameSet"),
+                object: self,
+                userInfo: ["status": GameStatus.won, "reason": "治療薬を全て発見した"]
+            )
+        }
     }
 }

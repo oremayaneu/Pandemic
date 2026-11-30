@@ -65,4 +65,9 @@ class CuresStateRepository {
         newState.eradicateCure(of: color)
         updateCache(newState)
     }
+
+    var isAllDiscovered: Bool {
+        guard let cachedState else { return false }
+        return cachedState.isAllDiscovered
+    }
 }

@@ -46,14 +46,15 @@ final class SetVirusCubeUseCase {
         else { return }
 
         // 保護エリアの算出
-        calculateProtectArea(color: color)
+        computeProtectArea(color: color)
 
         // ループ処理
         await setVirusCubeInAdjacentCity(cityID: cityID, color: color, num: num)
     }
 
-    private func calculateProtectArea(color: VirusColor) {
-        // 保護エリアの算出
+    // MARK: - Private
+
+    private func computeProtectArea(color: VirusColor) {
         guard let playerState = playerStateRepository.load() else { return }
         for (id, state) in playerState {
             switch playerRepository.getPlayer(id: id)?.role {
@@ -74,9 +75,14 @@ final class SetVirusCubeUseCase {
     }
 
     private func setVirusCubeInAdjacentCity(cityID: String, color: VirusColor, num: Int = 1) async {
+        // 保護エリアの処理をスキップ
         guard !protectCityIDs.contains(cityID),
               !outbreakHistoryCityIDs.contains(cityID)
         else { return }
+        // アウトブレイクがフルカウントの場合はゲーム終了のために以降の処理を中止
+        guard !outbreakStateRepository.isFullCount else { return }
+        // ウイルスキューブの個数が不足した場合はゲーム終了のために以降の処理を中止
+        guard cityStateRepository.getRemainingCubeNum(of: color) >= 0 else { return }
 
         let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
         try? await Task.sleep(for: .seconds(1))
