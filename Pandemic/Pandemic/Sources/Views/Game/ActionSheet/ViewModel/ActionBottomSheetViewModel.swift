@@ -86,6 +86,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let drawInfectionCardUseCase: DrawInfectionCardUseCase
     private let setVirusCubeUseCase: SetVirusCubeUseCase
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
+    private let discoverCureUseCase: DiscoverCureUseCase
     private let saveGameStateUseCase: SaveGameStateUseCase
 
     private var cancellables = Set<AnyCancellable>()
@@ -104,6 +105,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         drawInfectionCardUseCase: DrawInfectionCardUseCase = DrawInfectionCardUseCase(),
         setVirusCubeUseCase: SetVirusCubeUseCase = SetVirusCubeUseCase(),
         removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase(),
+        discoverCureUseCase: DiscoverCureUseCase = DiscoverCureUseCase(),
         saveGameStateUseCase: SaveGameStateUseCase = SaveGameStateUseCase()
     ) {
         self.mapRepository = mapRepository
@@ -118,6 +120,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.drawInfectionCardUseCase = drawInfectionCardUseCase
         self.setVirusCubeUseCase = setVirusCubeUseCase
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
+        self.discoverCureUseCase = discoverCureUseCase
         self.saveGameStateUseCase = saveGameStateUseCase
 
         subscribeToCurrentTurnChanges()
@@ -409,17 +412,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
             discardPlayerCard(of: playerID, cardID: cardID)
         }
 
-        // キューブがなければ根絶
-        guard let cityStates = cityStateRepository.load() else { return }
-        var usedCubes = 0
-        for cityState in cityStates.values {
-            usedCubes += cityState.cubes[selectedDiscoverCureColor] ?? 0
-        }
-        if usedCubes == 0 {
-            curesStateRepository.eradicateCure(of: selectedDiscoverCureColor)
-        } else {
-            curesStateRepository.discoverCure(of: selectedDiscoverCureColor)
-        }
+        discoverCureUseCase.execute(color: selectedDiscoverCureColor)
         currentTurnRepository.nextPhase()
     }
 
