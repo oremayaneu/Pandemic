@@ -6,7 +6,6 @@ struct PlayerActionAreaView: View {
 
     var isActionable: Bool {
         player.id == viewModel.currentTurn?.currentPlayerId
-        && viewModel.currentTurn?.phase == .action
         && viewModel.playerHasExcessCard == nil // 手札枚数オーバーのプレイヤーがいる場合、イベントカード使用以外のアクション禁止
     }
 
@@ -112,13 +111,14 @@ struct PlayerActionAreaView: View {
                                         .foregroundColor(.white)
                                         .font(.subheadline)
                                     Button() {
+                                        guard isActionable else { return }
                                         viewModel.drawPlayerCardButtonTapped()
                                     } label: {
                                         Label("プレイヤーカードを引く", systemImage: "rectangle.portrait.badge.plus")
                                             .frame(maxWidth: .infinity, minHeight:50)
                                     }
                                     .accentColor(Color.white)
-                                    .background(Color.blue)
+                                    .background(isActionable ? Color.blue : Color.gray)
                                     .cornerRadius(.infinity)
                                 }
                             } else if viewModel.currentTurn?.phase == .infection {
@@ -127,13 +127,14 @@ struct PlayerActionAreaView: View {
                                         .foregroundColor(.white)
                                         .font(.subheadline)
                                     Button() {
+                                        guard isActionable else { return }
                                         viewModel.drawInfectionCardButtonTapped()
                                     } label: {
                                         Label("感染カードを引く", systemImage: "allergens")
                                             .frame(maxWidth: .infinity, minHeight: 50)
                                     }
                                     .accentColor(Color.white)
-                                    .background(Color.infectionTheme)
+                                    .background(isActionable ? Color.infectionTheme : Color.gray)
                                     .cornerRadius(.infinity)
                                 }
                             }
