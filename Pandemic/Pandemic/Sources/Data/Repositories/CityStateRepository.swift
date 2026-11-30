@@ -83,13 +83,16 @@ class CityStateRepository {
     func setVirusCube(in cityID: String, color: VirusColor, num: Int) -> Bool {
         guard let cachedStates,
               let state = cachedStates[cityID],
-              let newState = state.setCubeState(color: color, num: num)
+              let cubeNum = state.cubes[color]
         else { return false }
+
+        let isOutbreak = (cubeNum + num) > 3
+
         var newStates = cachedStates
-        newStates[cityID] = newState
+        newStates[cityID] = state.setCubeState(color: color, num: num)
         updateCache(newStates)
 
-        return (state.cubes[color] ?? 0 + num) > 3
+        return isOutbreak
     }
 
     func removeVirusCube(in cityID: String, color: VirusColor, num: RemoveCubeNum) {

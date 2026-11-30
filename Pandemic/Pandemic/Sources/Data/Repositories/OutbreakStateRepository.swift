@@ -53,4 +53,11 @@ class OutbreakStateRepository {
         cachedState = nil
         stateSubject.send(nil)
     }
+
+    func increaseCount() {
+        guard let cachedState else { return }
+        var newState = cachedState
+        newState.increaseCount()
+        updateCache(newState)
+    }
 }

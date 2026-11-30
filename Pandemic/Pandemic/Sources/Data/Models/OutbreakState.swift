@@ -4,4 +4,8 @@ struct OutbreakState: Codable {
     init(outbreakCount: Int = 0) {
         self.outbreakCount = outbreakCount
     }
+
+    mutating func increaseCount() {
+        outbreakCount += 1
+    }
 }

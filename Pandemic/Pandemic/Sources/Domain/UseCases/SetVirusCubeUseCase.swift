@@ -13,6 +13,7 @@ final class SetVirusCubeUseCase {
     private let playerStateRepository: PlayerStateRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
+    private let outbreakStateRepository: OutbreakStateRepository
 
     // MARK: - Initialization
 
@@ -21,13 +22,15 @@ final class SetVirusCubeUseCase {
         playerRepository: PlayerRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
-        curesStateRepository: CuresStateRepository = .shared
+        curesStateRepository: CuresStateRepository = .shared,
+        outbreakStateRepository: OutbreakStateRepository = .shared
     ) {
         self.mapRepository = mapRepository
         self.playerRepository = playerRepository
         self.playerStateRepository = playerStateRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
+        self.outbreakStateRepository = outbreakStateRepository
     }
 
     // MARK: - Execute
@@ -71,19 +74,21 @@ final class SetVirusCubeUseCase {
     }
 
     private func setVirusCubeInAdjacentCity(cityID: String, color: VirusColor, num: Int = 1) async {
-        // 保護エリア内は処理をスキップ
-        guard !protectCityIDs.contains(cityID) else { return }
-        // キューブを配置
+        guard !protectCityIDs.contains(cityID),
+              !outbreakHistoryCityIDs.contains(cityID)
+        else { return }
+
         let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
         try? await Task.sleep(for: .seconds(1))
-        // アウトブレイクしていれば、隣接都市全てに同様の処理を繰り返す
         guard isOutBreaking else { return }
-        // 探索履歴に追加
+
+        outbreakStateRepository.increaseCount()
+        debugPrint("⚠️アウトブレイク: \(cityID)")
+
         outbreakHistoryCityIDs += [cityID]
+        // 隣接都市全てに同様の処理を繰り返す
         let adjacentCityIDs: [String] = mapRepository.getAdjacentCities(cityID: cityID).map { $0.id }
         for adjacentCityID in adjacentCityIDs {
-            // 探索済みのcityIDはスキップ
-            guard !outbreakHistoryCityIDs.contains(adjacentCityID) else { continue }
             await setVirusCubeInAdjacentCity(cityID: adjacentCityID, color: color)
         }
     }
