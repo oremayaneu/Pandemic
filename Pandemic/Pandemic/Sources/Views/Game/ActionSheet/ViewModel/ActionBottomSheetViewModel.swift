@@ -452,7 +452,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
             await drawInfectionCardUseCase.execute()
         }
         if let index = players.firstIndex(where: { $0.id == playerID }) {
-            currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % 4].id)
+            currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % players.count].id)
         }
         // プレイヤー交代のタイミングで全てのキャッシュをセーブ
         saveGameStateUseCase.execute()
