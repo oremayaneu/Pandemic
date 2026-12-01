@@ -26,7 +26,10 @@ struct InfectionCardDeckView: View {
                 RoundedRectangle(cornerRadius: 4)
                     .stroke(Color.infectionTheme, lineWidth: 2)
 
-                if viewModel.discardPileCount > 0 { InfectionCardFrontView(cityId: viewModel.discardPileIDs.last!) }
+                if viewModel.discardPileCount > 0,
+                   let city = viewModel.getCity(from: viewModel.discardPileIDs.last!) {
+                    InfectionCardFrontView(city: city)
+                }
 
                 Text("x\(viewModel.discardPileCount)")
                     .fontWeight(.bold)
@@ -34,6 +37,32 @@ struct InfectionCardDeckView: View {
                     .background(.black.opacity(0.5))
             }
             .frame(width: 150, height: 100)
+            .onTapGesture {
+                viewModel.discardPileTapped()
+            }
+            .popover(isPresented: $viewModel.showDiscardPopover) {
+                ScrollView {
+                    VStack() {
+                        ForEach(viewModel.discardPileIDs.reversed(), id: \.self) { cityID in
+                            if let city = viewModel.getCity(from: cityID) {
+                                Label {
+                                    Text(city.name)
+                                } icon: {
+                                    Image(city.color.cubeImage)
+                                        .resizable()
+                                        .frame(width: 20, height: 20)
+                                }
+                                .padding(.horizontal, 20)
+                                .frame(width: 300, height: 40, alignment: .leading)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 10)
+                }
+                .background(.black.opacity(0.7))
+                .frame(width: 300)
+                .frame(maxHeight: 400)
+            }
         }
         .font(.caption)
         .foregroundColor(.white)

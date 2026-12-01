@@ -6,6 +6,7 @@ class PlayerCardDeckViewModel: ObservableObject {
 
     @Published var drawPileIDs: [String] = []
     @Published var discardPileIDs: [String] = []
+    @Published var showDiscardPopover = false
 
     // MARK: - Property
 
@@ -37,11 +38,14 @@ class PlayerCardDeckViewModel: ObservableObject {
 
     // MARK: - Dependency
 
+    private let mapRepository: MapRepository
     private let playerCardDeckRepository: PlayerCardDeckRepository
 
     // MARK: - Initialization
 
-    init(playerCardDeckRepository: PlayerCardDeckRepository = .shared) {
+    init(mapRepository: MapRepository = MapRepository(),
+         playerCardDeckRepository: PlayerCardDeckRepository = .shared) {
+        self.mapRepository = mapRepository
         self.playerCardDeckRepository = playerCardDeckRepository
 
         if let loaded = self.playerCardDeckRepository.load() {
@@ -50,5 +54,16 @@ class PlayerCardDeckViewModel: ObservableObject {
         }
 
         subscribeToPlayerCardDeckChanges()
+    }
+
+    // MARK: - Action
+
+    func getCity(from cityID: String) -> City? {
+        mapRepository.getCity(cityID: cityID)
+    }
+
+    func discardPileTapped() {
+        guard discardPileCount > 0 else { return }
+        showDiscardPopover = true
     }
 }

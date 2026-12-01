@@ -32,6 +32,44 @@ struct PlayerCardDeckView: View {
                     .padding(.horizontal, 5)
                     .background(.black.opacity(0.5))
             }
+            .onTapGesture {
+                viewModel.discardPileTapped()
+            }
+            .popover(isPresented: $viewModel.showDiscardPopover) {
+                ScrollView {
+                    VStack() {
+                        ForEach(viewModel.discardPileIDs.reversed(), id: \.self) { cardID in
+                            let playerCard = PlayerCard(id: cardID)
+                            switch playerCard.type {
+                            case .city:
+                                if let city = viewModel.getCity(from: cardID) {
+                                    Label {
+                                        Text(city.name)
+                                    } icon: {
+                                        Image(city.color.cubeImage)
+                                            .resizable()
+                                            .frame(width: 20, height: 20)
+                                    }
+                                    .padding(.horizontal, 20)
+                                    .frame(width: 300, height: 40, alignment: .leading)
+                                }
+                            case .event:
+                                if let event = Event.from(cardID) {
+                                    Text(event.title)
+                                        .padding(.horizontal, 20)
+                                        .frame(width: 300, height: 40, alignment: .leading)
+                                }
+                            case .epidemic:
+                                EmptyView()
+                            }
+                        }
+                    }
+                    .padding(.vertical, 10)
+                }
+                .background(.black.opacity(0.7))
+                .frame(width: 300)
+                .frame(maxHeight: 400)
+            }
         }
         .font(.caption)
         .foregroundColor(.white)

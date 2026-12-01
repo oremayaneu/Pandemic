@@ -6,6 +6,7 @@ class InfectionCardDeckViewModel: ObservableObject {
 
     @Published var drawPileIDs: [String] = []
     @Published var discardPileIDs: [String] = []
+    @Published var showDiscardPopover = false
 
     // MARK: - Property
 
@@ -31,11 +32,14 @@ class InfectionCardDeckViewModel: ObservableObject {
 
     // MARK: - Dependency
 
+    private let mapRepository: MapRepository
     private let infectionCardDeckRepository: InfectionCardDeckRepository
 
     // MARK: - Initialization
 
-    init(infectionCardDeckRepository: InfectionCardDeckRepository = .shared) {
+    init(mapRepository: MapRepository = MapRepository(),
+         infectionCardDeckRepository: InfectionCardDeckRepository = .shared) {
+        self.mapRepository = mapRepository
         self.infectionCardDeckRepository = infectionCardDeckRepository
 
         if let loaded = self.infectionCardDeckRepository.load() {
@@ -44,5 +48,16 @@ class InfectionCardDeckViewModel: ObservableObject {
         }
 
         subscribeToInfectionCardDeckChanges()
+    }
+
+    // MARK: - Action
+
+    func getCity(from id: String) -> City? {
+        mapRepository.getCity(cityID: id)
+    }
+
+    func discardPileTapped() {
+        guard discardPileCount > 0 else { return }
+        showDiscardPopover = true
     }
 }
