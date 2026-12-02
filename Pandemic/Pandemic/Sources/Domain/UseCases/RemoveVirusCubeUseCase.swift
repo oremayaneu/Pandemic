@@ -4,6 +4,7 @@ final class RemoveVirusCubeUseCase {
     enum Phase {
         case treatDisease
         case move
+        case discoverCure
     }
 
     // MARK: - Dependency
@@ -44,7 +45,7 @@ final class RemoveVirusCubeUseCase {
                 color: color,
                 num: num
             )
-        case .move:
+        case .move, .discoverCure:
             // プレイヤーが衛生兵かつ治療薬が発見以上であれば全て除去
             if player.role == .medic {
                 let colors: [VirusColor] = curesState.getCureDiscoveredColors()

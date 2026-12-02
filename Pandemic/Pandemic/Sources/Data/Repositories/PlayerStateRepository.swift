@@ -54,6 +54,11 @@ class PlayerStateRepository {
         stateSubject.send(nil)
     }
 
+    func getPlayerState(from id: String) -> PlayerState? {
+        guard let cachedPlayerStates else { return nil }
+        return cachedPlayerStates[id]
+    }
+
     func movePlayer(playerID: String, toCityID: String) {
         guard let cachedPlayerStates else { return }
         var newStates = cachedPlayerStates

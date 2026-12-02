@@ -3,17 +3,28 @@ import SwiftUI
 final class DiscoverCureUseCase {
     // MARK: - Dependency
 
+    private let playerRepository: PlayerRepository
+    private let playerStateRepository: PlayerStateRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
+
+    private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
 
     // MARK: - Initialization
 
     init(
+        playerRepository: PlayerRepository = .shared,
+        playerStateRepository: PlayerStateRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
-        curesStateRepository: CuresStateRepository = .shared
+        curesStateRepository: CuresStateRepository = .shared,
+        removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
     ) {
+        self.playerRepository = playerRepository
+        self.playerStateRepository = playerStateRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
+
+        self.removeVirusCubeUseCase = removeVirusCubeUseCase
     }
 
     // MARK: - Execute
@@ -31,6 +42,8 @@ final class DiscoverCureUseCase {
             curesStateRepository.discoverCure(of: color)
         }
 
+        autoRemoveVirusCubeByMedic()
+
         if curesStateRepository.isAllDiscovered {
             // 勝利
             NotificationCenter.default.post(
@@ -39,5 +52,17 @@ final class DiscoverCureUseCase {
                 userInfo: ["status": GameStatus.won, "reason": "治療薬を全て発見した"]
             )
         }
+    }
+
+    // MARK: - Private
+
+    /// 衛生兵の現在地のキューブを自動除去する
+    private func autoRemoveVirusCubeByMedic() {
+        guard let players: [Player] = playerRepository.load(),
+              let medicPlayer = players.filter({ $0.role == .medic }).first,
+              let playerState: PlayerState = playerStateRepository.getPlayerState(from: medicPlayer.id)
+        else { return }
+
+        removeVirusCubeUseCase.execute(player: medicPlayer, cityID: playerState.currentCityId, phase: .discoverCure)
     }
 }
