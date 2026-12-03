@@ -27,7 +27,7 @@ struct DispatcherMoveActionButton: View {
                 .foregroundColor(.white)
                 .cornerRadius(6)
         }
-        .confirmationDialog("通信司令員による特殊移動", isPresented: $showDialog, titleVisibility: .visible) {
+        .confirmationDialog("\(PlayerRole.dispatcher.displayName)による特殊移動", isPresented: $showDialog, titleVisibility: .visible) {
             if isDisabled {
                 Button("閉じる", role: .close) {}
             } else {

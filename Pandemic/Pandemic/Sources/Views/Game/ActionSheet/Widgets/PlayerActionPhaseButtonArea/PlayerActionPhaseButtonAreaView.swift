@@ -116,17 +116,27 @@ struct PlayerActionPhaseButtonAreaView: View {
                     }
                 )
 
-                /// ダミーViewまたは通信司令員用の特殊移動アクション
-                if viewModel.currentPlayer?.role == .dispatcher {
+                /// 役職ごとの特殊移動アクション
+                switch player.role {
+                case .dispatcher:
                     DispatcherMoveActionButton(
                         isDisabled: !isActionable,
                         players: viewModel.destinationPlayersForDispatcherMove(),
                         currentCities: viewModel.currentCities,
                         handler: { cityID in
-                            viewModel.movePlayerToAnotherPlayer(cityID: cityID)
+                            viewModel.handleDispatcherMove(cityID: cityID)
                         }
                     )
-                } else {
+                case .operationsExpert:
+                    OperationsExpertMoveActionButton(
+                        isDisabled: !isActionable || !viewModel.canOperationsExpertMove(),
+                        playerCardCities: viewModel.playerCityCard(of: player.id),
+                        cities: viewModel.allCities,
+                        handler: { cardID, cityID in
+                            viewModel.handleOperationsExpertMove(discardID: cardID, toCityID: cityID)
+                        }
+                    )
+                default:
                     Spacer()
                         .frame(maxWidth: .infinity)
                 }
