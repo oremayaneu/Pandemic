@@ -95,4 +95,14 @@ class PlayerStateRepository {
         newStates[toPlayerID] = toPlayerState.getCard(cardID: cardID)
         updateCache(newStates)
     }
+
+    /// 捨て札から手札に加えない特殊カードを取得
+    func getExtraCardFromDiscardPile(playerID: String, cardID: String) {
+        guard let cachedPlayerStates,
+              let playerState = cachedPlayerStates[playerID]
+        else { return }
+        var newStates = cachedPlayerStates
+        newStates[playerID] = playerState.getExtraCard(cardID: cardID)
+        updateCache(newStates)
+    }
 }

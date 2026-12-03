@@ -94,6 +94,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let currentTurnRepository: CurrentTurnRepository
     private let playerStateRepository: PlayerStateRepository
     private let playerRepository: PlayerRepository
+    private let playerCardDeckRepository: PlayerCardDeckRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
 
@@ -114,6 +115,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         currentTurnRepository: CurrentTurnRepository = .shared,
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
+        playerCardDeckRepository: PlayerCardDeckRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
         drawPlayerCardUseCase: DrawPlayerCardUseCase = DrawPlayerCardUseCase(),
@@ -128,6 +130,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.currentTurnRepository = currentTurnRepository
         self.playerStateRepository = playerStateRepository
         self.playerRepository = playerRepository
+        self.playerCardDeckRepository = playerCardDeckRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
 
@@ -171,6 +174,24 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func discardPlayerCard(of playerID: String, cardID: String) {
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+    }
+
+    /// 手札枚数に数えないカード
+    func extraCard(of playerID: String) -> PlayerCard? {
+        guard let playerStates = playerStateRepository.load(),
+              let playerState = playerStates[playerID],
+              let extraCardID = playerState.extraCard
+        else { return nil }
+        return PlayerCard(id: extraCardID)
+    }
+
+    /// 手札に表示するカード
+    func displayCards(of playerID: String) -> [PlayerCard] {
+        if let extraCard = extraCard(of: playerID) {
+            return (playerHandList?[playerID] ?? []) + [extraCard]
+        } else {
+            return (playerHandList?[playerID] ?? [])
+        }
     }
 
     // MARK: - Player Action
@@ -352,7 +373,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// 治療薬の発見
     func canDiscoverCure() -> Bool {
-        guard let playerID = currentTurn?.currentPlayerId,
+        guard let playerID = currentPlayer?.id,
               let currentCityID = currentCities[playerID]?.id
         else { return false }
 
@@ -366,7 +387,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func discardableCardForDiscoverCure() -> [PlayerCard] {
-        guard let playerID = currentTurn?.currentPlayerId,
+        guard let playerID = currentPlayer?.id,
               let handList = playerHandList?[playerID],
               let selectedDiscoverCureColor
         else { return [] }
@@ -417,7 +438,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func handleDiscoverCure() {
-        guard let playerID = currentTurn?.currentPlayerId,
+        guard let playerID = currentPlayer?.id,
               let selectedDiscoverCureColor
         else { return }
 
@@ -440,7 +461,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Player Card Draw
     func drawPlayerCardButtonTapped() {
-        guard let playerID = currentTurn?.currentPlayerId else { return }
+        guard let playerID = currentPlayer?.id else { return }
         Task {
             await drawPlayerCardUseCase.execute(playerID: playerID)
             await drawPlayerCardUseCase.execute(playerID: playerID)
@@ -451,7 +472,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     // MARK: - Infection Card Draw
     func drawInfectionCardButtonTapped() {
         guard let players,
-              let playerID = currentTurn?.currentPlayerId
+              let playerID = currentPlayer?.id
         else { return }
 
         Task {
@@ -499,8 +520,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
             guard let controlledPlayer = players?.filter({ $0.id == controlledPlayerID}).first else { return nil }
             return controlledPlayer.role.color
         case .contingencyPlanner:
-            // TODO: 危機管理官がカードを所持しているか
-            return nil
+            guard let playerStates = playerStateRepository.load(),
+                  let playerState = playerStates[player.id]
+            else { return nil }
+            return playerState.extraCard != nil ? .yellow : nil
         default:
             return nil
         }
@@ -512,7 +535,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func destinationPlayersForDispatcherMove() -> [Player] {
-        guard let currentPlayerId = currentTurn?.currentPlayerId else { return [] }
+        guard let currentPlayerId = currentPlayer?.id else { return [] }
         return (players ?? []).filter({
             $0.id != (controlledPlayerID ?? currentPlayerId)
         })
@@ -521,6 +544,21 @@ final class ActionBottomSheetViewModel: ObservableObject {
     func movePlayerToAnotherPlayer(cityID: String) {
         guard let movedPlayerID = movedPlayerID() else { return }
         movePlayer(playerID: movedPlayerID, toCityID: cityID)
+        currentTurnRepository.nextPhase()
+    }
+
+    /// 危機管理官
+    func retrievableEventCards() -> [PlayerCard] {
+        let deck = playerCardDeckRepository.load()
+        return deck?.discardPile
+            .map { PlayerCard(id: $0) }
+            .filter { $0.type == .event }
+        ?? []
+    }
+
+    func retrieveEventCard(playerID: String, cardID: String) {
+        playerCardDeckRepository.retrieveCard(cardID: cardID)
+        playerStateRepository.getExtraCardFromDiscardPile(playerID: playerID, cardID: cardID)
         currentTurnRepository.nextPhase()
     }
 

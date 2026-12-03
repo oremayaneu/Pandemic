@@ -5,7 +5,7 @@ struct PlayerActionAreaView: View {
     @ObservedObject var viewModel: ActionBottomSheetViewModel
 
     var isActionable: Bool {
-        player.id == viewModel.currentTurn?.currentPlayerId
+        player.id == viewModel.currentPlayer?.id
         && viewModel.playerHasExcessCard == nil // 手札枚数オーバーのプレイヤーがいる場合、イベントカード使用以外のアクション禁止
     }
 
@@ -52,8 +52,8 @@ struct PlayerActionAreaView: View {
                     }
                     .buttonStyle(.glass)
                     .confirmationDialog(player.role.displayName, isPresented: $viewModel.showsSkillDialog, titleVisibility: .visible) {
-                        switch viewModel.currentPlayer?.role {
-                        case .dispatcher:
+                        switch (player.role, isActionable) {
+                        case (.dispatcher, true):
                             if let controlledPlayerID = viewModel.controlledPlayerID {
                                 Button("\(controlledPlayerID)の操作をやめる", role: .destructive) {
                                     viewModel.selectControlledPlayerID(id: nil)
@@ -68,7 +68,15 @@ struct PlayerActionAreaView: View {
                                 }
                             }
                             Button("閉じる", role: .close) {}
-                        case .contingencyPlanner:
+                        case (.contingencyPlanner, true):
+                            if viewModel.extraCard(of: player.id) == nil {
+                                ForEach(viewModel.retrievableEventCards()) { card in
+                                    // viewModelで.eventのみを取り出すため、型安全
+                                    Button("\(Event.from(card.id)!.title) を回収する") {
+                                        viewModel.retrieveEventCard(playerID: player.id, cardID: card.id)
+                                    }
+                                }
+                            }
                             Button("閉じる", role: .close) {}
                         default:
                             Button("閉じる", role: .close) {}
@@ -79,92 +87,90 @@ struct PlayerActionAreaView: View {
                 }
 
                 HStack(alignment: .top, spacing: 10) {
-                    if let playerHand = viewModel.playerHandList?[player.id] {
-                        // 手札エリア
-                        GeometryReader { geometry in
-                            let cardCount = playerHand.count
+                    // 手札エリア
+                    GeometryReader { geometry in
+                        let cardCount = viewModel.displayCards(of: player.id).count
 
-                            let maxWidth = geometry.size.width
-                            let displayableCardCount = Int(maxWidth) / (100 + 8)
+                        let maxWidth = geometry.size.width
+                        let displayableCardCount = Int(maxWidth) / (100 + 8)
 
-                            if cardCount <= displayableCardCount {
-                                HStack(spacing: 8) {
-                                    ForEach(playerHand) { card in
-                                        PlayerActionAreaCardView(
-                                            viewModel: viewModel,
-                                            player: player,
-                                            card: card
-                                        )
-                                    }
-                                }
-                            } else if cardCount > 1 {   // カード1枚なのに表示が入りきらないパターンを見切る
-                                let distance = (maxWidth - 100) / CGFloat(cardCount - 1)
-
-                                ZStack(alignment: .topLeading) {
-                                    ForEach(
-                                        Array(playerHand.enumerated()),
-                                        id: \.element.id
-                                    ) { index, card in
-                                        PlayerActionAreaCardView(
-                                            viewModel: viewModel,
-                                            player: player,
-                                            card: card
-                                        )
-                                            .offset(x: CGFloat(index) * distance)
-                                    }
+                        if cardCount <= displayableCardCount {
+                            HStack(spacing: 8) {
+                                ForEach(viewModel.displayCards(of: player.id)) { card in
+                                    PlayerActionAreaCardView(
+                                        viewModel: viewModel,
+                                        player: player,
+                                        card: card
+                                    )
                                 }
                             }
+                        } else if cardCount > 1 {   // カード1枚なのに表示が入りきらないパターンを見切る
+                            let distance = (maxWidth - 100) / CGFloat(cardCount - 1)
 
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        // アクションボタンエリア
-                        Group {
-                            if viewModel.currentTurn?.currentPlayerId != player.id {
-                                EmptyView()
-                            } else if viewModel.currentTurn?.phase == .action {
-                                PlayerActionPhaseButtonAreaView(
-                                    viewModel: viewModel,
-                                    player: player,
-                                    isActionable: isActionable,
-                                    actionCount: actionCount
-                                )
-                            } else if viewModel.currentTurn?.phase == .cardDraw {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    Text("カードドローフェーズ")
-                                        .foregroundColor(.white)
-                                        .font(.subheadline)
-                                    Button() {
-                                        guard isActionable else { return }
-                                        viewModel.drawPlayerCardButtonTapped()
-                                    } label: {
-                                        Label("プレイヤーカードを引く", systemImage: "rectangle.portrait.badge.plus")
-                                            .frame(maxWidth: .infinity, minHeight:50)
-                                    }
-                                    .accentColor(Color.white)
-                                    .background(isActionable ? Color.blue : Color.gray)
-                                    .cornerRadius(.infinity)
-                                }
-                            } else if viewModel.currentTurn?.phase == .infection {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    Text("感染フェーズ")
-                                        .foregroundColor(.white)
-                                        .font(.subheadline)
-                                    Button() {
-                                        guard isActionable else { return }
-                                        viewModel.drawInfectionCardButtonTapped()
-                                    } label: {
-                                        Label("感染カードを引く", systemImage: "allergens")
-                                            .frame(maxWidth: .infinity, minHeight: 50)
-                                    }
-                                    .accentColor(Color.white)
-                                    .background(isActionable ? Color.infectionTheme : Color.gray)
-                                    .cornerRadius(.infinity)
+                            ZStack(alignment: .topLeading) {
+                                ForEach(
+                                    Array(viewModel.displayCards(of: player.id).enumerated()),
+                                    id: \.element.id
+                                ) { index, card in
+                                    PlayerActionAreaCardView(
+                                        viewModel: viewModel,
+                                        player: player,
+                                        card: card
+                                    )
+                                    .offset(x: CGFloat(index) * distance)
                                 }
                             }
                         }
-                        .frame(width: 300)
+
                     }
+                    .frame(maxWidth: .infinity)
+
+                    // アクションボタンエリア
+                    Group {
+                        if viewModel.currentTurn?.currentPlayerId != player.id {
+                            EmptyView()
+                        } else if viewModel.currentTurn?.phase == .action {
+                            PlayerActionPhaseButtonAreaView(
+                                viewModel: viewModel,
+                                player: player,
+                                isActionable: isActionable,
+                                actionCount: actionCount
+                            )
+                        } else if viewModel.currentTurn?.phase == .cardDraw {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("カードドローフェーズ")
+                                    .foregroundColor(.white)
+                                    .font(.subheadline)
+                                Button() {
+                                    guard isActionable else { return }
+                                    viewModel.drawPlayerCardButtonTapped()
+                                } label: {
+                                    Label("プレイヤーカードを引く", systemImage: "rectangle.portrait.badge.plus")
+                                        .frame(maxWidth: .infinity, minHeight:50)
+                                }
+                                .accentColor(Color.white)
+                                .background(isActionable ? Color.blue : Color.gray)
+                                .cornerRadius(.infinity)
+                            }
+                        } else if viewModel.currentTurn?.phase == .infection {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("感染フェーズ")
+                                    .foregroundColor(.white)
+                                    .font(.subheadline)
+                                Button() {
+                                    guard isActionable else { return }
+                                    viewModel.drawInfectionCardButtonTapped()
+                                } label: {
+                                    Label("感染カードを引く", systemImage: "allergens")
+                                        .frame(maxWidth: .infinity, minHeight: 50)
+                                }
+                                .accentColor(Color.white)
+                                .background(isActionable ? Color.infectionTheme : Color.gray)
+                                .cornerRadius(.infinity)
+                            }
+                        }
+                    }
+                    .frame(width: 300)
                 }
                 .padding(.top, topInset)
             }
@@ -226,10 +232,12 @@ private struct PlayerActionAreaCardView: View {
             .confirmationDialog(title, isPresented: $showDialog, titleVisibility: .visible) {
                 if card.type == .event {
                     Button("使用する", role: .confirm) {
-                        // TODO: イベントの使用
+                        // TODO: イベントの使用。extraCardはゲーム外退場
                     }
                 }
-                if player.id == viewModel.playerHasExcessCard?.id {
+                // extraCardは捨てられない
+                if player.id == viewModel.playerHasExcessCard?.id &&
+                    card.id != viewModel.extraCard(of: player.id)?.id {
                     Button("捨てる", role: .destructive) {
                         viewModel.discardPlayerCard(of: player.id, cardID: card.id)
                     }

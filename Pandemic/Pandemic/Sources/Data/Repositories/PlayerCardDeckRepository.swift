@@ -67,6 +67,20 @@ class PlayerCardDeckRepository {
 
     func discardCard(cardID: String) {
         guard let cachedDeck else { return }
-        updateCache(PlayerCardDeck(drawPile: cachedDeck.drawPile, discardPile: cachedDeck.discardPile + [cardID]))
+        updateCache(
+            PlayerCardDeck(drawPile: cachedDeck.drawPile,
+                           discardPile: cachedDeck.discardPile + [cardID])
+        )
+    }
+
+    /// 捨て札からカードを回収
+    func retrieveCard(cardID: String) {
+        guard let cachedDeck,
+              cachedDeck.discardPile.contains(cardID)
+        else { return }
+        updateCache(
+            PlayerCardDeck(drawPile: cachedDeck.drawPile,
+                           discardPile: cachedDeck.discardPile.filter({ $0 != cardID }))
+        )
     }
 }
