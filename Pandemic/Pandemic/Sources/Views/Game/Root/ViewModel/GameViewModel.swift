@@ -37,6 +37,7 @@ final class GameViewModel: ObservableObject {
 
     private func observeNotification() {
         NotificationCenter.default.publisher(for: Notification.Name("GameSet"))
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] notification in
                 guard let status = notification.userInfo?["status"] as? GameStatus,
                       status != .playing,

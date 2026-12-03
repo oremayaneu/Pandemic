@@ -127,7 +127,7 @@ struct PlayerActionAreaView: View {
 
                     // アクションボタンエリア
                     Group {
-                        if viewModel.currentTurn?.currentPlayerId != player.id {
+                        if viewModel.currentPlayer?.id != player.id {
                             EmptyView()
                         } else if viewModel.currentTurn?.phase == .action {
                             PlayerActionPhaseButtonAreaView(
@@ -145,8 +145,15 @@ struct PlayerActionAreaView: View {
                                     guard isActionable else { return }
                                     viewModel.drawPlayerCardButtonTapped()
                                 } label: {
-                                    Label("プレイヤーカードを引く", systemImage: "rectangle.portrait.badge.plus")
-                                        .frame(maxWidth: .infinity, minHeight:50)
+                                    Group {
+                                        if viewModel.isLoading {
+                                            ProgressView()
+                                                .tint(.white)
+                                        } else {
+                                            Label("プレイヤーカードを引く", systemImage: "rectangle.portrait.badge.plus")
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight:50)
                                 }
                                 .accentColor(Color.white)
                                 .background(isActionable ? Color.blue : Color.gray)
@@ -161,8 +168,15 @@ struct PlayerActionAreaView: View {
                                     guard isActionable else { return }
                                     viewModel.drawInfectionCardButtonTapped()
                                 } label: {
-                                    Label("感染カードを引く", systemImage: "allergens")
-                                        .frame(maxWidth: .infinity, minHeight: 50)
+                                    Group {
+                                        if viewModel.isLoading {
+                                            ProgressView()
+                                                .tint(.white)
+                                        } else {
+                                            Label("感染カードを引く", systemImage: "allergens")
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 50)
                                 }
                                 .accentColor(Color.white)
                                 .background(isActionable ? Color.infectionTheme : Color.gray)

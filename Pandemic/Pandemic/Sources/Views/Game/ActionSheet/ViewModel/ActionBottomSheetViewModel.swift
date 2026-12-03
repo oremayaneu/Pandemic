@@ -12,6 +12,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - State
 
+    @Published var isLoading = false
     @Published var currentTurn: CurrentTurn?
     @Published var playerHandList: [String: [PlayerCard]]?
     @Published var cityStates: [String: CityState]?
@@ -461,28 +462,38 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Player Card Draw
     func drawPlayerCardButtonTapped() {
-        guard let playerID = currentPlayer?.id else { return }
-        Task {
-            await drawPlayerCardUseCase.execute(playerID: playerID)
-            await drawPlayerCardUseCase.execute(playerID: playerID)
-        }
-        currentTurnRepository.nextPhase()
-    }
-
-    // MARK: - Infection Card Draw
-    func drawInfectionCardButtonTapped() {
-        guard let players,
+        guard !isLoading,
               let playerID = currentPlayer?.id
         else { return }
 
         Task {
+            isLoading = true
+            defer { isLoading = false }
+
+            await drawPlayerCardUseCase.execute(playerID: playerID)
+            await drawPlayerCardUseCase.execute(playerID: playerID)
+            currentTurnRepository.nextPhase()
+        }
+    }
+
+    // MARK: - Infection Card Draw
+    func drawInfectionCardButtonTapped() {
+        guard !isLoading,
+              let players,
+              let playerID = currentPlayer?.id
+        else { return }
+
+        Task {
+            isLoading = true
+            defer { isLoading = false }
+            
             await drawInfectionCardUseCase.execute()
-        }
-        if let index = players.firstIndex(where: { $0.id == playerID }) {
+            guard let index = players.firstIndex(where: { $0.id == playerID }) else { return }
             currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % players.count].id)
+
+            // プレイヤー交代のタイミングで全てのキャッシュをセーブ
+            saveGameStateUseCase.execute()
         }
-        // プレイヤー交代のタイミングで全てのキャッシュをセーブ
-        saveGameStateUseCase.execute()
     }
 
     // MARK: - Player Event
