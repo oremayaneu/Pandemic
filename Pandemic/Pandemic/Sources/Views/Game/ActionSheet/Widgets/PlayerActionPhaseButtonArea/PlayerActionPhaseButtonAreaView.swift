@@ -8,15 +8,35 @@ struct PlayerActionPhaseButtonAreaView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("アクションフェーズ: \(actionCount)/4")
-                .foregroundColor(.white)
-                .font(.subheadline)
+            HStack {
+                Text("アクションフェーズ: \(actionCount)/4")
+                    .foregroundColor(.white)
+                    .font(.subheadline)
+                Spacer()
+                /// アクション終了
+                Text("終了")
+                    .foregroundColor(isActionable ? .red : .gray)
+                    .font(.caption)
+                    .padding(.vertical, 8)
+                    .onTapGesture {
+                        viewModel.finishActionButtonTapped()
+                    }
+                    .disabled(!isActionable)
+                    .confirmationDialog("アクションの終了", isPresented: $viewModel.showsFinishActionDialog, titleVisibility: .visible) {
+                        Button("終了", role: .destructive) {
+                            viewModel.confirmFinishAction()
+                        }
+                    } message: {
+                        Text("アクションを4回消費せずに終了しますか？")
+                    }
+            }
+
             HStack(spacing: 10) {
                 /// 駆けつける
                 MoveActionButton(
                     key: .driveFerry,
                     isDisabled: !isActionable,
-                    cities: viewModel.adjacentCities(),
+                    cities: viewModel.moveableAdjacentCities(),
                     handler: { cityID in
                         viewModel.handleDriveFerry(to: cityID)
                     }
@@ -96,23 +116,20 @@ struct PlayerActionPhaseButtonAreaView: View {
                     }
                 )
 
-                /// アクション終了
-                Text("アクション終了")
-                    .foregroundColor(isActionable ? .red : .gray)
-                    .font(.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .onTapGesture {
-                        viewModel.finishActionButtonTapped()
-                    }
-                    .disabled(!isActionable)
-                    .confirmationDialog("アクションの終了", isPresented: $viewModel.showsFinishActionDialog, titleVisibility: .visible) {
-                        Button("終了", role: .destructive) {
-                            viewModel.confirmFinishAction()
+                /// ダミーViewまたは通信司令員用の特殊移動アクション
+                if viewModel.currentPlayer?.role == .dispatcher {
+                    DispatcherMoveActionButton(
+                        isDisabled: !isActionable,
+                        players: viewModel.destinationPlayersForDispatcherMove(),
+                        currentCities: viewModel.currentCities,
+                        handler: { cityID in
+                            viewModel.movePlayerToAnotherPlayer(cityID: cityID)
                         }
-                    } message: {
-                        Text("アクションを4回消費せずに終了しますか？")
-                    }
+                    )
+                } else {
+                    Spacer()
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
     }

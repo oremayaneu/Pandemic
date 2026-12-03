@@ -22,7 +22,7 @@ struct PlayerActionAreaView: View {
                 HStack(alignment: .center) {
                     // プレイヤーの現在地表示
                     Label {
-                        Text(viewModel.currentCity(of: player.id)?.name ?? "")
+                        Text(viewModel.currentCities[player.id]?.name ?? "")
                             .foregroundColor(.white)
                             .font(.caption)
                     } icon: {
@@ -37,12 +37,36 @@ struct PlayerActionAreaView: View {
                     Button {
                         viewModel.skillButtonTapped()
                     } label: {
-                        Text(player.role.displayName).padding(3)
+                        if let color = viewModel.ExclamationColorForRoleName(player: player) {
+                            Label {
+                                Text(player.role.displayName)
+                                    .foregroundStyle(.primary)
+                            } icon: {
+                                Image(systemName: "exclamationmark.circle")
+                                    .foregroundStyle(color)
+                            }
+                            .padding(3)
+                        } else {
+                            Text(player.role.displayName).padding(3)
+                        }
                     }
                     .buttonStyle(.glass)
                     .confirmationDialog(player.role.displayName, isPresented: $viewModel.showsSkillDialog, titleVisibility: .visible) {
                         switch viewModel.currentPlayer?.role {
                         case .dispatcher:
+                            if let controlledPlayerID = viewModel.controlledPlayerID {
+                                Button("\(controlledPlayerID)の操作をやめる", role: .destructive) {
+                                    viewModel.selectControlledPlayerID(id: nil)
+                                }
+                            } else {
+                                ForEach(viewModel.players ?? []) { player in
+                                    if player.id != self.player.id {
+                                        Button("\(player.id)を操作する") {
+                                            viewModel.selectControlledPlayerID(id: player.id)
+                                        }
+                                    }
+                                }
+                            }
                             Button("閉じる", role: .close) {}
                         case .contingencyPlanner:
                             Button("閉じる", role: .close) {}

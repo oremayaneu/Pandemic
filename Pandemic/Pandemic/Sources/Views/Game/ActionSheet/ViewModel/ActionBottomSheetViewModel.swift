@@ -1,3 +1,4 @@
+import SwiftUI
 import Combine
 import Foundation
 
@@ -21,7 +22,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
     @Published var showsFinishActionDialog: Bool = false
     @Published var showsSkillDialog: Bool = false
-    // TODO: 通信指令が他のコマを動かす際の被動作プレイヤー controlledPlayerID = nil
+    /// 通信指令が他のコマを動かす際の被動作プレイヤー
+    @Published var controlledPlayerID: String?
 
     // MARK: - Property
 
@@ -30,6 +32,20 @@ final class ActionBottomSheetViewModel: ObservableObject {
     var currentPlayer: Player? {
         guard let playerID = currentTurn?.currentPlayerId else { return nil }
         return playerRepository.getPlayer(id: playerID)
+    }
+
+    /// 全プレイヤーの現在地
+    var currentCities: [String: City] {
+        guard let players,
+              let playerStates = playerStateRepository.load()
+        else { return [:] }
+        
+        var cities: [String: City] = [:]
+        for player in players {
+            guard let currentCityID = playerStates[player.id]?.currentCityId else { continue }
+            cities[player.id] = mapRepository.getCity(cityID: currentCityID)
+        }
+        return cities
     }
 
     var allCities: [City] {
@@ -145,20 +161,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
             }
     }
 
-    // 現在地を返却
-    func currentCity(of playerID: String) -> City? {
-        guard let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId else { return nil }
-        return getCity(from: currentCityID)
-    }
-
-    // 現在地の隣接都市を返却
-    func adjacentCities() -> [City] {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
-        else { return [] }
-        return mapRepository.getAdjacentCities(cityID: currentCityID)
-    }
-
     // 手札の都市カードを返却
     func playerCityCard(of playerID: String) -> [City] {
         guard let handList = playerHandList?[playerID] else { return [] }
@@ -173,15 +175,22 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Player Action
     /// 駆けつける
+    func moveableAdjacentCities() -> [City] {
+        guard let movedPlayerID = movedPlayerID(),
+              let currentCityID = currentCities[movedPlayerID]?.id
+        else { return [] }
+        return mapRepository.getAdjacentCities(cityID: currentCityID)
+    }
+
     func handleDriveFerry(to targetCityID: String) {
-        guard let playerID = currentTurn?.currentPlayerId else { return }
-        movePlayer(playerID: playerID, toCityID: targetCityID)
+        guard let movedPlayerID = movedPlayerID() else { return }
+        movePlayer(playerID: movedPlayerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
     /// 直行便
     func canDirectFlight() -> Bool {
-        guard let playerID = currentTurn?.currentPlayerId,
+        guard let playerID = currentPlayer?.id,
               let handList = playerHandList?[playerID]
         else { return false }
         return !handList
@@ -190,34 +199,38 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func handleDirectFlight(to targetCityID: String) {
-        guard let playerID = currentTurn?.currentPlayerId else { return }
+        guard let playerID = currentPlayer?.id,
+              let movedPlayerID = movedPlayerID()
+        else { return }
         discardPlayerCard(of: playerID, cardID: targetCityID)
-        movePlayer(playerID: playerID, toCityID: targetCityID)
+        movePlayer(playerID: movedPlayerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
     /// チャーター便
     func canCharterFlight() -> Bool {
-        guard let playerID = currentTurn?.currentPlayerId,
+        guard let playerID = currentPlayer?.id,
+              let movedPlayerID = movedPlayerID(),
               let handList = playerHandList?[playerID],
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+              let currentCityID = currentCities[movedPlayerID]?.id
         else { return false }
         return handList.contains(where: { $0.id == currentCityID })
     }
 
     func handleCharterFlight(to targetCityID: String) {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        guard let playerID = currentPlayer?.id,
+              let movedPlayerID = movedPlayerID(),
+              let currentCityID = currentCities[movedPlayerID]?.id
         else { return }
         discardPlayerCard(of: playerID, cardID: currentCityID)
-        movePlayer(playerID: playerID, toCityID: targetCityID)
+        movePlayer(playerID: movedPlayerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
     /// シャトル便
     func canShuttleFlight() -> Bool {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId,
+        guard let movedPlayerID = movedPlayerID(),
+              let currentCityID = currentCities[movedPlayerID]?.id,
               researchStationCities().count > 1
         else { return false }
 
@@ -225,23 +238,23 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func flyableResearchStationCities() -> [City] {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = playerStateRepository.load()?[playerID]?.currentCityId
+        guard let movedPlayerID = movedPlayerID(),
+              let currentCityID = currentCities[movedPlayerID]?.id
         else { return [] }
         return researchStationCities().filter { $0.id != currentCityID }
     }
 
     func handleShuttleFlight(to targetCityID: String) {
-        guard let playerID = currentTurn?.currentPlayerId else { return }
-        movePlayer(playerID: playerID, toCityID: targetCityID)
+        guard let movedPlayerID = movedPlayerID() else { return }
+        movePlayer(playerID: movedPlayerID, toCityID: targetCityID)
         currentTurnRepository.nextPhase()
     }
 
     /// 調査基地の設置
     func canBuildResearchStation() -> Bool {
-        guard let playerID = currentTurn?.currentPlayerId,
+        guard let playerID = currentPlayer?.id,
               let handList = playerHandList?[playerID],
-              let currentCityID = currentCity(of: playerID)?.id
+              let currentCityID = currentCities[playerID]?.id
         else { return false }
         return handList.contains(where: { $0.id == currentCityID })
     }
@@ -251,8 +264,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func handleBuildResearchStation(from removeCityID: String? = nil) {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = currentCity(of: playerID)?.id
+        guard let playerID = currentPlayer?.id,
+              let currentCityID = currentCities[playerID]?.id
         else { return }
         cityStateRepository.buildResearchStation(buildCityID: currentCityID, removeCityID: removeCityID)
         discardPlayerCard(of: playerID, cardID: currentCityID)
@@ -261,8 +274,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// 感染者の治療
     func removableDisease() -> [VirusColor] {
-        guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = currentCity(of: playerID)?.id,
+        guard let playerID = currentPlayer?.id,
+              let currentCityID = currentCities[playerID]?.id,
               let cityStates,
               let state = cityStates[currentCityID]
         else { return [] }
@@ -277,7 +290,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleTreatDisease(color: VirusColor) {
         guard let currentPlayer,
-              let currentCityID = currentCity(of: currentPlayer.id)?.id
+              let currentCityID = currentCities[currentPlayer.id]?.id
         else { return }
         removeVirusCubeUseCase.execute(player: currentPlayer, cityID: currentCityID, color: color, phase: .treatDisease)
         currentTurnRepository.nextPhase()
@@ -294,7 +307,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     func methodsShareKnowledge() -> [String: [MethodShareKnowledge: [String]]] {
         guard let players,
               let currentPlayer,
-              let currentCityID = currentCity(of: currentPlayer.id)?.id
+              let currentCityID = currentCities[currentPlayer.id]?.id
         else { return [:] }
         let otherPlayersIDs = players
             .filter { $0.id != currentPlayer.id }
@@ -303,7 +316,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         for otherPlayerID in otherPlayersIDs {
             guard let otherPlayer = players.filter({ $0.id == otherPlayerID }).first else { continue }
             // 同じ都市にいないプレイヤーとは共有できない
-            guard currentCity(of: otherPlayerID)?.id == currentCityID else { continue }
+            guard currentCities[otherPlayerID]?.id == currentCityID else { continue }
 
             shareableCard[otherPlayerID] = [.give: [], .take: []]
             // 渡せるカードの記録
@@ -340,7 +353,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// 治療薬の発見
     func canDiscoverCure() -> Bool {
         guard let playerID = currentTurn?.currentPlayerId,
-              let currentCityID = currentCity(of: playerID)?.id
+              let currentCityID = currentCities[playerID]?.id
         else { return false }
 
         guard researchStationCities().contains(where: { $0.id == currentCityID }) else { return false }
@@ -478,6 +491,39 @@ final class ActionBottomSheetViewModel: ObservableObject {
         showsSkillDialog = true
     }
 
+    /// 役職名横に!マークを表示するかどうか
+    /// 通信司令員が他人を操作中や危機管理官が特殊イベントカードを保持している時にtrueを返す
+    func ExclamationColorForRoleName(player: Player) -> Color? {
+        switch player.role {
+        case .dispatcher:
+            guard let controlledPlayer = players?.filter({ $0.id == controlledPlayerID}).first else { return nil }
+            return controlledPlayer.role.color
+        case .contingencyPlanner:
+            // TODO: 危機管理官がカードを所持しているか
+            return nil
+        default:
+            return nil
+        }
+    }
+
+    /// 通信司令員
+    func selectControlledPlayerID(id: String?) {
+        controlledPlayerID = id
+    }
+
+    func destinationPlayersForDispatcherMove() -> [Player] {
+        guard let currentPlayerId = currentTurn?.currentPlayerId else { return [] }
+        return (players ?? []).filter({
+            $0.id != (controlledPlayerID ?? currentPlayerId)
+        })
+    }
+
+    func movePlayerToAnotherPlayer(cityID: String) {
+        guard let movedPlayerID = movedPlayerID() else { return }
+        movePlayer(playerID: movedPlayerID, toCityID: cityID)
+        currentTurnRepository.nextPhase()
+    }
+
     // MARK: - Private
 
     private func initialLoad() {
@@ -491,6 +537,18 @@ final class ActionBottomSheetViewModel: ObservableObject {
             }
         cityStates = cityStateRepository.load()
         curesState = curesStateRepository.load()
+    }
+
+    /// 移動アクションによって移動するプレイヤーIDを返す
+    /// 通信司令員の場合、代わりにcontrolledPlayerが移動する
+    private func movedPlayerID() -> String? {
+        guard let currentPlayer else { return nil }
+        switch currentPlayer.role {
+        case .dispatcher:
+            return controlledPlayerID ?? currentPlayer.id
+        default:
+            return currentPlayer.id
+        }
     }
 
     /// プレイヤー移動の共通処理
