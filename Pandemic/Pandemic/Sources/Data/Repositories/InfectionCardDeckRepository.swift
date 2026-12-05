@@ -62,6 +62,23 @@ class InfectionCardDeckRepository {
         return drawnCard
     }
 
+    // イベントカード: 予測
+    func previewTopSixCards() -> [String] {
+        guard let cachedDeck else { return [] }
+        var drawPile = cachedDeck.drawPile
+        var topCardIDs: [String] = []
+        for _ in 1...6 {
+            guard drawPile.count > 0 else { break }
+            topCardIDs.append(drawPile.removeFirst())
+        }
+        return topCardIDs
+    }
+
+    func insertTopSixCards(cardIDs: [String]) {
+        guard let cachedDeck else { return }
+        updateCache(InfectionCardDeck(drawPile: cardIDs + cachedDeck.drawPile, discardPile: cachedDeck.discardPile))
+    }
+
     // エピデミックPh.2: 感染
     func drawLastCard() -> String? {
         guard let cachedDeck else { return nil }

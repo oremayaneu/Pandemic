@@ -67,7 +67,17 @@ struct PlayerActionAreaCardView: View {
                         needsRemoveResearchStation: viewModel.needsRemoveResearchStation
                     )
                 case .forecast:
-                    EmptyView()
+                    PlayerActionAreaForecastCard(
+                        card: card,
+                        title: title,
+                        message: message,
+                        showDiscardButton: showDiscardButton,
+                        discardHandler: discardHandler,
+                        completionHandler: { topCards in
+                            viewModel.handleForecast(topInfectionCards: topCards, cardHolderID: player.id, isExtraCard: isExtraCard)
+                        },
+                        topCityCards: viewModel.forecastTopCities()
+                    )
                 case .resilientPopulation:
                     EmptyView()
                 case .oneQuietNight:

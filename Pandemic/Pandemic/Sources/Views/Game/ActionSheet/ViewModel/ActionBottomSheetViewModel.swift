@@ -99,6 +99,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let playerStateRepository: PlayerStateRepository
     private let playerRepository: PlayerRepository
     private let playerCardDeckRepository: PlayerCardDeckRepository
+    private let infectionCardDeckRepository: InfectionCardDeckRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
 
@@ -120,6 +121,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerStateRepository: PlayerStateRepository = .shared,
         playerRepository: PlayerRepository = .shared,
         playerCardDeckRepository: PlayerCardDeckRepository = .shared,
+        infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
         drawPlayerCardUseCase: DrawPlayerCardUseCase = DrawPlayerCardUseCase(),
@@ -135,6 +137,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.playerStateRepository = playerStateRepository
         self.playerRepository = playerRepository
         self.playerCardDeckRepository = playerCardDeckRepository
+        self.infectionCardDeckRepository = infectionCardDeckRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
 
@@ -510,7 +513,15 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     /// 予測
-    func handleForecast() {
+    func forecastTopCities() -> [City] {
+        let cardIDs = infectionCardDeckRepository.previewTopSixCards()
+        return cardIDs.compactMap({ mapRepository.getCity(cityID: $0)} )
+    }
+
+    func handleForecast(topInfectionCards: [City], cardHolderID: String, isExtraCard: Bool) {
+        let cardIDs = topInfectionCards.map({ $0.id })
+        infectionCardDeckRepository.insertTopSixCards(cardIDs: cardIDs)
+        discardByUsingEventCard(event: .forecast, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
     }
 
     /// 人口回復
