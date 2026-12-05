@@ -475,7 +475,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
             defer { isLoading = false }
 
             await drawPlayerCardUseCase.execute(playerID: playerID)
-            await drawPlayerCardUseCase.execute(playerID: playerID)
             nextPhase()
         }
     }

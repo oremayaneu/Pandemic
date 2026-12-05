@@ -31,9 +31,11 @@ final class DrawPlayerCardUseCase {
     }
 
     // MARK: - Execute
-    /// 手札に追加する
+    /// 手札に2枚追加する
     func execute(playerID: String) async {
-        guard let cardID = playerCardDeckRepository.drawCard() else {
+        guard let cardID1 = playerCardDeckRepository.drawCard(),
+              let cardID2 = playerCardDeckRepository.drawCard()
+        else {
             // 敗北
             NotificationCenter.default.post(
                 name: Notification.Name("GameSet"),
@@ -42,12 +44,15 @@ final class DrawPlayerCardUseCase {
             )
             return
         }
-        // エピデミックカードの場合は手札に追加せず、エピデミックの処理を開始
-        switch PlayerCard(id: cardID).type {
-        case .epidemic:
-            await handleEpidemic()
-        default:
-            playerStateRepository.getCard(playerID: playerID, cardID: cardID)
+
+        for cardID in [cardID1, cardID2] {
+            // エピデミックカードの場合は手札に追加せず、エピデミックの処理を開始
+            switch PlayerCard(id: cardID).type {
+            case .epidemic:
+                await handleEpidemic()
+            default:
+                playerStateRepository.getCard(playerID: playerID, cardID: cardID)
+            }
         }
     }
 
