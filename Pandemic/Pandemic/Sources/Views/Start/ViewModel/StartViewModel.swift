@@ -43,11 +43,14 @@ final class StartViewModel: ObservableObject {
     private let curesStateRepository: CuresStateRepository
     private let currentTurnRepository: CurrentTurnRepository
     private let mapRepository: MapRepository
+
+    private let deleteGameStateUseCase: DeleteGameStateUseCase
     private let saveGameStateUseCase: SaveGameStateUseCase
 
     // MARK: - Initialization
 
     init(
+        mapRepository: MapRepository = MapRepository(),
         playerRepository: PlayerRepository = .shared,
         playerCardDeckRepository: PlayerCardDeckRepository = .shared,
         infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
@@ -57,8 +60,10 @@ final class StartViewModel: ObservableObject {
         infectionStateRepository: InfectionStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
         currentTurnRepository: CurrentTurnRepository = .shared,
-        mapRepository: MapRepository = MapRepository()
+        deleteGameStateUseCase: DeleteGameStateUseCase = DeleteGameStateUseCase(),
+        saveGameStateUseCase: SaveGameStateUseCase = SaveGameStateUseCase()
     ) {
+        self.mapRepository = mapRepository
         self.playerRepository = playerRepository
         self.playerCardDeckRepository = playerCardDeckRepository
         self.infectionCardDeckRepository = infectionCardDeckRepository
@@ -68,18 +73,9 @@ final class StartViewModel: ObservableObject {
         self.infectionStateRepository = infectionStateRepository
         self.curesStateRepository = curesStateRepository
         self.currentTurnRepository = currentTurnRepository
-        self.mapRepository = mapRepository
 
-        self.saveGameStateUseCase = SaveGameStateUseCase(
-            playerCardDeckRepository: self.playerCardDeckRepository,
-            infectionCardDeckRepository: self.infectionCardDeckRepository,
-            playerStateRepository: self.playerStateRepository,
-            cityStateRepository: self.cityStateRepository,
-            outbreakStateRepository: self.outbreakStateRepository,
-            infectionStateRepository: self.infectionStateRepository,
-            curesStateRepository: self.curesStateRepository,
-            currentTurnRepository: self.currentTurnRepository
-        )
+        self.deleteGameStateUseCase = deleteGameStateUseCase
+        self.saveGameStateUseCase = saveGameStateUseCase
 
         checkGameInProgress()
     }
@@ -184,15 +180,7 @@ final class StartViewModel: ObservableObject {
     // MARK: - Setup Steps
 
     private func clearAllRepositories() {
-        playerRepository.delete()
-        playerCardDeckRepository.delete()
-        infectionCardDeckRepository.delete()
-        playerStateRepository.delete()
-        cityStateRepository.delete()
-        outbreakStateRepository.delete()
-        infectionStateRepository.delete()
-        curesStateRepository.delete()
-        currentTurnRepository.delete()
+        deleteGameStateUseCase.execute()
     }
 
     private func setupBoard() {

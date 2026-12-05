@@ -10,11 +10,14 @@ final class GameViewModel: ObservableObject {
 
     // MARK: - Dependency
 
+    private let deleteGameStateUseCase: DeleteGameStateUseCase
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Initialization
 
-    init() {
+    init(deleteGameStateUseCase: DeleteGameStateUseCase = DeleteGameStateUseCase()) {
+        self.deleteGameStateUseCase = deleteGameStateUseCase
+
         observeNotification()
     }
 
@@ -49,10 +52,10 @@ final class GameViewModel: ObservableObject {
                     primaryButtonTitle: "ゲームを終了",
                     primaryAction: { [weak self] in
                         self?.shouldDismiss = true
+                        self?.deleteGameStateUseCase.execute()
                     },
                     primaryRole: .confirm
                 )
-                // TODO: ゲームデータリセット
             }
             .store(in: &cancellables)
     }
