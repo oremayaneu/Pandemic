@@ -2,18 +2,18 @@ struct PlayerState: Codable {
     let playerId: String
     var hand: [String]
     var currentCityId: String
-    var extraCard: String?
+    var extraCardID: String?
 
     init(
         playerId: String,
         hand: [String] = [],
         currentCityId: String = "",
-        extraCard: String? = nil
+        extraCardID: String? = nil
     ) {
         self.playerId = playerId
         self.hand = hand
         self.currentCityId = currentCityId
-        self.extraCard = extraCard
+        self.extraCardID = extraCardID
     }
 
     func discardCard(cardID: String) -> Self {
@@ -21,6 +21,16 @@ struct PlayerState: Codable {
             playerId: self.playerId,
             hand: self.hand.filter { $0 != cardID },
             currentCityId: self.currentCityId
+        )
+    }
+
+    func discardExtraCard(cardID: String) -> Self {
+        guard extraCardID == cardID else { return self }
+        return PlayerState(
+            playerId: self.playerId,
+            hand: self.hand,
+            currentCityId: self.currentCityId,
+            extraCardID: nil
         )
     }
 
@@ -37,7 +47,7 @@ struct PlayerState: Codable {
             playerId: self.playerId,
             hand: self.hand,
             currentCityId: self.currentCityId,
-            extraCard: cardID
+            extraCardID: cardID
         )
     }
 }

@@ -176,6 +176,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .compactMap{ getCity(from: $0.id) }
     }
 
+    /// 手札から捨て、捨て札に追加
     func discardPlayerCard(of playerID: String, cardID: String) {
         discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
     }
@@ -184,9 +185,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
     func extraCard(of playerID: String) -> PlayerCard? {
         guard let playerStates = playerStateRepository.load(),
               let playerState = playerStates[playerID],
-              let extraCardID = playerState.extraCard
+              let extraCardID = playerState.extraCardID
         else { return nil }
-        return PlayerCard(id: extraCardID)
+        return PlayerCard(id: extraCardID, isExtraCard: true)
     }
 
     /// 手札に表示するカード
@@ -497,7 +498,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Player Event
     /// 空輸
-    func handleAirlift(of playerID: String, to cityID: String) {
+    func handleAirlift(movedPlayerID: String, to cityID: String, cardHolderID: String, isExtraCard: Bool) {
+        movePlayer(playerID: movedPlayerID, toCityID: cityID)
+        discardByUsingEventCard(event: .airlift, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
     }
 
     /// 政府の援助
@@ -514,6 +517,16 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// 静かな夜
     func handleOneQuietNight() {
+    }
+
+    /// イベントカード使用による除去の共通処理
+    private func discardByUsingEventCard(event: Event, cardHolderID: String, isExtraCard: Bool) {
+        let cardID = "event_" + event.rawValue
+        if isExtraCard {
+            useExtraCard(playerID: cardHolderID, cardID: cardID)
+        } else {
+            discardPlayerCard(of: cardHolderID, cardID: cardID)
+        }
     }
 
     // MARK: - Player Skill
@@ -533,7 +546,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
             guard let playerStates = playerStateRepository.load(),
                   let playerState = playerStates[player.id]
             else { return nil }
-            return playerState.extraCard != nil ? .yellow : nil
+            return playerState.extraCardID != nil ? .yellow : nil
         default:
             return nil
         }
@@ -571,6 +584,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerCardDeckRepository.retrieveCard(cardID: cardID)
         playerStateRepository.getExtraCardFromDiscardPile(playerID: playerID, cardID: cardID)
         nextPhase()
+    }
+
+    /// 危機管理官が使用した特殊カードは捨て札に追加しない
+    private func useExtraCard(playerID: String, cardID: String) {
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID, shouldAddDiscardPile: false)
+        playerStateRepository.removeExtraCardFromDiscardPile(playerID: playerID, cardID: cardID)
     }
 
     /// 作戦エキスパート

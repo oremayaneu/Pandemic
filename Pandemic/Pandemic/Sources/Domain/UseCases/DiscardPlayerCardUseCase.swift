@@ -15,9 +15,10 @@ final class DiscardPlayerCardUseCase {
     }
 
     // MARK: - Execute
-    /// 手札から削除し、捨て札に追加する
-    func execute(playerID: String, cardID: String) {
-        playerCardDeckRepository.discardCard(cardID: cardID)
+    /// 手札から削除する。shouldAddDiscardPileがtrueなら捨て札に追加する
+    func execute(playerID: String, cardID: String, shouldAddDiscardPile: Bool = true) {
         playerStateRepository.discardCard(playerID: playerID, cardID: cardID)
+        guard shouldAddDiscardPile else { return }
+        playerCardDeckRepository.discardCard(cardID: cardID)
     }
 }

@@ -100,7 +100,8 @@ struct PlayerActionAreaView: View {
                                     PlayerActionAreaCardView(
                                         viewModel: viewModel,
                                         player: player,
-                                        card: card
+                                        card: card,
+                                        isExtraCard: card.isExtraCard
                                     )
                                 }
                             }
@@ -115,7 +116,8 @@ struct PlayerActionAreaView: View {
                                     PlayerActionAreaCardView(
                                         viewModel: viewModel,
                                         player: player,
-                                        card: card
+                                        card: card,
+                                        isExtraCard: card.isExtraCard
                                     )
                                     .offset(x: CGFloat(index) * distance)
                                 }
@@ -213,52 +215,5 @@ struct PlayerActionAreaView: View {
             )
             .ignoresSafeArea(edges: .top)
         }
-    }
-}
-
-private struct PlayerActionAreaCardView: View {
-    @ObservedObject var viewModel: ActionBottomSheetViewModel
-    let player: Player
-    let card: PlayerCard
-
-    @State var showDialog = false
-
-    var title: String {
-        switch card.type {
-        case .city: viewModel.getCity(from: card.id)?.name ?? ""
-        case .event: Event.from(card.id)?.title ?? ""
-        case .epidemic: ""
-        }
-    }
-
-    var message: String {
-        switch card.type {
-        case .event: Event.from(card.id)?.description ?? ""
-        default: ""
-        }
-    }
-
-    var body: some View {
-        PlayerCardFrontView(card: card)
-            .onTapGesture {
-                showDialog = true
-            }
-            .confirmationDialog(title, isPresented: $showDialog, titleVisibility: .visible) {
-                if card.type == .event {
-                    Button("使用する", role: .confirm) {
-                        // TODO: イベントの使用。extraCardはゲーム外退場
-                    }
-                }
-                // extraCardは捨てられない
-                if player.id == viewModel.playerHasExcessCard?.id &&
-                    card.id != viewModel.extraCard(of: player.id)?.id {
-                    Button("捨てる", role: .destructive) {
-                        viewModel.discardPlayerCard(of: player.id, cardID: card.id)
-                    }
-                }
-                Button("閉じる", role: .close) {}
-            } message: {
-                Text(message)
-            }
     }
 }

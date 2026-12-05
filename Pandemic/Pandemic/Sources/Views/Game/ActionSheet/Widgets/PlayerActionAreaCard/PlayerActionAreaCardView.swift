@@ -1,0 +1,64 @@
+import SwiftUI
+
+struct PlayerActionAreaCardView: View {
+    @ObservedObject var viewModel: ActionBottomSheetViewModel
+    let player: Player
+    let card: PlayerCard
+    let isExtraCard: Bool
+
+    var message: String {
+        switch card.type {
+        case .event: Event.from(card.id)?.description ?? ""
+        default: ""
+        }
+    }
+
+    var body: some View {
+        let discardHandler = { viewModel.discardPlayerCard(of: player.id, cardID: card.id) }
+
+        switch card.type {
+        case .city:
+            if let title = viewModel.getCity(from: card.id)?.name {
+                PlayerActionAreaCityCard(
+                    card: card,
+                    title: title,
+                    showDiscardButton: player.id == viewModel.playerHasExcessCard?.id,
+                    discardHandler: discardHandler
+                )
+            }
+        case .event:
+            if let event = Event.from(card.id) {
+                let title = event.title
+                let message = event.description
+                let showDiscardButton = (player.id == viewModel.playerHasExcessCard?.id &&
+                                         card.id != viewModel.extraCard(of: player.id)?.id)
+
+                switch event {
+                case .airlift:
+                    PlayerActionAreaAirliftCard(
+                        card: card,
+                        title: title,
+                        message: message,
+                        showDiscardButton: showDiscardButton,
+                        discardHandler: discardHandler,
+                        completionHandler: { playerID, cityID in
+                            viewModel.handleAirlift(movedPlayerID: playerID, to: cityID, cardHolderID: player.id, isExtraCard: isExtraCard)
+                        },
+                        players: viewModel.players ?? [],
+                        cities: viewModel.allCities
+                    )
+                case .governmentGrant:
+                    EmptyView()
+                case .forecast:
+                    EmptyView()
+                case .resilientPopulation:
+                    EmptyView()
+                case .oneQuietNight:
+                    EmptyView()
+                }
+            }
+        case .epidemic:
+            EmptyView()
+        }
+    }
+}

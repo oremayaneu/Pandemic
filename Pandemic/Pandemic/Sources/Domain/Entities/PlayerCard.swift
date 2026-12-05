@@ -2,6 +2,7 @@ import Foundation
 
 struct PlayerCard: Identifiable, Codable {
     let id: String
+    var isExtraCard: Bool = false
 
     enum CardType: String, Codable {
         case city
