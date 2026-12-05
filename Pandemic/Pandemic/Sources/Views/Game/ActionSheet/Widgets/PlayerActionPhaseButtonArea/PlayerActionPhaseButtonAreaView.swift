@@ -79,7 +79,7 @@ struct PlayerActionPhaseButtonAreaView: View {
                     cities: viewModel.researchStationCities(),
                     needsRemoveStation: viewModel.needsRemoveResearchStation,
                     handler: { cityID in
-                        viewModel.handleBuildResearchStation(from: cityID)
+                        viewModel.handleBuildResearchStation(removeCityID: cityID)
                     }
                 )
 

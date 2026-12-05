@@ -70,10 +70,10 @@ class CityStateRepository {
     func buildResearchStation(buildCityID: String, removeCityID: String? = nil) {
         guard let cachedStates else { return }
         var newStates = cachedStates
-        newStates[buildCityID]?.hasResearchStation = true
         if let removeCityID {
             newStates[removeCityID]?.hasResearchStation = false
         }
+        newStates[buildCityID]?.hasResearchStation = true
         updateCache(newStates)
     }
 

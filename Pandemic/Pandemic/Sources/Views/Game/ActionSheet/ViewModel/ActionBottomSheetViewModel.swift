@@ -287,7 +287,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         researchStationCities().count >= 6
     }
 
-    func handleBuildResearchStation(from removeCityID: String? = nil) {
+    func handleBuildResearchStation(removeCityID: String?) {
         guard let currentPlayer,
               let currentCityID = currentCities[currentPlayer.id]?.id
         else { return }
@@ -504,7 +504,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     /// 政府の援助
-    func handleGovernmentGrant() {
+    func handleGovernmentGrant(buildCityID: String, removeCityID: String?, cardHolderID: String, isExtraCard: Bool) {
+        cityStateRepository.buildResearchStation(buildCityID: buildCityID, removeCityID: removeCityID)
+        discardByUsingEventCard(event: .governmentGrant, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
     }
 
     /// 予測

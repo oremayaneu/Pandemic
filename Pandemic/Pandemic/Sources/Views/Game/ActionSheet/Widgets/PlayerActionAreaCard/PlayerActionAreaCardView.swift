@@ -48,7 +48,24 @@ struct PlayerActionAreaCardView: View {
                         cities: viewModel.allCities
                     )
                 case .governmentGrant:
-                    EmptyView()
+                    let cities = viewModel.allCities
+                    let buildedCities = viewModel.researchStationCities()
+                    let buildableCities = cities.filter({
+                        !buildedCities.map({ $0.id }).contains($0.id)
+                    })
+                    PlayerActionAreaGovernmentGrantCard(
+                        card: card,
+                        title: title,
+                        message: message,
+                        showDiscardButton: showDiscardButton,
+                        discardHandler: discardHandler,
+                        completionHandler: { buildCityID, removeCityID in
+                            viewModel.handleGovernmentGrant(buildCityID: buildCityID, removeCityID: removeCityID, cardHolderID: player.id, isExtraCard: isExtraCard)
+                        },
+                        buildableCities: buildableCities,
+                        buildedCities: buildedCities,
+                        needsRemoveResearchStation: viewModel.needsRemoveResearchStation
+                    )
                 case .forecast:
                     EmptyView()
                 case .resilientPopulation:
