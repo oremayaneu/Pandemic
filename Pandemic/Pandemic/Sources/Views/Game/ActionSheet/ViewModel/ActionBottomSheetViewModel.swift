@@ -25,6 +25,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var showsSkillDialog = false
     /// 通信指令が他のコマを動かす際の被動作プレイヤー
     @Published var controlledPlayerID: String?
+    /// Domain層からUI層へのリクエスト種別
+    @Published var userInputRequest: UserInputCoordinator.UserInputRequest?
+    @Published var alertState: AlertState?
 
     // MARK: - Property
 
@@ -111,6 +114,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let discoverCureUseCase: DiscoverCureUseCase
     private let saveGameStateUseCase: SaveGameStateUseCase
 
+    private let userInputCoordinator: UserInputCoordinator
+
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Initialization
@@ -148,6 +153,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
         self.discoverCureUseCase = discoverCureUseCase
         self.saveGameStateUseCase = saveGameStateUseCase
+
+        self.userInputCoordinator = .shared
+        userInputCoordinator.onRequest = { [weak self] request in
+            self?.userInputRequest = request
+            self?.updateAlertStateWithUserInput(request)
+        }
 
         subscribeToCurrentTurnChanges()
         subscribeToPlayerHandChanges()
@@ -525,7 +536,19 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     /// 人口回復
-    func handleResilientPopulation() {
+    func removableCityFromDiscardPile() -> [City] {
+        guard let discardPile = infectionCardDeckRepository.load()?.discardPile else { return [] }
+        return discardPile.compactMap({ mapRepository.getCity(cityID: $0) })
+    }
+
+    func handleResilientPopulation(removeCityID: String, cardHolderID: String, isExtraCard: Bool) {
+        infectionCardDeckRepository.removeFromDiscardPile(cardID: removeCityID)
+        discardByUsingEventCard(event: .resilientPopulation, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
+        if userInputRequest == .confirmResilientPopulation {
+            // エピデミック処理再開
+            userInputCoordinator.respond(.confirmed)
+            userInputRequest = nil
+        }
     }
 
     /// 静かな夜
@@ -692,6 +715,22 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 playerHasExcessCard = player
                 break
             }
+        }
+    }
+
+    private func updateAlertStateWithUserInput(_ request: UserInputCoordinator.UserInputRequest) {
+        switch request {
+        case .confirmResilientPopulation:
+            alertState = AlertState(
+                title: "度合いの増加の前に「人口回復」カードを使用しますか？",
+                message: "イベントカードの使用後にエピデミックの処理が自動で再開されます",
+                primaryButtonTitle: "使用する",
+                secondaryButtonTitle: "使用しない",
+                secondaryAction: { [weak self] in
+                    // エピデミック処理再開
+                    self?.userInputCoordinator.respond(.confirmed)
+                }
+            )
         }
     }
 }

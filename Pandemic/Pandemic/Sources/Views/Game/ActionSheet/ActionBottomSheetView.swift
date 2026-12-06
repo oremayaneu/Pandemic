@@ -26,6 +26,7 @@ struct ActionBottomSheetView: View {
             }
         }
         .background(Color.gameActionSheetBackground)
+        .commonAlert($viewModel.alertState)
     }
 }
 

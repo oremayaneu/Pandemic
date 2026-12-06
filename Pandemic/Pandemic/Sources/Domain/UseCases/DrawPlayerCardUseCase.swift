@@ -11,6 +11,8 @@ final class DrawPlayerCardUseCase {
 
     private let setVirusCubeUseCase: SetVirusCubeUseCase
 
+    private let userInputPort: UserInputCoordinator
+
     // MARK: - Initialization
 
     init(
@@ -28,6 +30,8 @@ final class DrawPlayerCardUseCase {
         self.infectionCardDeckRepository = infectionCardDeckRepository
 
         self.setVirusCubeUseCase = setVirusCubeUseCase
+
+        self.userInputPort = .shared
     }
 
     // MARK: - Execute
@@ -56,6 +60,8 @@ final class DrawPlayerCardUseCase {
         }
     }
 
+    // MARK: - Private
+
     private func handleEpidemic() async {
         // 1. 感染率の上昇
         infectionStateRepository.increaseRate()
@@ -65,7 +71,24 @@ final class DrawPlayerCardUseCase {
               let virusColor = mapRepository.getCity(cityID: lastInfectionCardID)?.color
         else { return }
         await setVirusCubeUseCase.execute(cityID: lastInfectionCardID, color: virusColor, num: 3)
+
+        // 人口回復カードがある場合は、使用の可否をUI側に要求
+        if existsPlayerHasResilientPopulationCard() {
+            let _ = await userInputPort.request(.confirmResilientPopulation)
+        }
+
         // 3. 度合いの増加
         infectionCardDeckRepository.handleIntensify()
+    }
+
+    private func existsPlayerHasResilientPopulationCard() -> Bool {
+        guard let playerStates = playerStateRepository.load() else { return false }
+        let cardID = "event_resilient_population"
+        for (_, state) in playerStates {
+            if state.hand.contains(cardID) || state.extraCardID == cardID {
+                return true
+            }
+        }
+        return false
     }
 }

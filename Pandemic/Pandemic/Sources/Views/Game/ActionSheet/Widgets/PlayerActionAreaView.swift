@@ -4,9 +4,12 @@ struct PlayerActionAreaView: View {
     var player: Player
     @ObservedObject var viewModel: ActionBottomSheetViewModel
 
+    /// アクション/プレイヤーカードドロー/感染カードドロー/役職スキルを活性表示
     var isActionable: Bool {
+        // 行動中のプレイヤーのシート
         player.id == viewModel.currentPlayer?.id
-        && viewModel.playerHasExcessCard == nil // 手札枚数オーバーのプレイヤーがいる場合、イベントカード使用以外のアクション禁止
+        // 手札枚数オーバーのプレイヤーがいる場合、イベントカード使用以外のアクション禁止
+        && viewModel.playerHasExcessCard == nil
     }
 
     var actionCount: Int {

@@ -79,7 +79,17 @@ struct PlayerActionAreaCardView: View {
                         topCityCards: viewModel.forecastTopCities()
                     )
                 case .resilientPopulation:
-                    EmptyView()
+                    PlayerActionAreaResilientPopulationCard(
+                        card: card,
+                        title: title,
+                        message: message,
+                        showDiscardButton: showDiscardButton,
+                        discardHandler: discardHandler,
+                        completionHandler: { removeCityID in
+                            viewModel.handleResilientPopulation(removeCityID: removeCityID, cardHolderID: player.id, isExtraCard: isExtraCard)
+                        },
+                        removableCities: viewModel.removableCityFromDiscardPile()
+                    )
                 case .oneQuietNight:
                     EmptyView()
                 }

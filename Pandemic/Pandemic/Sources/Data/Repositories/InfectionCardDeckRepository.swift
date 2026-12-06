@@ -94,4 +94,13 @@ class InfectionCardDeckRepository {
         let shuffledDiscardPile = cachedDeck.discardPile.shuffled()
         updateCache(InfectionCardDeck(drawPile: shuffledDiscardPile + cachedDeck.drawPile, discardPile: []))
     }
+
+    // 捨て札から除外
+    func removeFromDiscardPile(cardID: String) {
+        guard let cachedDeck,
+              cachedDeck.discardPile.contains(cardID)
+        else { return }
+        let newDiscardPile = cachedDeck.discardPile.filter({ $0 != cardID })
+        updateCache(InfectionCardDeck(drawPile: cachedDeck.drawPile, discardPile: newDiscardPile))
+    }
 }
