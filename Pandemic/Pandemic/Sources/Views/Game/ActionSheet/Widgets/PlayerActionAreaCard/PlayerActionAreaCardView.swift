@@ -4,7 +4,6 @@ struct PlayerActionAreaCardView: View {
     @ObservedObject var viewModel: ActionBottomSheetViewModel
     let player: Player
     let card: PlayerCard
-    let isExtraCard: Bool
 
     var message: String {
         switch card.type {
@@ -42,7 +41,7 @@ struct PlayerActionAreaCardView: View {
                         showDiscardButton: showDiscardButton,
                         discardHandler: discardHandler,
                         completionHandler: { playerID, cityID in
-                            viewModel.handleAirlift(movedPlayerID: playerID, to: cityID, cardHolderID: player.id, isExtraCard: isExtraCard)
+                            viewModel.handleAirlift(movedPlayerID: playerID, to: cityID, cardHolderID: player.id)
                         },
                         players: viewModel.players ?? [],
                         cities: viewModel.allCities
@@ -60,7 +59,7 @@ struct PlayerActionAreaCardView: View {
                         showDiscardButton: showDiscardButton,
                         discardHandler: discardHandler,
                         completionHandler: { buildCityID, removeCityID in
-                            viewModel.handleGovernmentGrant(buildCityID: buildCityID, removeCityID: removeCityID, cardHolderID: player.id, isExtraCard: isExtraCard)
+                            viewModel.handleGovernmentGrant(buildCityID: buildCityID, removeCityID: removeCityID, cardHolderID: player.id)
                         },
                         buildableCities: buildableCities,
                         buildedCities: buildedCities,
@@ -74,7 +73,7 @@ struct PlayerActionAreaCardView: View {
                         showDiscardButton: showDiscardButton,
                         discardHandler: discardHandler,
                         completionHandler: { topCards in
-                            viewModel.handleForecast(topInfectionCards: topCards, cardHolderID: player.id, isExtraCard: isExtraCard)
+                            viewModel.handleForecast(topInfectionCards: topCards, cardHolderID: player.id)
                         },
                         topCityCards: viewModel.forecastTopCities()
                     )
@@ -86,7 +85,7 @@ struct PlayerActionAreaCardView: View {
                         showDiscardButton: showDiscardButton,
                         discardHandler: discardHandler,
                         completionHandler: { removeCityID in
-                            viewModel.handleResilientPopulation(removeCityID: removeCityID, cardHolderID: player.id, isExtraCard: isExtraCard)
+                            viewModel.handleResilientPopulation(removeCityID: removeCityID, cardHolderID: player.id)
                         },
                         removableCities: viewModel.removableCityFromDiscardPile()
                     )
@@ -98,7 +97,7 @@ struct PlayerActionAreaCardView: View {
                         showDiscardButton: showDiscardButton,
                         discardHandler: discardHandler,
                         completionHandler: {
-                            viewModel.handleOneQuietNight(cardHolderID: player.id, isExtraCard: isExtraCard)
+                            viewModel.handleOneQuietNight(cardHolderID: player.id)
                         }
                     )
                 }

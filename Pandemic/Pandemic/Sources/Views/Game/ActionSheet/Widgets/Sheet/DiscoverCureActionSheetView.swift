@@ -1,16 +1,17 @@
 import SwiftUI
 
 struct DiscoverCureActionSheetView: View {
-    @ObservedObject var viewModel: ActionBottomSheetViewModel
+    var selectableCards: [PlayerCard]
+    var requiredSameColorCardNum: Int
+    var completionHandler: ([String]) -> Void
+
+    @State private var selectedCardIDs: [String] = []
+
     @Environment(\.dismiss) private var dismiss
 
     private let columns = [
         GridItem(.adaptive(minimum: 100), spacing: 10)
     ]
-
-    var selectableCards: [PlayerCard] {
-        viewModel.discardableCardForDiscoverCure()
-    }
 
     var body: some View {
         NavigationStack {
@@ -19,9 +20,15 @@ struct DiscoverCureActionSheetView: View {
                     ZStack(alignment: .topTrailing) {
                         PlayerCardFrontView(card: card)
                             .onTapGesture {
-                                viewModel.selectDiscardCardForDiscoverCure(id: card.id)
+                                if selectedCardIDs.contains(card.id) {
+                                    selectedCardIDs.removeAll(where: {
+                                        $0 == card.id
+                                    })
+                                } else {
+                                    selectedCardIDs += [card.id]
+                                }
                             }
-                        if viewModel.selectedDiscardCardIDsForDiscoverCure.contains(card.id) {
+                        if selectedCardIDs.contains(card.id) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundColor(.infectionTheme)
                         }
@@ -29,8 +36,7 @@ struct DiscoverCureActionSheetView: View {
                 }
             }
             .padding(.horizontal)
-            // discoverableCureVirusColorButtonTappedにてnilチェックしている
-            .navigationTitle("消費する都市カードを選択 \(viewModel.selectedDiscardCardIDsForDiscoverCure.count) / \(viewModel.requiredSameColorCardNum!)")
+            .navigationTitle("消費する都市カードを選択 \(selectedCardIDs.count) / \(requiredSameColorCardNum)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -40,10 +46,10 @@ struct DiscoverCureActionSheetView: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("治療薬を発見") {
-                        viewModel.handleDiscoverCure()
+                        completionHandler(selectedCardIDs)
                         dismiss()
                     }
-                    .disabled(!viewModel.canConfirmDiscoverCure)
+                    .disabled(selectedCardIDs.count != requiredSameColorCardNum)
                 }
             }
         }

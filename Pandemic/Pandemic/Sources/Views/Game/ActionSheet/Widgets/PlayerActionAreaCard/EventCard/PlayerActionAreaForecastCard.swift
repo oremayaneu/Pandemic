@@ -33,6 +33,7 @@ struct PlayerActionAreaForecastCard: View {
             }
             .sheet(isPresented: $showSortCardSheet) {
                 SortableForecastView(completionHandler: completionHandler, topCityCards: topCityCards)
+                    .presentationBackground(.regularMaterial)   // シート内の要素が白飛びするのを回避
             }
     }
 }
@@ -51,7 +52,7 @@ private struct SortableForecastView: View {
                     ForEach(topCityCards) { city in
                         Label {
                             Text(city.name)
-                                .foregroundColor(.white)
+                                .foregroundColor(.primary)
                         } icon: {
                             Image(city.color.cubeImage)
                                 .resizable()
@@ -73,7 +74,6 @@ private struct SortableForecastView: View {
                     .font(.caption)
                     .padding(.vertical, 10)
             }
-            .background(Color.black)
             .navigationTitle("感染カードの上から6枚の順番を変更")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -92,6 +92,7 @@ private struct SortableForecastView: View {
                     .foregroundColor(.white)
                 }
             }
+            .background(Color.black)
         }
         .interactiveDismissDisabled()
         .presentationDetents([.fraction(0.75)])

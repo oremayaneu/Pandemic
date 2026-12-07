@@ -103,8 +103,7 @@ struct PlayerActionAreaView: View {
                                     PlayerActionAreaCardView(
                                         viewModel: viewModel,
                                         player: player,
-                                        card: card,
-                                        isExtraCard: card.isExtraCard
+                                        card: card
                                     )
                                 }
                             }
@@ -119,8 +118,7 @@ struct PlayerActionAreaView: View {
                                     PlayerActionAreaCardView(
                                         viewModel: viewModel,
                                         player: player,
-                                        card: card,
-                                        isExtraCard: card.isExtraCard
+                                        card: card
                                     )
                                     .offset(x: CGFloat(index) * distance)
                                 }
@@ -200,7 +198,11 @@ struct PlayerActionAreaView: View {
             .background(Color.gameActionSheetBackground)
             .sheet(isPresented: $viewModel.showsDiscoverCureSheet) {
                 DiscoverCureActionSheetView(
-                    viewModel: viewModel
+                    selectableCards: viewModel.discardableCardForDiscoverCure(),
+                    requiredSameColorCardNum: viewModel.requiredSameColorCardNum!,  // nilチェック済み
+                    completionHandler: { cityIDs in
+                        viewModel.handleDiscoverCure(cityIDs: cityIDs)
+                    }
                 )
                 .presentationBackground(.regularMaterial)   // シート内の要素が白飛びするのを回避
             }

@@ -20,7 +20,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var playerHasExcessCard: Player?
     @Published var showsDiscoverCureSheet = false
     @Published var selectedDiscoverCureColor: VirusColor?
-    @Published var selectedDiscardCardIDsForDiscoverCure: [String] = []
     @Published var showsFinishActionDialog = false
     @Published var showsSkillDialog = false
     /// 通信指令が他のコマを動かす際の被動作プレイヤー
@@ -211,7 +210,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
               let playerState = playerStates[playerID],
               let extraCardID = playerState.extraCardID
         else { return nil }
-        return PlayerCard(id: extraCardID, isExtraCard: true)
+        return PlayerCard(id: extraCardID)
     }
 
     /// 手札に表示するカード
@@ -427,16 +426,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
         }
     }
 
-    func selectDiscardCardForDiscoverCure(id: String) {
-        if selectedDiscardCardIDsForDiscoverCure.contains(id) {
-            selectedDiscardCardIDsForDiscoverCure.removeAll(where: {
-                $0 == id
-            })
-        } else {
-            selectedDiscardCardIDsForDiscoverCure += [id]
-        }
-    }
-
     func discoverableCureVirusColors() -> [VirusColor] {
         guard let currentPlayer,
               let requiredCardNum = requiredSameColorCardNum
@@ -459,21 +448,16 @@ final class ActionBottomSheetViewModel: ObservableObject {
         // sheetに表示する要素をあらかじめnilチェックする
         guard requiredSameColorCardNum != nil else { return }
         selectedDiscoverCureColor = color
-        selectedDiscardCardIDsForDiscoverCure = []
         showsDiscoverCureSheet = true
     }
 
-    var canConfirmDiscoverCure: Bool {
-        selectedDiscardCardIDsForDiscoverCure.count == requiredSameColorCardNum
-    }
-
-    func handleDiscoverCure() {
+    func handleDiscoverCure(cityIDs: [String]) {
         guard let playerID = currentPlayer?.id,
               let selectedDiscoverCureColor
         else { return }
 
-        for cardID in selectedDiscardCardIDsForDiscoverCure {
-            discardPlayerCard(of: playerID, cardID: cardID)
+        for cityID in cityIDs {
+            discardPlayerCard(of: playerID, cardID: cityID)
         }
 
         discoverCureUseCase.execute(color: selectedDiscoverCureColor)
@@ -535,15 +519,15 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     // MARK: - Player Event
     /// 空輸
-    func handleAirlift(movedPlayerID: String, to cityID: String, cardHolderID: String, isExtraCard: Bool) {
+    func handleAirlift(movedPlayerID: String, to cityID: String, cardHolderID: String) {
         movePlayer(playerID: movedPlayerID, toCityID: cityID)
-        discardByUsingEventCard(event: .airlift, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
+        discardByUsingEventCard(event: .airlift, cardHolderID: cardHolderID)
     }
 
     /// 政府の援助
-    func handleGovernmentGrant(buildCityID: String, removeCityID: String?, cardHolderID: String, isExtraCard: Bool) {
+    func handleGovernmentGrant(buildCityID: String, removeCityID: String?, cardHolderID: String) {
         cityStateRepository.buildResearchStation(buildCityID: buildCityID, removeCityID: removeCityID)
-        discardByUsingEventCard(event: .governmentGrant, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
+        discardByUsingEventCard(event: .governmentGrant, cardHolderID: cardHolderID)
     }
 
     /// 予測
@@ -552,10 +536,10 @@ final class ActionBottomSheetViewModel: ObservableObject {
         return cardIDs.compactMap({ mapRepository.getCity(cityID: $0)} )
     }
 
-    func handleForecast(topInfectionCards: [City], cardHolderID: String, isExtraCard: Bool) {
+    func handleForecast(topInfectionCards: [City], cardHolderID: String) {
         let cardIDs = topInfectionCards.map({ $0.id })
         infectionCardDeckRepository.insertTopSixCards(cardIDs: cardIDs)
-        discardByUsingEventCard(event: .forecast, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
+        discardByUsingEventCard(event: .forecast, cardHolderID: cardHolderID)
     }
 
     /// 人口回復
@@ -564,9 +548,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
         return discardPile.compactMap({ mapRepository.getCity(cityID: $0) })
     }
 
-    func handleResilientPopulation(removeCityID: String, cardHolderID: String, isExtraCard: Bool) {
+    func handleResilientPopulation(removeCityID: String, cardHolderID: String) {
         infectionCardDeckRepository.removeFromDiscardPile(cardID: removeCityID)
-        discardByUsingEventCard(event: .resilientPopulation, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
+        discardByUsingEventCard(event: .resilientPopulation, cardHolderID: cardHolderID)
         if userInputRequest == .confirmResilientPopulation {
             // エピデミック処理再開
             userInputCoordinator.respond(.confirmed)
@@ -575,7 +559,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     /// 静かな夜
-    func handleOneQuietNight(cardHolderID: String, isExtraCard: Bool) {
+    func handleOneQuietNight(cardHolderID: String) {
         guard let currentTurn,
               !isActiveOneQuietNight
         else { return }
@@ -585,12 +569,24 @@ final class ActionBottomSheetViewModel: ObservableObject {
         } else {
             isActiveOneQuietNight = true
         }
-        discardByUsingEventCard(event: .oneQuietNight, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
+        discardByUsingEventCard(event: .oneQuietNight, cardHolderID: cardHolderID)
     }
 
     /// イベントカード使用による除去の共通処理
-    private func discardByUsingEventCard(event: Event, cardHolderID: String, isExtraCard: Bool) {
+    private func discardByUsingEventCard(event: Event, cardHolderID: String) {
+        guard let players else { return }
+
         let cardID = "event_" + event.rawValue
+        var isExtraCard = false
+
+        for player in players {
+            // イベントカードは1種類1枚しかないため、誰かが所持する特殊カードとIDが一致すれば、このカードは特殊カードである
+            if extraCard(of: player.id)?.id == cardID {
+                isExtraCard = true
+                break
+            }
+        }
+
         if isExtraCard {
             useExtraCard(playerID: cardHolderID, cardID: cardID)
         } else {
