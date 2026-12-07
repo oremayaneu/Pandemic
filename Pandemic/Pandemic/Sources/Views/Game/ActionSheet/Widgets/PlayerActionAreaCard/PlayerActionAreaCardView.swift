@@ -91,7 +91,16 @@ struct PlayerActionAreaCardView: View {
                         removableCities: viewModel.removableCityFromDiscardPile()
                     )
                 case .oneQuietNight:
-                    EmptyView()
+                    PlayerActionAreaOneQuietNightCard(
+                        card: card,
+                        title: title,
+                        message: message,
+                        showDiscardButton: showDiscardButton,
+                        discardHandler: discardHandler,
+                        completionHandler: {
+                            viewModel.handleOneQuietNight(cardHolderID: player.id, isExtraCard: isExtraCard)
+                        }
+                    )
                 }
             }
         case .epidemic:

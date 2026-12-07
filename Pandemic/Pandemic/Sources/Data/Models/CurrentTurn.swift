@@ -2,7 +2,6 @@ struct CurrentTurn: Codable {
     var currentPlayerId: String
     var phase: Phase
     var actionCount: Int
-    // TODO: 静かな夜ステータスの保持
 
     init(
         currentPlayerId: String = "",

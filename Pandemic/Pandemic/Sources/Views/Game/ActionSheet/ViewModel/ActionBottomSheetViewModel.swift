@@ -59,6 +59,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// 作戦オペレーターがターン内で特殊移動を実行したか
     var isExecutedOperationsExpertMove = false
 
+    /// 静かな夜発動中
+    var isActiveOneQuietNight = false
+
     // MARK: - Publisher
 
     private func subscribeToCurrentTurnChanges() {
@@ -491,6 +494,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
             await drawPlayerCardUseCase.execute(playerID: playerID)
             nextPhase()
+
+            if isActiveOneQuietNight {
+                // 感染フェーズをスキップ
+                nextPhase()
+                // TODO: スキップをユーザへ通知
+                debugPrint("静かな夜の発動により、感染フェーズをスキップ")
+                isActiveOneQuietNight = false
+            }
         }
     }
 
@@ -505,8 +516,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
             await drawInfectionCardUseCase.execute()
 
             nextPhase()
-            // プレイヤー交代のタイミングで全てのキャッシュをセーブ
-            saveGameStateUseCase.execute()
         }
     }
 
@@ -552,7 +561,17 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     /// 静かな夜
-    func handleOneQuietNight() {
+    func handleOneQuietNight(cardHolderID: String, isExtraCard: Bool) {
+        guard let currentTurn,
+              !isActiveOneQuietNight
+        else { return }
+
+        if currentTurn.phase == .infection {
+            nextPhase()
+        } else {
+            isActiveOneQuietNight = true
+        }
+        discardByUsingEventCard(event: .oneQuietNight, cardHolderID: cardHolderID, isExtraCard: isExtraCard)
     }
 
     /// イベントカード使用による除去の共通処理
@@ -678,6 +697,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
             guard let index = players.firstIndex(where: { $0.id == playerID }) else { return }
             currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % players.count].id)
+
+            // プレイヤー交代のタイミングで全てのキャッシュをセーブ
+            saveGameStateUseCase.execute()
         default:
             currentTurnRepository.nextPhase()
         }

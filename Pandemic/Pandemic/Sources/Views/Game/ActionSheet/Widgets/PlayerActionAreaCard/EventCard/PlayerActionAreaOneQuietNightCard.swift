@@ -17,7 +17,7 @@ struct PlayerActionAreaOneQuietNightCard: View {
             }
             .confirmationDialog(title, isPresented: $showDialog, titleVisibility: .visible) {
                 Button("使用する", role: .confirm) {
-
+                    completionHandler()
                 }
                 if showDiscardButton {
                     Button("捨てる", role: .destructive) {
