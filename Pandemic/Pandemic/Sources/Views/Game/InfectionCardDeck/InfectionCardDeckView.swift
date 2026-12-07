@@ -59,7 +59,7 @@ struct InfectionCardDeckView: View {
                     }
                     .padding(.vertical, 10)
                 }
-                .background(.black.opacity(0.7))
+                .background(Color.gameBoardBackground.opacity(0.9))
                 .frame(width: 300)
                 .frame(maxHeight: 400)
             }
