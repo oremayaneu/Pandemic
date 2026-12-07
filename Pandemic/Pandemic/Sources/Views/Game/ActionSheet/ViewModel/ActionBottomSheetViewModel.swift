@@ -27,6 +27,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     @Published var controlledPlayerID: String?
     /// Domain層からUI層へのリクエスト種別
     @Published var userInputRequest: UserInputCoordinator.UserInputRequest?
+    /// 連続エピデミックの処理の前にイベントカードを使用したいか
+    @Published var canUseEventCardBeforeEpidemic = false
     @Published var alertState: AlertState?
 
     // MARK: - Property
@@ -61,6 +63,11 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// 静かな夜発動中
     var isActiveOneQuietNight = false
+
+    /// プレイヤーカードドローボタンのタイトル
+    var playerCardDrawButtonTitle: String {
+        canUseEventCardBeforeEpidemic ? "エピデミックの解決を再開する" : "プレイヤーカードを引く"
+    }
 
     // MARK: - Publisher
 
@@ -171,7 +178,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         initialLoad()
     }
 
-    // MARK: - Common
+    // MARK: - Action
 
     func getCity(from cityID: String) -> City? {
         mapRepository.getCity(cityID: cityID)
@@ -488,19 +495,26 @@ final class ActionBottomSheetViewModel: ObservableObject {
               let playerID = currentPlayer?.id
         else { return }
 
-        Task {
+        if canUseEventCardBeforeEpidemic {
+            // イベントカードを使用するため連続エピデミックを中断した場合の再開フロー
             isLoading = true
-            defer { isLoading = false }
+            userInputCoordinator.respond(.confirmed)
+        } else {
+            // 通常のカードドロー
+            Task {
+                isLoading = true
+                defer { isLoading = false }
 
-            await drawPlayerCardUseCase.execute(playerID: playerID)
-            nextPhase()
-
-            if isActiveOneQuietNight {
-                // 感染フェーズをスキップ
+                await drawPlayerCardUseCase.execute(playerID: playerID)
                 nextPhase()
-                // TODO: スキップをユーザへ通知
-                debugPrint("静かな夜の発動により、感染フェーズをスキップ")
-                isActiveOneQuietNight = false
+
+                if isActiveOneQuietNight {
+                    // 感染フェーズをスキップ
+                    nextPhase()
+                    // TODO: スキップをユーザへ通知
+                    debugPrint("静かな夜の発動により、感染フェーズをスキップ")
+                    isActiveOneQuietNight = false
+                }
             }
         }
     }
@@ -750,6 +764,23 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 secondaryButtonTitle: "使用しない",
                 secondaryAction: { [weak self] in
                     // エピデミック処理再開
+                    self?.userInputCoordinator.respond(.confirmed)
+                }
+            )
+        case .confirmAnyEventWhileTwoEpidemics:
+            alertState = AlertState(
+                title: "2つ目のエピデミックを解決する前に任意のイベントカードを使用しますか？",
+                message: "使用するを選択しても、使用せずにエピデミックの解決を再開することが可能です",
+                primaryButtonTitle: "使用する",
+                primaryAction: { [weak self] in
+                    self?.canUseEventCardBeforeEpidemic = true
+                    // エピデミックを再開する導線を表示するために一度ローディングを解除する
+                    self?.isLoading = false
+                },
+                primaryRole: .confirm,
+                secondaryButtonTitle: "使用しない",
+                secondaryAction: { [weak self] in
+                    // 2つ目のエピデミック処理開始
                     self?.userInputCoordinator.respond(.confirmed)
                 }
             )

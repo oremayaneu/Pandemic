@@ -4,6 +4,7 @@ final class UserInputCoordinator {
 
     enum UserInputRequest {
         case confirmResilientPopulation
+        case confirmAnyEventWhileTwoEpidemics
     }
 
     enum UserInputResponse {

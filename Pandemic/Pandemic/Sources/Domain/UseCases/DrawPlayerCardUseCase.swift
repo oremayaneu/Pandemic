@@ -49,11 +49,19 @@ final class DrawPlayerCardUseCase {
             return
         }
 
+        var isProcessedEpidemic = false
+
         for cardID in [cardID1, cardID2] {
             // エピデミックカードの場合は手札に追加せず、エピデミックの処理を開始
             switch PlayerCard(id: cardID).type {
             case .epidemic:
+                // 2連続でエピデミックを処理する場合、イベントカードの使用を許可
+                if isProcessedEpidemic && existsPlayerHasAnyEventCard() {
+                    let _ = await userInputPort.request(.confirmAnyEventWhileTwoEpidemics)
+                }
+
                 await handleEpidemic()
+                isProcessedEpidemic = true
             default:
                 playerStateRepository.getCard(playerID: playerID, cardID: cardID)
             }
@@ -79,6 +87,19 @@ final class DrawPlayerCardUseCase {
 
         // 3. 度合いの増加
         infectionCardDeckRepository.handleIntensify()
+    }
+
+    private func existsPlayerHasAnyEventCard() -> Bool {
+        guard let playerStates = playerStateRepository.load() else { return false }
+        for (_, state) in playerStates {
+            guard state.extraCardID == nil else { return true }
+            for cardID in state.hand {
+                if PlayerCard(id: cardID).type == .event {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     private func existsPlayerHasResilientPopulationCard() -> Bool {

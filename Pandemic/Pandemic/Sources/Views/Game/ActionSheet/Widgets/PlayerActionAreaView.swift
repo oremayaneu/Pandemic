@@ -155,7 +155,7 @@ struct PlayerActionAreaView: View {
                                             ProgressView()
                                                 .tint(.white)
                                         } else {
-                                            Label("プレイヤーカードを引く", systemImage: "rectangle.portrait.badge.plus")
+                                            Label(viewModel.playerCardDrawButtonTitle, systemImage: "rectangle.portrait.badge.plus")
                                         }
                                     }
                                     .frame(maxWidth: .infinity, minHeight:50)
