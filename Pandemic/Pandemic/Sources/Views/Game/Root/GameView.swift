@@ -48,6 +48,7 @@ struct GameView: View {
                         }
                         .padding(.horizontal)
                     }
+                    .background(Color.gameBoardBackground)
 
                     // BottomSheet
                     ActionBottomSheetView()
@@ -83,8 +84,8 @@ struct GameView: View {
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: {}) {
-                        Image(systemName: "questionmark.circle.fill")
+                    Button(action: { viewModel.sidebarButtonTapped() }) {
+                        Image(systemName: viewModel.showRightPanel ? "chevron.right.2" : "sidebar.squares.right")
                     }
                 }
 #else
@@ -97,8 +98,8 @@ struct GameView: View {
                 }
 
                 ToolbarItem(placement: .automatic) {
-                    Button(action: {}) {
-                        Image(systemName: "questionmark.circle.fill")
+                    Button(action: { viewModel.sidebarButtonTapped() }) {
+                        Image(systemName: viewModel.showRightPanel ? "chevron.right.2" : "sidebar.squares.right")
                     }
                 }
 #endif
@@ -109,6 +110,10 @@ struct GameView: View {
             if newValue {
                 dismiss()
             }
+        }
+        .inspector(isPresented: $viewModel.showRightPanel) {
+            GameRightPanelView()
+                .presentationDetents([.fraction(0.5), .large])
         }
     }
 }

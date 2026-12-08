@@ -7,6 +7,7 @@ final class GameViewModel: ObservableObject {
 
     @Published var shouldDismiss = false
     @Published var alertState: AlertState?
+    @Published var showRightPanel = false
 
     // MARK: - Dependency
 
@@ -34,6 +35,10 @@ final class GameViewModel: ObservableObject {
             primaryRole: .destructive,
             secondaryButtonTitle: "キャンセル"
         )
+    }
+
+    func sidebarButtonTapped() {
+        showRightPanel.toggle()
     }
 
     // MARK: - Private

@@ -357,7 +357,6 @@
 - `infectionDeck` と `infectionDiscardPile`
 - `curesDiscovered` と `diseasesEradicated`（色ごと）
 - `infectionRatePosition`、`outbreakCount`、`remainingCubesByColor`
-- `pendingInfectionSkip`（穏やかな夜の適用待ち状態）
 
 ### 16.2 不変条件
 
