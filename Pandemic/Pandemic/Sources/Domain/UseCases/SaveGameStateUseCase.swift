@@ -9,6 +9,7 @@ final class SaveGameStateUseCase {
     private let infectionStateRepository: InfectionStateRepository
     private let curesStateRepository: CuresStateRepository
     private let currentTurnRepository: CurrentTurnRepository
+    private let gameLogRepository: GameLogRepository
 
     // MARK: - Initialization
 
@@ -20,7 +21,8 @@ final class SaveGameStateUseCase {
         outbreakStateRepository: OutbreakStateRepository = .shared,
         infectionStateRepository: InfectionStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
-        currentTurnRepository: CurrentTurnRepository = .shared
+        currentTurnRepository: CurrentTurnRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared
     ) {
         self.playerCardDeckRepository = playerCardDeckRepository
         self.infectionCardDeckRepository = infectionCardDeckRepository
@@ -30,6 +32,7 @@ final class SaveGameStateUseCase {
         self.infectionStateRepository = infectionStateRepository
         self.curesStateRepository = curesStateRepository
         self.currentTurnRepository = currentTurnRepository
+        self.gameLogRepository = gameLogRepository
     }
 
     // MARK: - Execute
@@ -43,5 +46,6 @@ final class SaveGameStateUseCase {
         playerCardDeckRepository.save()
         playerStateRepository.save()
         currentTurnRepository.save()
+        gameLogRepository.save()
     }
 }

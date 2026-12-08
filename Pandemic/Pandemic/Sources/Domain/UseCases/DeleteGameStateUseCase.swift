@@ -10,6 +10,7 @@ final class DeleteGameStateUseCase {
     private let infectionStateRepository: InfectionStateRepository
     private let curesStateRepository: CuresStateRepository
     private let currentTurnRepository: CurrentTurnRepository
+    private let gameLogRepository: GameLogRepository
 
     // MARK: - Initialization
 
@@ -22,7 +23,8 @@ final class DeleteGameStateUseCase {
         outbreakStateRepository: OutbreakStateRepository = .shared,
         infectionStateRepository: InfectionStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
-        currentTurnRepository: CurrentTurnRepository = .shared
+        currentTurnRepository: CurrentTurnRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared
     ) {
         self.playerRepository = playerRepository
         self.playerCardDeckRepository = playerCardDeckRepository
@@ -33,6 +35,7 @@ final class DeleteGameStateUseCase {
         self.infectionStateRepository = infectionStateRepository
         self.curesStateRepository = curesStateRepository
         self.currentTurnRepository = currentTurnRepository
+        self.gameLogRepository = gameLogRepository
     }
 
     // MARK: - Execute
@@ -47,5 +50,6 @@ final class DeleteGameStateUseCase {
         playerCardDeckRepository.delete()
         playerStateRepository.delete()
         currentTurnRepository.delete()
+        gameLogRepository.delete()
     }
 }
