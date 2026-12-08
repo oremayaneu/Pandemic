@@ -26,6 +26,8 @@ struct TreatDiscoverButton: View {
             } else {
                 ForEach(colors, id: \.self) { virusColor in
                     Button(action: {
+                        // ダイアログとシートが干渉することがあるため、明示的にfalseに倒す
+                        showDialog = false
                         handler(virusColor)
                     }) {
                         Text(virusColor.rawValue)

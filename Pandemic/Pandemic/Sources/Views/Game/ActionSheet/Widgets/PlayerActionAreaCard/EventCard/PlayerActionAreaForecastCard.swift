@@ -20,6 +20,8 @@ struct PlayerActionAreaForecastCard: View {
             }
             .confirmationDialog(title, isPresented: $showDialog, titleVisibility: .visible) {
                 Button("使用する", role: .confirm) {
+                    // ダイアログとシートが干渉することがあるため、明示的にfalseに倒す
+                    showDialog = false
                     showSortCardSheet = true
                 }
                 if showDiscardButton {
