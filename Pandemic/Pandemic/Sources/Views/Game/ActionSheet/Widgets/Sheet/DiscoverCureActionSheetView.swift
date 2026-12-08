@@ -14,7 +14,31 @@ struct DiscoverCureActionSheetView: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        VStack {
+            HStack {
+                Button(action: {
+                    dismiss()
+                }) {
+                    Text("キャンセル").padding(3)
+                }
+                .buttonStyle(.glass)
+                Spacer()
+                Text("消費する都市カードを選択 \(selectedCardIDs.count) / \(requiredSameColorCardNum)")
+                Spacer()
+                Button(action: {
+                    completionHandler(selectedCardIDs)
+                    dismiss()
+                }) {
+                    Text("治療薬を発見").padding(3)
+                }
+                .disabled(selectedCardIDs.count != requiredSameColorCardNum)
+                .buttonStyle(.glass)
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 15)
+
+            Spacer()
+
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(selectableCards) { card in
                     ZStack(alignment: .topTrailing) {
@@ -35,25 +59,12 @@ struct DiscoverCureActionSheetView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .padding(.horizontal)
-            .navigationTitle("消費する都市カードを選択 \(selectedCardIDs.count) / \(requiredSameColorCardNum)")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") {
-                        dismiss()
-                    }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("治療薬を発見") {
-                        completionHandler(selectedCardIDs)
-                        dismiss()
-                    }
-                    .disabled(selectedCardIDs.count != requiredSameColorCardNum)
-                }
-            }
         }
+        .padding(.vertical, 15)
+        .background(Color.black)
+        .interactiveDismissDisabled()
         .presentationDetents([.fraction(selectableCards.count <= 5 ? 0.4 : 0.65)])
-        .presentationDragIndicator(.visible)
     }
 }
