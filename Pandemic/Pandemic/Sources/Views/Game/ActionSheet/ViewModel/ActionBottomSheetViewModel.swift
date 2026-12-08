@@ -115,6 +115,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
 
+    private let movePlayerUseCase: MovePlayerUseCase
+    private let buildResearchStationUseCase: BuildResearchStationUseCase
     private let drawPlayerCardUseCase: DrawPlayerCardUseCase
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
     private let drawInfectionCardUseCase: DrawInfectionCardUseCase
@@ -138,6 +140,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
         infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
+        movePlayerUseCase: MovePlayerUseCase = MovePlayerUseCase(),
+        buildResearchStationUseCase: BuildResearchStationUseCase = BuildResearchStationUseCase(),
         drawPlayerCardUseCase: DrawPlayerCardUseCase = DrawPlayerCardUseCase(),
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
         drawInfectionCardUseCase: DrawInfectionCardUseCase = DrawInfectionCardUseCase(),
@@ -155,6 +159,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
 
+        self.movePlayerUseCase = movePlayerUseCase
+        self.buildResearchStationUseCase = buildResearchStationUseCase
         self.drawPlayerCardUseCase = drawPlayerCardUseCase
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
         self.drawInfectionCardUseCase = drawInfectionCardUseCase
@@ -318,7 +324,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         if currentPlayer.role != .operationsExpert {
             discardPlayerCard(of: currentPlayer.id, cardID: currentCityID)
         }
-        cityStateRepository.buildResearchStation(buildCityID: currentCityID, removeCityID: removeCityID)
+        buildResearchStationUseCase.execute(buildCityID: currentCityID, removeCityID: removeCityID)
         nextPhase()
     }
 
@@ -526,7 +532,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// 政府の援助
     func handleGovernmentGrant(buildCityID: String, removeCityID: String?, cardHolderID: String) {
-        cityStateRepository.buildResearchStation(buildCityID: buildCityID, removeCityID: removeCityID)
+        buildResearchStationUseCase.execute(buildCityID: buildCityID, removeCityID: removeCityID)
         discardByUsingEventCard(event: .governmentGrant, cardHolderID: cardHolderID)
     }
 
@@ -729,7 +735,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// プレイヤー移動の共通処理
     private func movePlayer(playerID: String, toCityID: String) {
-        playerStateRepository.movePlayer(playerID: playerID, toCityID: toCityID)
+        movePlayerUseCase.execute(playerID: playerID, cityID: toCityID)
+
         guard let players,
               let player = players.filter({ $0.id == playerID }).first
         else { return }

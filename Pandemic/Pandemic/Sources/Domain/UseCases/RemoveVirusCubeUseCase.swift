@@ -9,23 +9,31 @@ final class RemoveVirusCubeUseCase {
 
     // MARK: - Dependency
 
+    private let mapRepository: MapRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
+    private let gameLogRepository: GameLogRepository
 
     // MARK: - Initialization
 
     init(
+        mapRepository: MapRepository = MapRepository(),
         cityStateRepository: CityStateRepository = .shared,
-        curesStateRepository: CuresStateRepository = .shared
+        curesStateRepository: CuresStateRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared
     ) {
+        self.mapRepository = mapRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
+        self.gameLogRepository = gameLogRepository
     }
 
     // MARK: - Execute
     /// キューブの除去
     func execute(player: Player, cityID: String, color: VirusColor? = nil, phase: Phase) {
-        guard let curesState = curesStateRepository.load() else { return }
+        guard let curesState = curesStateRepository.load(),
+              let city = mapRepository.getCity(cityID: cityID)
+        else { return }
 
         var num: RemoveCubeNum = .none
 
@@ -45,6 +53,9 @@ final class RemoveVirusCubeUseCase {
                 color: color,
                 num: num
             )
+
+            let gameLog = GameLog(message: "\(city.name)のキューブ (\(color)) を\(num == .one ? "1つ" : "全て")取り除いた", group: .player)
+            gameLogRepository.addLog(log: gameLog)
         case .move, .discoverCure:
             // プレイヤーが衛生兵かつ治療薬が発見以上であれば全て除去
             if player.role == .medic {
@@ -57,6 +68,9 @@ final class RemoveVirusCubeUseCase {
                         color: color,
                         num: num
                     )
+
+                    let gameLog = GameLog(message: "\(city.name)のキューブ (\(color)) を全て取り除いた", group: .player)
+                    gameLogRepository.addLog(log: gameLog)
                 }
             }
         }
@@ -76,6 +90,9 @@ final class RemoveVirusCubeUseCase {
             let cureStatus = curesState.getStatus(color)
             if usedCubes[color] == 0 && cureStatus == .discovered {
                 curesStateRepository.eradicateCure(of: color)
+
+                let gameLog = GameLog(message: "ウイルス (\(color)) を根絶した", group: .player)
+                gameLogRepository.addLog(log: gameLog)
             }
         }
     }

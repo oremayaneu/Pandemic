@@ -27,7 +27,7 @@ struct GameLog: Codable, Identifiable {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ja_JP")
         formatter.timeZone = .current
-        formatter.dateFormat = "yyyy/MM/dd HH:mm"
+        formatter.dateFormat = "HH:mm"
 
         return formatter.string(from: self.createdAt)
     }

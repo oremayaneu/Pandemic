@@ -8,6 +8,7 @@ final class DrawPlayerCardUseCase {
     private let playerStateRepository: PlayerStateRepository
     private let infectionStateRepository: InfectionStateRepository
     private let infectionCardDeckRepository: InfectionCardDeckRepository
+    private let gameLogRepository: GameLogRepository
 
     private let setVirusCubeUseCase: SetVirusCubeUseCase
 
@@ -21,6 +22,7 @@ final class DrawPlayerCardUseCase {
         playerStateRepository: PlayerStateRepository = .shared,
         infectionStateRepository: InfectionStateRepository = .shared,
         infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared,
         setVirusCubeUseCase: SetVirusCubeUseCase = SetVirusCubeUseCase()
     ) {
         self.mapRepository = mapRepository
@@ -28,6 +30,7 @@ final class DrawPlayerCardUseCase {
         self.playerStateRepository = playerStateRepository
         self.infectionStateRepository = infectionStateRepository
         self.infectionCardDeckRepository = infectionCardDeckRepository
+        self.gameLogRepository = gameLogRepository
 
         self.setVirusCubeUseCase = setVirusCubeUseCase
 
@@ -66,6 +69,8 @@ final class DrawPlayerCardUseCase {
                 playerStateRepository.getCard(playerID: playerID, cardID: cardID)
             }
         }
+
+        addGameLog(playerID: playerID, cardID1: cardID1, cardID2: cardID2)
     }
 
     // MARK: - Private
@@ -111,5 +116,26 @@ final class DrawPlayerCardUseCase {
             }
         }
         return false
+    }
+
+    private func addGameLog(playerID: String, cardID1: String, cardID2: String) {
+        let card1 = PlayerCard(id: cardID1)
+        let card2 = PlayerCard(id: cardID2)
+
+        for card in [card1, card2] {
+            let message: String
+            switch card.type {
+            case .city:
+                guard let city = mapRepository.getCity(cityID: card.id) else { return }
+                message = "\(playerID)が都市カード (\(city.name)) を引いた"
+            case .event:
+                guard let event = Event.from(card.id) else { return }
+                message = "\(playerID)がイベントカード (\(event.title)) を引いた"
+            case .epidemic:
+                message = "\(playerID)がエピデミックカードを引いた"
+            }
+            let gameLog = GameLog(message: message, group: .player)
+            gameLogRepository.addLog(log: gameLog)
+        }
     }
 }

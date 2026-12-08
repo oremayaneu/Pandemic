@@ -14,6 +14,7 @@ final class SetVirusCubeUseCase {
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
     private let outbreakStateRepository: OutbreakStateRepository
+    private let gameLogRepository: GameLogRepository
 
     // MARK: - Initialization
 
@@ -23,7 +24,8 @@ final class SetVirusCubeUseCase {
         playerStateRepository: PlayerStateRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
-        outbreakStateRepository: OutbreakStateRepository = .shared
+        outbreakStateRepository: OutbreakStateRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared
     ) {
         self.mapRepository = mapRepository
         self.playerRepository = playerRepository
@@ -31,6 +33,7 @@ final class SetVirusCubeUseCase {
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
         self.outbreakStateRepository = outbreakStateRepository
+        self.gameLogRepository = gameLogRepository
     }
 
     // MARK: - Execute
@@ -89,6 +92,7 @@ final class SetVirusCubeUseCase {
         guard isOutBreaking else { return }
 
         outbreakStateRepository.increaseCount()
+        addGameLog(cityID: cityID)
         debugPrint("⚠️アウトブレイク: \(cityID)")
 
         outbreakHistoryCityIDs += [cityID]
@@ -97,5 +101,11 @@ final class SetVirusCubeUseCase {
         for adjacentCityID in adjacentCityIDs {
             await setVirusCubeInAdjacentCity(cityID: adjacentCityID, color: color)
         }
+    }
+
+    private func addGameLog(cityID: String) {
+        guard let city = mapRepository.getCity(cityID: cityID) else { return }
+        let gameLog = GameLog(message: "\(city.name)でアウトブレイクが発生した", group: .virus)
+        gameLogRepository.addLog(log: gameLog)
     }
 }

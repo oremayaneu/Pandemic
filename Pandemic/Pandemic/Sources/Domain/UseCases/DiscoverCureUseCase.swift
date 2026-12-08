@@ -7,6 +7,7 @@ final class DiscoverCureUseCase {
     private let playerStateRepository: PlayerStateRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
+    private let gameLogRepository: GameLogRepository
 
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
 
@@ -17,12 +18,14 @@ final class DiscoverCureUseCase {
         playerStateRepository: PlayerStateRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared,
         removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
     ) {
         self.playerRepository = playerRepository
         self.playerStateRepository = playerStateRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
+        self.gameLogRepository = gameLogRepository
 
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
     }
@@ -41,6 +44,9 @@ final class DiscoverCureUseCase {
         } else {
             curesStateRepository.discoverCure(of: color)
         }
+
+        let gameLog = GameLog(message: "治療薬 (\(color)) を発見した", group: .player)
+        gameLogRepository.addLog(log: gameLog)
 
         autoRemoveVirusCubeByMedic()
 
