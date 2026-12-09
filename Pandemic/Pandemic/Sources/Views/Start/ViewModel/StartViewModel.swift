@@ -4,6 +4,11 @@ import Foundation
 final class StartViewModel: ObservableObject {
     // MARK: - Enum
 
+    enum Tab {
+        case new
+        case resume
+    }
+
     enum Difficulty: Hashable {
         case beginner
         case standard
@@ -23,6 +28,7 @@ final class StartViewModel: ObservableObject {
 
     // MARK: - State
 
+    @Published var selectedTab: Tab = .new
     @Published var selectedPlayerCount: Int?
     @Published var selectedDifficulty: Difficulty?
     @Published var selectedRoles: [PlayerRole] = []
@@ -131,6 +137,14 @@ final class StartViewModel: ObservableObject {
         let outbreakCount = outbreakState.outbreakCount
 
         return (playerCount: playerCount, currentTurn: currentPlayerName, outbreakCount: outbreakCount)
+    }
+
+    /// ゲーム離脱時に判定を行い、ゲームデータがない場合は新規タブに遷移
+    func dismissHandler() {
+        checkGameInProgress()
+        if !hasGameInProgress {
+            selectedTab = .new
+        }
     }
 
     // MARK: - Private
