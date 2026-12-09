@@ -2,15 +2,15 @@ import SwiftUI
 
 struct ShareKnowledgeButton: View {
     let isDisabled: Bool
-    let methodsShareKnowledge: [String: [ActionBottomSheetViewModel.MethodShareKnowledge: [String]]]
+    let methodsShareKnowledge: [String: [ShareKnowledgeUseCase.MethodShareKnowledge: [String]]]
     let getCityHandler: (String) -> City?
-    let handler: (String, String, ActionBottomSheetViewModel.MethodShareKnowledge) -> Void
+    let handler: (String, String, ShareKnowledgeUseCase.MethodShareKnowledge) -> Void
 
     @State var showDialog = false
     @State var showCardSelectDialog = false
     @State var selectedPlayerID: String?
     @State var selectableCityIDs: [String] = []
-    @State var selectedMethod: ActionBottomSheetViewModel.MethodShareKnowledge? = nil
+    @State var selectedMethod: ShareKnowledgeUseCase.MethodShareKnowledge? = nil
 
     var body: some View {
         Button(action: {

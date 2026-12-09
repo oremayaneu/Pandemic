@@ -6,7 +6,11 @@ struct GameHistoryView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack {
-                ForEach(viewModel.gameLogs) { log in
+                if viewModel.gameLogs.count == 0 {
+                    Text("履歴はありません")
+                        .font(.footnote)
+                }
+                ForEach(viewModel.gameLogs.reversed()) { log in
                     switch log.group {
                     case .player:
                         HStack(alignment: .bottom) {
@@ -23,7 +27,7 @@ struct GameHistoryView: View {
                                 }
                         }
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.leading, 20)
+                        .padding(.leading, 5)
                     case .virus:
                         HStack(alignment: .bottom) {
                             Text(log.message)
@@ -39,7 +43,7 @@ struct GameHistoryView: View {
                                 .foregroundColor(.white)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.trailing, 20)
+                        .padding(.trailing, 5)
                     }
                 }
             }

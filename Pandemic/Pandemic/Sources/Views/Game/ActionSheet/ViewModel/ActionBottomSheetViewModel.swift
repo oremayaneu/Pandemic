@@ -3,12 +3,6 @@ import Combine
 import Foundation
 
 final class ActionBottomSheetViewModel: ObservableObject {
-    // MARK: - Enum
-
-    enum MethodShareKnowledge: String {
-        case give = "渡す"
-        case take = "受け取る"
-    }
 
     // MARK: - State
 
@@ -117,6 +111,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     private let movePlayerUseCase: MovePlayerUseCase
     private let buildResearchStationUseCase: BuildResearchStationUseCase
+    private let shareKnowledgeUseCase: ShareKnowledgeUseCase
     private let drawPlayerCardUseCase: DrawPlayerCardUseCase
     private let discardPlayerCardUseCase: DiscardPlayerCardUseCase
     private let drawInfectionCardUseCase: DrawInfectionCardUseCase
@@ -142,6 +137,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         curesStateRepository: CuresStateRepository = .shared,
         movePlayerUseCase: MovePlayerUseCase = MovePlayerUseCase(),
         buildResearchStationUseCase: BuildResearchStationUseCase = BuildResearchStationUseCase(),
+        shareKnowledgeUseCase: ShareKnowledgeUseCase = ShareKnowledgeUseCase(),
         drawPlayerCardUseCase: DrawPlayerCardUseCase = DrawPlayerCardUseCase(),
         discardPlayerCardUseCase: DiscardPlayerCardUseCase = DiscardPlayerCardUseCase(),
         drawInfectionCardUseCase: DrawInfectionCardUseCase = DrawInfectionCardUseCase(),
@@ -161,6 +157,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
         self.movePlayerUseCase = movePlayerUseCase
         self.buildResearchStationUseCase = buildResearchStationUseCase
+        self.shareKnowledgeUseCase = shareKnowledgeUseCase
         self.drawPlayerCardUseCase = drawPlayerCardUseCase
         self.discardPlayerCardUseCase = discardPlayerCardUseCase
         self.drawInfectionCardUseCase = drawInfectionCardUseCase
@@ -360,7 +357,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .allSatisfy(\.isEmpty)
     }
 
-    func methodsShareKnowledge() -> [String: [MethodShareKnowledge: [String]]] {
+    func methodsShareKnowledge() -> [String: [ShareKnowledgeUseCase.MethodShareKnowledge: [String]]] {
         guard let players,
               let currentPlayer,
               let currentCityID = currentCities[currentPlayer.id]?.id
@@ -368,7 +365,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         let otherPlayersIDs = players
             .filter { $0.id != currentPlayer.id }
             .map { $0.id }
-        var shareableCard: [String: [MethodShareKnowledge: [String]]] = [:]
+        var shareableCard: [String: [ShareKnowledgeUseCase.MethodShareKnowledge: [String]]] = [:]
         for otherPlayerID in otherPlayersIDs {
             guard let otherPlayer = players.filter({ $0.id == otherPlayerID }).first else { continue }
             // 同じ都市にいないプレイヤーとは共有できない
@@ -395,14 +392,15 @@ final class ActionBottomSheetViewModel: ObservableObject {
         return shareableCard
     }
 
-    func handleShareKnowledge(targetPlayerID: String, cityID: String, method: MethodShareKnowledge) {
-        guard let currentPlayer else { return }
-        switch method {
-        case .give:
-            playerStateRepository.giveCard(from: currentPlayer.id, to: targetPlayerID, cardID: cityID)
-        case .take:
-            playerStateRepository.giveCard(from: targetPlayerID, to: currentPlayer.id, cardID: cityID)
-        }
+    func handleShareKnowledge(targetPlayerID: String, cityID: String, method: ShareKnowledgeUseCase.MethodShareKnowledge) {
+        guard let playerID = currentPlayer?.id else { return }
+
+        shareKnowledgeUseCase.execute(
+            currentPlayerID: playerID,
+            targetPlayerID: targetPlayerID,
+            cityID: cityID,
+            method: method
+        )
         nextPhase()
     }
 
