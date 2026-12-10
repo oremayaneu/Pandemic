@@ -73,11 +73,12 @@ struct PlayerCityCardView: View {
 #Preview {
     PlayerCityCardView(
         city: City(
-            id: "atlanta",
+            id: "st_petersburg",
             nameJa: "サンクトペテルブルク",
             color: .blue,
-            x: 0.22,
-            y: 0.4
+            population: 4879000,
+            x: 0.56,
+            y: 0.25
         )
     )
 }

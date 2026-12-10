@@ -358,8 +358,24 @@ final class StartViewModel: ObservableObject {
 
     private func determineFirstPlayer() -> String {
         // RULES.md §3.4: 初期手札の都市カードで最大人口値を持つプレイヤーが先手
-        // City モデルに人口データがないため、選択順序（selectedRoles の順番）で決定
-        return "Player1"
+        // イベントカードは比較対象にしない。同値の場合は若いプレイヤー番号を優先する
+        let playerStates = playerStateRepository.load() ?? [:]
+        let selectedPlayerCount = selectedPlayerCount ?? 2
+
+        var firstPlayerId = "Player1"
+        var maxPopulation = -1
+        for i in 0..<selectedPlayerCount {
+            let playerId = "Player\(i + 1)"
+            let hand = playerStates[playerId]?.hand ?? []
+            let population = hand
+                .compactMap { mapRepository.getCity(cityID: $0)?.population }
+                .max() ?? -1
+            if population > maxPopulation {
+                maxPopulation = population
+                firstPlayerId = playerId
+            }
+        }
+        return firstPlayerId
     }
 
     private func savePlayerRepository() {
