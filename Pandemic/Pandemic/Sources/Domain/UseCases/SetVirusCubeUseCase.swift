@@ -90,15 +90,16 @@ final class SetVirusCubeUseCase {
         guard !protectCityIDs.contains(cityID),
               !outbreakHistoryCityIDs.contains(cityID)
         else { return }
-        // 以降のループ処理を中止するためのguard
+        // 1ループ目の処理前判定 & 以降のループ処理を中止するためのguard
+        gameStatus = checkGameStatusUseCase.execute(context: .afterOutbreak, needsNotification: false)
+        guard gameStatus == .playing else { return }
+        gameStatus = checkGameStatusUseCase.execute(context: .afterCubePlacement, needsNotification: false)
         guard gameStatus == .playing else { return }
 
         let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
         // ゲーム終了
         gameStatus = checkGameStatusUseCase.execute(context: .afterCubePlacement)
-        guard gameStatus == .playing else {
-            return
-        }
+        guard gameStatus == .playing else { return }
         try? await Task.sleep(for: .seconds(1))
         guard isOutBreaking else { return }
 
