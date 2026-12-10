@@ -20,7 +20,8 @@ struct PlayerState: Codable {
         PlayerState(
             playerId: self.playerId,
             hand: self.hand.filter { $0 != cardID },
-            currentCityId: self.currentCityId
+            currentCityId: self.currentCityId,
+            extraCardID: self.extraCardID
         )
     }
 
@@ -38,7 +39,8 @@ struct PlayerState: Codable {
         PlayerState(
             playerId: self.playerId,
             hand: self.hand + [cardID],
-            currentCityId: self.currentCityId
+            currentCityId: self.currentCityId,
+            extraCardID: self.extraCardID
         )
     }
 
