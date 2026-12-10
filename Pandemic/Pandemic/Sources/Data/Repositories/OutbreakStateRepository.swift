@@ -60,9 +60,4 @@ class OutbreakStateRepository {
         newState.increaseCount()
         updateCache(newState)
     }
-
-    var isFullCount: Bool {
-        guard let cachedState else { return false }
-        return cachedState.outbreakCount == 8
-    }
 }

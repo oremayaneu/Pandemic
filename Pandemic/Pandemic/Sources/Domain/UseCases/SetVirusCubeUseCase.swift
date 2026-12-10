@@ -86,19 +86,21 @@ final class SetVirusCubeUseCase {
         guard !protectCityIDs.contains(cityID),
               !outbreakHistoryCityIDs.contains(cityID)
         else { return }
-        // アウトブレイクがフルカウントの場合はゲーム終了のために以降の処理を中止
-        // ウイルスキューブの個数が不足した場合はゲーム終了のために以降の処理を中止
-        guard checkGameStatusUseCase.execute(context: .afterOutbreak) == .playing,
-              checkGameStatusUseCase.execute(context: .afterCubePlacement) == .playing
+        // 以降のループ処理を中止するためのguard
+        guard checkGameStatusUseCase.execute(context: .afterOutbreak, needsNotification: false) == .playing,
+              checkGameStatusUseCase.execute(context: .afterCubePlacement, needsNotification: false) == .playing
         else { return }
 
         let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
+        // ゲーム終了
+        guard checkGameStatusUseCase.execute(context: .afterCubePlacement) == .playing else { return }
         try? await Task.sleep(for: .seconds(1))
         guard isOutBreaking else { return }
 
         outbreakStateRepository.increaseCount()
         addGameLog(cityID: cityID)
-        debugPrint("⚠️アウトブレイク: \(cityID)")
+        // ゲーム終了
+        guard checkGameStatusUseCase.execute(context: .afterOutbreak) == .playing else { return }
 
         outbreakHistoryCityIDs += [cityID]
         // 隣接都市全てに同様の処理を繰り返す

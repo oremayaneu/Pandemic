@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 final class CheckGameStatusUseCase {
     // MARK: - Enum
@@ -35,20 +35,20 @@ final class CheckGameStatusUseCase {
     // MARK: - Execute
     /// contextに応じたゲーム勝敗判定ロジックを実行する
     @discardableResult
-    func execute(context: GameEndContext) -> GameStatus {
+    func execute(context: GameEndContext, needsNotification: Bool = true) -> GameStatus {
         switch context {
         case .afterCureDiscovery:
-            return checkCureDiscovery()
+            return checkCureDiscovery(needsNotification)
         case .afterCubePlacement:
-            return checkCubePlacement()
+            return checkCubePlacement(needsNotification)
         case .afterOutbreak:
-            return checkOutbreak()
+            return checkOutbreak(needsNotification)
         case .beforePlayerCardDraw:
-            return checkPlayerCardDraw()
+            return checkPlayerCardDraw(needsNotification)
         case .onResume:
-            guard checkCureDiscovery() == .playing else { return .won }
-            guard checkCubePlacement() == .playing,
-                  checkOutbreak() == .playing
+            guard checkCureDiscovery(needsNotification) == .playing else { return .won }
+            guard checkCubePlacement(needsNotification) == .playing,
+                  checkOutbreak(needsNotification) == .playing
             else { return .lost }
             return .playing
         }
@@ -56,20 +56,22 @@ final class CheckGameStatusUseCase {
 
     // MARK: - Private
 
-    private func checkCureDiscovery() -> GameStatus {
+    private func checkCureDiscovery(_ needsNotification: Bool) -> GameStatus {
         if curesStateRepository.isAllDiscovered {
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.won, "reason": "治療薬を全て発見した"]
-            )
+            if needsNotification {
+                NotificationCenter.default.post(
+                    name: Notification.Name("GameSet"),
+                    object: self,
+                    userInfo: ["status": GameStatus.won, "reason": "治療薬を全て発見した"]
+                )
+            }
             return .won
         } else {
             return .playing
         }
     }
 
-    private func checkCubePlacement() -> GameStatus {
+    private func checkCubePlacement(_ needsNotification: Bool) -> GameStatus {
         guard let cityStates = cityStateRepository.load() else { return .playing }
 
         var usedCubes: [VirusColor: Int] = [:]
@@ -86,24 +88,28 @@ final class CheckGameStatusUseCase {
         if usedCubes.allSatisfy({ _, num in num <= 24}) {
             return .playing
         } else {
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.lost, "reason": "ウイルスキューブが不足した"]
-            )
+            if needsNotification {
+                NotificationCenter.default.post(
+                    name: Notification.Name("GameSet"),
+                    object: self,
+                    userInfo: ["status": GameStatus.lost, "reason": "ウイルスキューブが不足した"]
+                )
+            }
             return .lost
         }
     }
 
-    private func checkOutbreak() -> GameStatus {
+    private func checkOutbreak(_ needsNotification: Bool) -> GameStatus {
         guard let outbreakCount = outbreakStateRepository.load()?.outbreakCount else { return .playing}
 
         if outbreakCount >= 8 {
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.lost, "reason": "アウトブレイクの回数が8回に到達した"]
-            )
+            if needsNotification {
+                NotificationCenter.default.post(
+                    name: Notification.Name("GameSet"),
+                    object: self,
+                    userInfo: ["status": GameStatus.lost, "reason": "アウトブレイクの回数が8回に到達した"]
+                )
+            }
             return .lost
         } else {
             return .playing
@@ -111,15 +117,17 @@ final class CheckGameStatusUseCase {
     }
 
     /// カードドロー直前に判定を行う
-    private func checkPlayerCardDraw() -> GameStatus {
+    private func checkPlayerCardDraw(_ needsNotification: Bool) -> GameStatus {
         guard let playerCardDrawPile = playerCardDeckRepository.load()?.drawPile else { return .playing }
 
         if playerCardDrawPile.count < 2 {
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.lost, "reason": "プレイヤーカードが不足した"]
-            )
+            if needsNotification {
+                NotificationCenter.default.post(
+                    name: Notification.Name("GameSet"),
+                    object: self,
+                    userInfo: ["status": GameStatus.lost, "reason": "プレイヤーカードが不足した"]
+                )
+            }
             return .lost
         } else {
             return .playing
