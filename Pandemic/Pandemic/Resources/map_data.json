@@ -4,6 +4,7 @@
       "id": "atlanta",
       "nameJa": "アトランタ",
       "color": "blue",
+      "population": 4715000,
       "x": 0.22,
       "y": 0.4
     },
@@ -11,6 +12,7 @@
       "id": "chicago",
       "nameJa": "シカゴ",
       "color": "blue",
+      "population": 9121000,
       "x": 0.18,
       "y": 0.34
     },
@@ -18,6 +20,7 @@
       "id": "montreal",
       "nameJa": "モントリオール",
       "color": "blue",
+      "population": 3429000,
       "x": 0.24,
       "y": 0.33
     },
@@ -25,6 +28,7 @@
       "id": "new_york",
       "nameJa": "ニューヨーク",
       "color": "blue",
+      "population": 20464000,
       "x": 0.3,
       "y": 0.34
     },
@@ -32,6 +36,7 @@
       "id": "washington",
       "nameJa": "ワシントン",
       "color": "blue",
+      "population": 4679000,
       "x": 0.28,
       "y": 0.4
     },
@@ -39,6 +44,7 @@
       "id": "london",
       "nameJa": "ロンドン",
       "color": "blue",
+      "population": 8568000,
       "x": 0.43,
       "y": 0.3
     },
@@ -46,6 +52,7 @@
       "id": "madrid",
       "nameJa": "マドリード",
       "color": "blue",
+      "population": 5427000,
       "x": 0.43,
       "y": 0.39
     },
@@ -53,6 +60,7 @@
       "id": "paris",
       "nameJa": "パリ",
       "color": "blue",
+      "population": 10755000,
       "x": 0.48,
       "y": 0.36
     },
@@ -60,6 +68,7 @@
       "id": "essen",
       "nameJa": "エッセン",
       "color": "blue",
+      "population": 575000,
       "x": 0.49,
       "y": 0.27
     },
@@ -67,6 +76,7 @@
       "id": "milan",
       "nameJa": "ミラノ",
       "color": "blue",
+      "population": 5232000,
       "x": 0.53,
       "y": 0.33
     },
@@ -74,6 +84,7 @@
       "id": "st_petersburg",
       "nameJa": "サンクトペテルブルク",
       "color": "blue",
+      "population": 4879000,
       "x": 0.56,
       "y": 0.25
     },
@@ -81,6 +92,7 @@
       "id": "san_francisco",
       "nameJa": "サンフランシスコ",
       "color": "blue",
+      "population": 5864000,
       "x": 0.12,
       "y": 0.38
     },
@@ -88,6 +100,7 @@
       "id": "miami",
       "nameJa": "マイアミ",
       "color": "yellow",
+      "population": 5582000,
       "x": 0.3,
       "y": 0.5
     },
@@ -95,6 +108,7 @@
       "id": "los_angeles",
       "nameJa": "ロサンゼルス",
       "color": "yellow",
+      "population": 14900000,
       "x": 0.13,
       "y": 0.46
     },
@@ -102,6 +116,7 @@
       "id": "mexico_city",
       "nameJa": "メキシコシティ",
       "color": "yellow",
+      "population": 19463000,
       "x": 0.2,
       "y": 0.5
     },
@@ -109,6 +124,7 @@
       "id": "bogota",
       "nameJa": "ボゴタ",
       "color": "yellow",
+      "population": 8702000,
       "x": 0.3,
       "y": 0.6
     },
@@ -116,6 +132,7 @@
       "id": "lima",
       "nameJa": "リマ",
       "color": "yellow",
+      "population": 9121000,
       "x": 0.26,
       "y": 0.68
     },
@@ -123,6 +140,7 @@
       "id": "santiago",
       "nameJa": "サンティアゴ",
       "color": "yellow",
+      "population": 6015000,
       "x": 0.27,
       "y": 0.84
     },
@@ -130,6 +148,7 @@
       "id": "buenos_aires",
       "nameJa": "ブエノスアイレス",
       "color": "yellow",
+      "population": 13639000,
       "x": 0.31,
       "y": 0.76
     },
@@ -137,6 +156,7 @@
       "id": "sao_paulo",
       "nameJa": "サンパウロ",
       "color": "yellow",
+      "population": 20186000,
       "x": 0.36,
       "y": 0.68
     },
@@ -144,6 +164,7 @@
       "id": "lagos",
       "nameJa": "ラゴス",
       "color": "yellow",
+      "population": 11547000,
       "x": 0.45,
       "y": 0.56
     },
@@ -151,6 +172,7 @@
       "id": "kinshasa",
       "nameJa": "キンシャサ",
       "color": "yellow",
+      "population": 9046000,
       "x": 0.5,
       "y": 0.65
     },
@@ -158,6 +180,7 @@
       "id": "johannesburg",
       "nameJa": "ヨハネスブルク",
       "color": "yellow",
+      "population": 3888000,
       "x": 0.53,
       "y": 0.75
     },
@@ -165,6 +188,7 @@
       "id": "khartoum",
       "nameJa": "ハルツーム",
       "color": "yellow",
+      "population": 4887000,
       "x": 0.54,
       "y": 0.55
     },
@@ -172,6 +196,7 @@
       "id": "algiers",
       "nameJa": "アルジェ",
       "color": "black",
+      "population": 2946000,
       "x": 0.47,
       "y": 0.44
     },
@@ -179,6 +204,7 @@
       "id": "cairo",
       "nameJa": "カイロ",
       "color": "black",
+      "population": 14718000,
       "x": 0.53,
       "y": 0.46
     },
@@ -186,6 +212,7 @@
       "id": "istanbul",
       "nameJa": "イスタンブール",
       "color": "black",
+      "population": 13576000,
       "x": 0.56,
       "y": 0.39
     },
@@ -193,6 +220,7 @@
       "id": "moscow",
       "nameJa": "モスクワ",
       "color": "black",
+      "population": 15512000,
       "x": 0.61,
       "y": 0.3
     },
@@ -200,6 +228,7 @@
       "id": "baghdad",
       "nameJa": "バグダッド",
       "color": "black",
+      "population": 6204000,
       "x": 0.59,
       "y": 0.45
     },
@@ -207,6 +236,7 @@
       "id": "riyadh",
       "nameJa": "リヤド",
       "color": "black",
+      "population": 5037000,
       "x": 0.6,
       "y": 0.53
     },
@@ -214,6 +244,7 @@
       "id": "tehran",
       "nameJa": "テヘラン",
       "color": "black",
+      "population": 7419000,
       "x": 0.64,
       "y": 0.36
     },
@@ -221,6 +252,7 @@
       "id": "karachi",
       "nameJa": "カラチ",
       "color": "black",
+      "population": 20711000,
       "x": 0.65,
       "y": 0.47
     },
@@ -228,6 +260,7 @@
       "id": "delhi",
       "nameJa": "デリー",
       "color": "black",
+      "population": 22242000,
       "x": 0.68,
       "y": 0.41
     },
@@ -235,6 +268,7 @@
       "id": "mumbai",
       "nameJa": "ムンバイ",
       "color": "black",
+      "population": 16910000,
       "x": 0.66,
       "y": 0.54
     },
@@ -242,6 +276,7 @@
       "id": "chennai",
       "nameJa": "チェンナイ",
       "color": "black",
+      "population": 8865000,
       "x": 0.71,
       "y": 0.56
     },
@@ -249,6 +284,7 @@
       "id": "kolkata",
       "nameJa": "コルカタ",
       "color": "black",
+      "population": 14374000,
       "x": 0.73,
       "y": 0.46
     },
@@ -256,6 +292,7 @@
       "id": "bangkok",
       "nameJa": "バンコク",
       "color": "red",
+      "population": 7151000,
       "x": 0.75,
       "y": 0.53
     },
@@ -263,6 +300,7 @@
       "id": "jakarta",
       "nameJa": "ジャカルタ",
       "color": "red",
+      "population": 26063000,
       "x": 0.77,
       "y": 0.63
     },
@@ -270,6 +308,7 @@
       "id": "ho_chi_minh",
       "nameJa": "ホーチミン",
       "color": "red",
+      "population": 8314000,
       "x": 0.81,
       "y": 0.59
     },
@@ -277,6 +316,7 @@
       "id": "hong_kong",
       "nameJa": "香港",
       "color": "red",
+      "population": 7106000,
       "x": 0.79,
       "y": 0.49
     },
@@ -284,6 +324,7 @@
       "id": "manila",
       "nameJa": "マニラ",
       "color": "red",
+      "population": 20767000,
       "x": 0.86,
       "y": 0.56
     },
@@ -291,6 +332,7 @@
       "id": "taipei",
       "nameJa": "台北",
       "color": "red",
+      "population": 8338000,
       "x": 0.84,
       "y": 0.48
     },
@@ -298,6 +340,7 @@
       "id": "shanghai",
       "nameJa": "上海",
       "color": "red",
+      "population": 13482000,
       "x": 0.78,
       "y": 0.42
     },
@@ -305,6 +348,7 @@
       "id": "beijing",
       "nameJa": "北京",
       "color": "red",
+      "population": 17311000,
       "x": 0.78,
       "y": 0.35
     },
@@ -312,6 +356,7 @@
       "id": "seoul",
       "nameJa": "ソウル",
       "color": "red",
+      "population": 22547000,
       "x": 0.83,
       "y": 0.38
     },
@@ -319,6 +364,7 @@
       "id": "tokyo",
       "nameJa": "東京",
       "color": "red",
+      "population": 13189000,
       "x": 0.88,
       "y": 0.4
     },
@@ -326,6 +372,7 @@
       "id": "osaka",
       "nameJa": "大阪",
       "color": "red",
+      "population": 2871000,
       "x": 0.89,
       "y": 0.45
     },
@@ -333,6 +380,7 @@
       "id": "sydney",
       "nameJa": "シドニー",
       "color": "red",
+      "population": 3785000,
       "x": 0.91,
       "y": 0.76
     }
