@@ -5,6 +5,8 @@ final class SetVirusCubeUseCase {
     var outbreakHistoryCityIDs: [String] = []
     // 保護されるcityIDs
     var protectCityIDs: [String] = []
+    // ゲーム状態
+    var gameStatus: GameStatus = .playing
 
     // MARK: - Dependency
 
@@ -43,20 +45,22 @@ final class SetVirusCubeUseCase {
     // MARK: - Execute
     /// 指定のcityIDにキューブを設置
     /// outbreak発生した都市を記録し、キューブ配置を繰り返す
-    func execute(cityID: String, color: VirusColor, num: Int) async {
+    func execute(cityID: String, color: VirusColor, num: Int) async -> GameStatus {
+        gameStatus = .playing
         outbreakHistoryCityIDs = []
         protectCityIDs = []
 
         // 根絶色ならキューブ配置を実行しない
         guard let curesState = curesStateRepository.load(),
               curesState.getStatus(color) != .eradicated
-        else { return }
+        else { return gameStatus }
 
         // 保護エリアの算出
         computeProtectArea(color: color)
 
         // ループ処理
         await setVirusCubeInAdjacentCity(cityID: cityID, color: color, num: num)
+        return gameStatus
     }
 
     // MARK: - Private
@@ -86,21 +90,24 @@ final class SetVirusCubeUseCase {
         guard !protectCityIDs.contains(cityID),
               !outbreakHistoryCityIDs.contains(cityID)
         else { return }
-        // 以降のループ処理を中止するためのguard
-        guard checkGameStatusUseCase.execute(context: .afterOutbreak, needsNotification: false) == .playing,
-              checkGameStatusUseCase.execute(context: .afterCubePlacement, needsNotification: false) == .playing
-        else { return }
+        // 1ループ目の処理前判定 & 以降のループ処理を中止するためのguard
+        gameStatus = checkGameStatusUseCase.execute(context: .afterOutbreak, needsNotification: false)
+        guard gameStatus == .playing else { return }
+        gameStatus = checkGameStatusUseCase.execute(context: .afterCubePlacement, needsNotification: false)
+        guard gameStatus == .playing else { return }
 
         let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
         // ゲーム終了
-        guard checkGameStatusUseCase.execute(context: .afterCubePlacement) == .playing else { return }
+        gameStatus = checkGameStatusUseCase.execute(context: .afterCubePlacement)
+        guard gameStatus == .playing else { return }
         try? await Task.sleep(for: .seconds(1))
         guard isOutBreaking else { return }
 
         outbreakStateRepository.increaseCount()
         addGameLog(cityID: cityID)
         // ゲーム終了
-        guard checkGameStatusUseCase.execute(context: .afterOutbreak) == .playing else { return }
+        gameStatus = checkGameStatusUseCase.execute(context: .afterOutbreak)
+        guard gameStatus == .playing else { return }
 
         outbreakHistoryCityIDs += [cityID]
         // 隣接都市全てに同様の処理を繰り返す

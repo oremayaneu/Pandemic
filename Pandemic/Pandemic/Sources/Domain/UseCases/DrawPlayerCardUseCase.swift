@@ -1,6 +1,10 @@
 import SwiftUI
 
 final class DrawPlayerCardUseCase {
+    // MARK: - Property
+
+    private var gameStatus: GameStatus = .playing
+
     // MARK: - Dependency
 
     private let mapRepository: MapRepository
@@ -42,11 +46,12 @@ final class DrawPlayerCardUseCase {
 
     // MARK: - Execute
     /// 手札に2枚追加する
-    func execute(playerID: String) async {
-        guard checkGameStatusUseCase.execute(context: .beforePlayerCardDraw) == .playing,
+    func execute(playerID: String) async -> GameStatus {
+        gameStatus = checkGameStatusUseCase.execute(context: .beforePlayerCardDraw)
+        guard gameStatus == .playing,
               let cardID1 = playerCardDeckRepository.drawCard(),
               let cardID2 = playerCardDeckRepository.drawCard()
-        else { return }
+        else { return gameStatus }
 
         var isProcessedEpidemic = false
 
@@ -60,6 +65,7 @@ final class DrawPlayerCardUseCase {
                 }
 
                 await handleEpidemic()
+                guard gameStatus == .playing else { return gameStatus }
                 isProcessedEpidemic = true
             default:
                 playerStateRepository.getCard(playerID: playerID, cardID: cardID)
@@ -67,6 +73,7 @@ final class DrawPlayerCardUseCase {
         }
 
         addGameLog(playerID: playerID, cardID1: cardID1, cardID2: cardID2)
+        return gameStatus
     }
 
     // MARK: - Private
@@ -79,7 +86,8 @@ final class DrawPlayerCardUseCase {
         guard let lastInfectionCardID = infectionCardDeckRepository.drawLastCard(),
               let virusColor = mapRepository.getCity(cityID: lastInfectionCardID)?.color
         else { return }
-        await setVirusCubeUseCase.execute(cityID: lastInfectionCardID, color: virusColor, num: 3)
+        gameStatus = await setVirusCubeUseCase.execute(cityID: lastInfectionCardID, color: virusColor, num: 3)
+        guard gameStatus == .playing else { return }
 
         // 人口回復カードがある場合は、使用の可否をUI側に要求
         if existsPlayerHasResilientPopulationCard() {

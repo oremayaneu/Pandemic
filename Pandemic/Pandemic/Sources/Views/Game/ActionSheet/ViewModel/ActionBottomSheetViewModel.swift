@@ -493,7 +493,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 isLoading = true
                 defer { isLoading = false }
 
-                await drawPlayerCardUseCase.execute(playerID: playerID)
+                let gameStatus = await drawPlayerCardUseCase.execute(playerID: playerID)
+                guard gameStatus == .playing else { return }
+
                 nextPhase()
 
                 if isActiveOneQuietNight {
@@ -515,7 +517,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
             isLoading = true
             defer { isLoading = false }
 
-            await drawInfectionCardUseCase.execute()
+            let gameStatus = await drawInfectionCardUseCase.execute()
+            guard gameStatus == .playing else { return }
 
             nextPhase()
         }
