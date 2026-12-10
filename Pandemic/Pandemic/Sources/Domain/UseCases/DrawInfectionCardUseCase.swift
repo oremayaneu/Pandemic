@@ -29,7 +29,7 @@ final class DrawInfectionCardUseCase {
     func execute() async -> GameStatus {
         var gameStatus: GameStatus = .playing
         // 引く枚数を取得
-        let infectionRatePosition = infectionStateRepository.load()?.infectionRatePosition ?? 0
+        guard let infectionRatePosition = infectionStateRepository.load()?.infectionRatePosition else { return .playing }
         let iterNum = InfectionRateTable.rate(at: infectionRatePosition)
         for _ in 1...iterNum {
             guard let cityID = infectionCardDeckRepository.drawCard(),

@@ -46,13 +46,14 @@ final class SetVirusCubeUseCase {
     /// 指定のcityIDにキューブを設置
     /// outbreak発生した都市を記録し、キューブ配置を繰り返す
     func execute(cityID: String, color: VirusColor, num: Int) async -> GameStatus {
+        gameStatus = .playing
         outbreakHistoryCityIDs = []
         protectCityIDs = []
 
         // 根絶色ならキューブ配置を実行しない
         guard let curesState = curesStateRepository.load(),
               curesState.getStatus(color) != .eradicated
-        else { return .playing }
+        else { return gameStatus }
 
         // 保護エリアの算出
         computeProtectArea(color: color)
