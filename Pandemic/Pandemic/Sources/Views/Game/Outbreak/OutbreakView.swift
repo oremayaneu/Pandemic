@@ -21,7 +21,7 @@ struct OutbreakView: View {
     }
 
     var body: some View {
-        VStack(alignment: .center, spacing: 8) {
+        VStack(alignment: .center, spacing: 15) {
             Text("アウトブレイク")
                 .font(.caption)
                 .fontWeight(.bold)
@@ -30,6 +30,7 @@ struct OutbreakView: View {
             ZStack(alignment: .top) {
                 VStack(alignment: .center, spacing: 30 * (sqrt(Double(2)) - 1)) {
                     ForEach(0...8, id: \.self) { idx in
+                        // 各セル
                         ZStack(alignment: .center) {
                             Text(idx < 8 ? "\(idx)" : "☠️")
                                 .foregroundColor(.white)
