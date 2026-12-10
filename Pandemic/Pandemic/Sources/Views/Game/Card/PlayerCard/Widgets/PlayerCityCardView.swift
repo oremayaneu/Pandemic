@@ -69,15 +69,3 @@ struct PlayerCityCardView: View {
         }
     }
 }
-
-#Preview {
-    PlayerCityCardView(
-        city: City(
-            id: "atlanta",
-            nameJa: "サンクトペテルブルク",
-            color: .blue,
-            x: 0.22,
-            y: 0.4
-        )
-    )
-}
