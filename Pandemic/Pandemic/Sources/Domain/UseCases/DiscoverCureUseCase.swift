@@ -10,6 +10,7 @@ final class DiscoverCureUseCase {
     private let gameLogRepository: GameLogRepository
 
     private let removeVirusCubeUseCase: RemoveVirusCubeUseCase
+    private let checkGameStatusUseCase: CheckGameStatusUseCase
 
     // MARK: - Initialization
 
@@ -19,7 +20,8 @@ final class DiscoverCureUseCase {
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
         gameLogRepository: GameLogRepository = .shared,
-        removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase()
+        removeVirusCubeUseCase: RemoveVirusCubeUseCase = RemoveVirusCubeUseCase(),
+        checkGameStatusUseCase: CheckGameStatusUseCase = CheckGameStatusUseCase()
     ) {
         self.playerRepository = playerRepository
         self.playerStateRepository = playerStateRepository
@@ -28,6 +30,7 @@ final class DiscoverCureUseCase {
         self.gameLogRepository = gameLogRepository
 
         self.removeVirusCubeUseCase = removeVirusCubeUseCase
+        self.checkGameStatusUseCase = checkGameStatusUseCase
     }
 
     // MARK: - Execute
@@ -50,14 +53,7 @@ final class DiscoverCureUseCase {
 
         autoRemoveVirusCubeByMedic()
 
-        if curesStateRepository.isAllDiscovered {
-            // 勝利
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.won, "reason": "治療薬を全て発見した"]
-            )
-        }
+        checkGameStatusUseCase.execute(context: .afterCureDiscovery)
     }
 
     // MARK: - Private

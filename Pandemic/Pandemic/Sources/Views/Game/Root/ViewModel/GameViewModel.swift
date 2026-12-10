@@ -12,14 +12,20 @@ final class GameViewModel: ObservableObject {
     // MARK: - Dependency
 
     private let deleteGameStateUseCase: DeleteGameStateUseCase
+    private let checkGameStatusUseCase: CheckGameStatusUseCase
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Initialization
 
-    init(deleteGameStateUseCase: DeleteGameStateUseCase = DeleteGameStateUseCase()) {
+    init(
+        deleteGameStateUseCase: DeleteGameStateUseCase = DeleteGameStateUseCase(),
+        checkGameStatusUseCase: CheckGameStatusUseCase = CheckGameStatusUseCase()
+    ) {
         self.deleteGameStateUseCase = deleteGameStateUseCase
+        self.checkGameStatusUseCase = checkGameStatusUseCase
 
         observeNotification()
+        checkGameStatus()
     }
 
     // MARK: - Action
@@ -63,5 +69,10 @@ final class GameViewModel: ObservableObject {
                 )
             }
             .store(in: &cancellables)
+    }
+
+    /// すでに終了したゲームが再開されてしまったかを確認
+    private func checkGameStatus() {
+        checkGameStatusUseCase.execute(context: .onResume)
     }
 }

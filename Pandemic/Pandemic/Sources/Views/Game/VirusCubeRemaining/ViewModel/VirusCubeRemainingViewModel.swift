@@ -51,18 +51,5 @@ class VirusCubeRemainingViewModel: ObservableObject {
         yellowCubesRemaining = 24 - (usedCubes[.yellow] ?? 0)
         blackCubesRemaining = 24 - (usedCubes[.black] ?? 0)
         redCubesRemaining = 24 - (usedCubes[.red] ?? 0)
-
-        // 敗北
-        if isLost {
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.lost, "reason": "ウイルスキューブが不足した"]
-            )
-        }
-    }
-
-    private var isLost: Bool {
-        blueCubesRemaining < 0 || yellowCubesRemaining < 0 || blackCubesRemaining < 0 || redCubesRemaining < 0
     }
 }

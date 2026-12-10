@@ -40,14 +40,5 @@ class OutbreakViewModel: ObservableObject {
 
     func updateCount(_ count: Int) {
         outbreakCount = count
-
-        if count == 8 {
-            // 敗北
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.lost, "reason": "アウトブレイクの回数が8回に到達した"]
-            )
-        }
     }
 }
