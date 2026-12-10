@@ -26,20 +26,23 @@ final class DrawInfectionCardUseCase {
     }
 
     // MARK: - Execute
-    func execute() async {
+    func execute() async -> GameStatus {
+        var gameStatus: GameStatus = .playing
         // 引く枚数を取得
-        guard let infectionRatePosition = infectionStateRepository.load()?.infectionRatePosition else { return }
+        let infectionRatePosition = infectionStateRepository.load()?.infectionRatePosition ?? 0
         let iterNum = InfectionRateTable.rate(at: infectionRatePosition)
         for _ in 1...iterNum {
             guard let cityID = infectionCardDeckRepository.drawCard(),
                   let city = mapRepository.getCity(cityID: cityID)
-            else { return }
+            else { break }
 
             let gameLog = GameLog(message: "感染カード (\(city.name)) を引いた", group: .virus)
             gameLogRepository.addLog(log: gameLog)
 
-            await setVirusCubeUseCase.execute(cityID: cityID, color: city.color, num: 1)
+            gameStatus = await setVirusCubeUseCase.execute(cityID: cityID, color: city.color, num: 1)
+            guard gameStatus == .playing else { break }
             try? await Task.sleep(for: .seconds(1))
         }
+        return gameStatus
     }
 }
