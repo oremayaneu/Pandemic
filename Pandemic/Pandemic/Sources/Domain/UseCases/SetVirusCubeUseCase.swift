@@ -16,6 +16,8 @@ final class SetVirusCubeUseCase {
     private let outbreakStateRepository: OutbreakStateRepository
     private let gameLogRepository: GameLogRepository
 
+    private let checkGameStatusUseCase: CheckGameStatusUseCase
+
     // MARK: - Initialization
 
     init(
@@ -25,7 +27,8 @@ final class SetVirusCubeUseCase {
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
         outbreakStateRepository: OutbreakStateRepository = .shared,
-        gameLogRepository: GameLogRepository = .shared
+        gameLogRepository: GameLogRepository = .shared,
+        checkGameStatusUseCase: CheckGameStatusUseCase = CheckGameStatusUseCase()
     ) {
         self.mapRepository = mapRepository
         self.playerRepository = playerRepository
@@ -34,6 +37,7 @@ final class SetVirusCubeUseCase {
         self.curesStateRepository = curesStateRepository
         self.outbreakStateRepository = outbreakStateRepository
         self.gameLogRepository = gameLogRepository
+        self.checkGameStatusUseCase = checkGameStatusUseCase
     }
 
     // MARK: - Execute
@@ -83,9 +87,10 @@ final class SetVirusCubeUseCase {
               !outbreakHistoryCityIDs.contains(cityID)
         else { return }
         // アウトブレイクがフルカウントの場合はゲーム終了のために以降の処理を中止
-        guard !outbreakStateRepository.isFullCount else { return }
         // ウイルスキューブの個数が不足した場合はゲーム終了のために以降の処理を中止
-        guard cityStateRepository.getRemainingCubeNum(of: color) >= 0 else { return }
+        guard checkGameStatusUseCase.execute(context: .afterOutbreak) == .playing,
+              checkGameStatusUseCase.execute(context: .afterCubePlacement) == .playing
+        else { return }
 
         let isOutBreaking = cityStateRepository.setVirusCube(in: cityID, color: color, num: num)
         try? await Task.sleep(for: .seconds(1))

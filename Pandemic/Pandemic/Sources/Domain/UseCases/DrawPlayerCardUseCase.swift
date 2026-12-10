@@ -11,6 +11,7 @@ final class DrawPlayerCardUseCase {
     private let gameLogRepository: GameLogRepository
 
     private let setVirusCubeUseCase: SetVirusCubeUseCase
+    private let checkGameStatusUseCase: CheckGameStatusUseCase
 
     private let userInputPort: UserInputCoordinator
 
@@ -23,7 +24,8 @@ final class DrawPlayerCardUseCase {
         infectionStateRepository: InfectionStateRepository = .shared,
         infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
         gameLogRepository: GameLogRepository = .shared,
-        setVirusCubeUseCase: SetVirusCubeUseCase = SetVirusCubeUseCase()
+        setVirusCubeUseCase: SetVirusCubeUseCase = SetVirusCubeUseCase(),
+        checkGameStatusUseCase: CheckGameStatusUseCase = CheckGameStatusUseCase()
     ) {
         self.mapRepository = mapRepository
         self.playerCardDeckRepository = playerCardDeckRepository
@@ -33,6 +35,7 @@ final class DrawPlayerCardUseCase {
         self.gameLogRepository = gameLogRepository
 
         self.setVirusCubeUseCase = setVirusCubeUseCase
+        self.checkGameStatusUseCase = checkGameStatusUseCase
 
         self.userInputPort = .shared
     }
@@ -40,17 +43,10 @@ final class DrawPlayerCardUseCase {
     // MARK: - Execute
     /// 手札に2枚追加する
     func execute(playerID: String) async {
-        guard let cardID1 = playerCardDeckRepository.drawCard(),
+        guard checkGameStatusUseCase.execute(context: .beforePlayerCardDraw) == .playing,
+              let cardID1 = playerCardDeckRepository.drawCard(),
               let cardID2 = playerCardDeckRepository.drawCard()
-        else {
-            // 敗北
-            NotificationCenter.default.post(
-                name: Notification.Name("GameSet"),
-                object: self,
-                userInfo: ["status": GameStatus.lost, "reason": "プレイヤーカードが不足した"]
-            )
-            return
-        }
+        else { return }
 
         var isProcessedEpidemic = false
 
