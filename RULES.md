@@ -347,10 +347,11 @@
 
 ### 16.1 必須の状態
 
-- `gameStatus`: `playing` / `won` / `lost`
-- `currentPlayerIndex`
-- `phase`: `actions` / `draw_player_cards` / `discard_to_hand_limit` / `infect` / `ended`
-- `actionsRemaining`：0〜4
+- `currentPlayerId`: 現在のプレイヤーのID
+- `phase`: `action` / `cardDraw` / `infection`（公式ルールの3部構成に対応する。手札上限の解決とゲーム終了はフェーズとして持たない）
+  - 手札上限はフェーズではなく即時解決ルールとする。手札が7枚を超えた時点で、7枚になるまでカードを捨てるかイベントカードを使用する（ドロー時・知識共有時を問わない）
+  - ゲーム終了は状態として保持しない。勝敗は判定時点で通知し、終了確定後はゲームデータを完全削除する。再開時は保存状態から勝敗を再判定する
+- `actionCount`: アクションフェーズでは現在のアクション番号（1〜4）、それ以外のフェーズでは0
 - `players[]`: 役割、現在地、手札、保管イベントカード
 - `cities{}`: 色、人口値、隣接都市ID、色別キューブ数、調査基地の有無
 - `playerDeck` と `playerDiscardPile`
