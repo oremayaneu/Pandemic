@@ -542,7 +542,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleForecast(topInfectionCards: [City], cardHolderID: String) {
         let cardIDs = topInfectionCards.map({ $0.id })
-        infectionCardDeckRepository.insertTopSixCards(cardIDs: cardIDs)
+        infectionCardDeckRepository.replaceTopSixCards(cardIDs: cardIDs)
         discardByUsingEventCard(event: .forecast, cardHolderID: cardHolderID)
     }
 

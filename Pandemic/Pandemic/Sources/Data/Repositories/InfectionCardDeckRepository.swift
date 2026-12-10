@@ -74,9 +74,16 @@ class InfectionCardDeckRepository {
         return topCardIDs
     }
 
-    func insertTopSixCards(cardIDs: [String]) {
+    func replaceTopSixCards(cardIDs: [String]) {
         guard let cachedDeck else { return }
-        updateCache(InfectionCardDeck(drawPile: cardIDs + cachedDeck.drawPile, discardPile: cachedDeck.discardPile))
+        // 並べ替え済みのcardIDsと、元の山札の上から(cardIDs)番目までを置換する
+        var newDrawPile: [String]
+        if cachedDeck.drawPile.count <= cardIDs.count {
+            newDrawPile = cardIDs
+        } else {
+            newDrawPile = cardIDs + cachedDeck.drawPile[cardIDs.count...]
+        }
+        updateCache(InfectionCardDeck(drawPile: newDrawPile, discardPile: cachedDeck.discardPile))
     }
 
     // エピデミックPh.2: 感染
