@@ -19,6 +19,17 @@ final class PlayerStateTests: XCTestCase {
         XCTAssertEqual(next.extraCardID, "forecast")
     }
 
+    // 回帰テスト: 保管中は上書きされないこと (Issue #25)
+    func testGetExtraCardDoesNotOverwriteWhileStored() {
+        let state = PlayerState(playerId: "Player1", hand: [], currentCityId: "atlanta", extraCardID: "forecast")
+        XCTAssertEqual(state.getExtraCard(cardID: "airlift").extraCardID, "forecast")
+    }
+
+    func testGetExtraCardWhenEmpty() {
+        let state = PlayerState(playerId: "Player1", hand: [], currentCityId: "atlanta")
+        XCTAssertEqual(state.getExtraCard(cardID: "forecast").extraCardID, "forecast")
+    }
+
     func testDiscardExtraCardClearsOnlyMatchingCard() {
         let state = PlayerState(playerId: "Player1", hand: [], currentCityId: "atlanta", extraCardID: "forecast")
         XCTAssertNil(state.discardExtraCard(cardID: "forecast").extraCardID)
