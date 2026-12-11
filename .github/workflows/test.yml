@@ -19,3 +19,7 @@ jobs:
             -scheme Pandemic \
             -destination 'platform=macOS,arch=arm64' \
             CODE_SIGNING_ALLOWED=NO
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
