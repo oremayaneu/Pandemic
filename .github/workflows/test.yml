@@ -17,5 +17,5 @@ jobs:
           xcodebuild test \
             -project Pandemic/Pandemic.xcodeproj \
             -scheme Pandemic \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO
