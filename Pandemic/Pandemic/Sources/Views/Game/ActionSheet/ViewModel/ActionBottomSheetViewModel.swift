@@ -752,17 +752,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
         playerHasExcessCard = Self.findPlayerWithExcessCard(players: players, handList: playerHandList)
     }
 
-    /// 手札が上限（7枚）を超えている最初のプレイヤーを返す。
-    /// 手札データが取得できないプレイヤーは飛ばして、残りの検査を続ける
-    static func findPlayerWithExcessCard(players: [Player], handList: [String: [PlayerCard]]?) -> Player? {
-        for player in players {
-            guard let hand = handList?[player.id] else { continue }
-            if hand.count > 7 {
-                return player
-            }
-        }
-        return nil
-    }
 
     private func updateAlertStateWithUserInput(_ request: UserInputCoordinator.UserInputRequest) {
         switch request {
@@ -795,5 +784,21 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 }
             )
         }
+    }
+}
+
+// MARK: - Hand Limit
+
+extension ActionBottomSheetViewModel {
+    /// 手札が上限（7枚）を超えている最初のプレイヤーを返す。
+    /// 手札データが取得できないプレイヤーは飛ばして、残りの検査を続ける
+    static func findPlayerWithExcessCard(players: [Player], handList: [String: [PlayerCard]]?) -> Player? {
+        for player in players {
+            guard let hand = handList?[player.id] else { continue }
+            if hand.count > 7 {
+                return player
+            }
+        }
+        return nil
     }
 }
