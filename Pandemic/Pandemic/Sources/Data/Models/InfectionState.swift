@@ -6,6 +6,7 @@ struct InfectionState: Codable {
     }
 
     mutating func increaseRate() {
-        infectionRatePosition += 1
+        // 最終位置を超えて進めない
+        infectionRatePosition = min(infectionRatePosition + 1, InfectionRateTable.maxPosition)
     }
 }
