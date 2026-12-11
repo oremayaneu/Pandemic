@@ -31,6 +31,7 @@ final class DrawInfectionCardUseCase {
         // 引く枚数を取得
         guard let infectionRatePosition = infectionStateRepository.load()?.infectionRatePosition else { return .playing }
         let iterNum = InfectionRateTable.rate(at: infectionRatePosition)
+        guard iterNum > 0 else { return .playing }
         for _ in 1...iterNum {
             guard let cityID = infectionCardDeckRepository.drawCard(),
                   let city = mapRepository.getCity(cityID: cityID)
