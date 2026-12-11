@@ -50,7 +50,9 @@ struct SortableForecastSheetView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+#if os(iOS)
             .environment(\.editMode, .constant(.active))
+#endif
 
             Text("※シートを閉じてゲーム盤面を確認できますが、予測の処理を完了するまで他操作は不可能です")
                 .foregroundColor(.white)

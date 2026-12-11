@@ -18,9 +18,11 @@ struct StartView: View {
                 .tag(StartViewModel.Tab.resume)
         }
         .navigationTitle("パンデミック")
+#if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+#endif
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .primaryAction) {
                 Button(action: { viewModel.toolButtonTapped() }) {
                     Image(systemName: viewModel.showRoleInfo ? "chevron.right.2" : "questionmark.circle.fill")
                 }
@@ -31,12 +33,21 @@ struct StartView: View {
             RoleDescriptionsPanel()
                 .presentationDetents([.fraction(0.5), .large])
         }
+#if os(iOS)
         .fullScreenCover(isPresented: $viewModel.isNavigatingToGame,
                          onDismiss: {
             viewModel.dismissHandler()
         }) {
             GameView()
         }
+#else
+        .sheet(isPresented: $viewModel.isNavigatingToGame,
+               onDismiss: {
+            viewModel.dismissHandler()
+        }) {
+            GameView()
+        }
+#endif
     }
 }
 
