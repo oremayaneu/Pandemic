@@ -69,6 +69,12 @@ class CityStateRepository {
 
     func buildResearchStation(buildCityID: String, removeCityID: String? = nil) {
         guard let cachedStates else { return }
+        // 調査基地は最大6個。移設指定なしで上限に達している場合は設置しない
+        if removeCityID == nil,
+           cachedStates[buildCityID]?.hasResearchStation != true,
+           getResearchStationCityIDs().count >= 6 {
+            return
+        }
         var newStates = cachedStates
         if let removeCityID {
             newStates[removeCityID]?.hasResearchStation = false
