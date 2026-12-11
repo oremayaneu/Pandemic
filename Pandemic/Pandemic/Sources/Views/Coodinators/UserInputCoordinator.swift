@@ -24,7 +24,7 @@ final class UserInputCoordinator {
     // MARK: - Request
     /// Presentation層への要求
     func request(_ request: UserInputRequest) async -> UserInputResponse {
-        return await withCheckedThrowingContinuation { continuation in
+        return await withCheckedContinuation { continuation in
             self.continuation = continuation
             onRequest?(request)
         }
