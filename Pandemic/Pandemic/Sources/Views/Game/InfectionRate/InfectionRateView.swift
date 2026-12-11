@@ -11,7 +11,7 @@ struct InfectionRateView: View {
                         ZStack {
                             Circle()
                                 .stroke(Color.infectionTheme, lineWidth: 2)
-                                .fill(position == viewModel.infectionRatePosition ? .infectionTheme : .clear)
+                                .fill(position == viewModel.infectionRatePosition ? Color.infectionTheme : Color.clear)
                                 .frame(width: 30, height: 30)
 
                             if position == viewModel.infectionRatePosition {
