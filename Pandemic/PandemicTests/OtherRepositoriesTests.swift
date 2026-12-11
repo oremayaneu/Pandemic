@@ -11,7 +11,7 @@ final class OtherRepositoriesTests: XCTestCase {
         }
         XCTAssertTrue(repository.isAllDiscovered)
         repository.eradicateCure(of: .blue)
-        XCTAssertEqual(repository.load()?.status(of: .blue), .eradicated)
+        XCTAssertEqual(repository.load()?.getStatus(.blue), .eradicated)
     }
 
     func testCurrentTurnRepositoryNextPhaseAndFinishAction() {
