@@ -22,12 +22,16 @@ jobs:
         if: steps.sim-cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p sim-runtime
-          xcodebuild -downloadPlatform iOS -exportPath sim-runtime
+          xcodebuild -runFirstLaunch
+          xcrun simctl list runtimes || true
+          sudo xcodebuild -downloadPlatform iOS -exportPath sim-runtime -architectureVariant arm64
       - name: Install iOS simulator
         run: |
-          dmg=$(find sim-runtime -name '*.dmg' | head -n 1)
-          xcodebuild -runFirstLaunch
-          xcodebuild -importPlatform "$dmg"
+          bundle=$(find sim-runtime \( -name '*.exportedBundle' -o -name '*.dmg' \) | head -n 1)
+          echo "Installing $bundle"
+          sudo xcodebuild -importPlatform "$bundle"
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
       - name: Run unit tests
         run: |
           xcodebuild test \
