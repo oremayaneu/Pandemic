@@ -653,8 +653,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func retrieveEventCard(playerID: String, cardID: String) {
+        // 保管できる場合のみ捨て札から除去し、アクションを消費する
+        guard playerStateRepository.getExtraCardFromDiscardPile(playerID: playerID, cardID: cardID) else { return }
         playerCardDeckRepository.retrieveCard(cardID: cardID)
-        playerStateRepository.getExtraCardFromDiscardPile(playerID: playerID, cardID: cardID)
         nextPhase()
     }
 

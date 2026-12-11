@@ -45,7 +45,9 @@ struct PlayerState: Codable {
     }
 
     func getExtraCard(cardID: String) -> Self {
-        PlayerState(
+        // 保管できるのは1枚まで。保管中は上書きしない
+        guard extraCardID == nil else { return self }
+        return PlayerState(
             playerId: self.playerId,
             hand: self.hand,
             currentCityId: self.currentCityId,
