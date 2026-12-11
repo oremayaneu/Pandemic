@@ -1,11 +1,12 @@
 import Foundation
 
 class UserDefaultsDataSource<T: Codable> {
-    private let userDefaults = UserDefaults.standard
+    private let userDefaults: UserDefaults
     private let key: String
 
-    init(key: String) {
+    init(key: String, userDefaults: UserDefaults = .standard) {
         self.key = key
+        self.userDefaults = userDefaults
     }
 
     func save(_ value: T) {
