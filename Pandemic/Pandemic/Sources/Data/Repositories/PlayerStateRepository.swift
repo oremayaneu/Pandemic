@@ -96,14 +96,17 @@ class PlayerStateRepository {
         updateCache(newStates)
     }
 
-    /// 手札に加えない特殊カードを取得
-    func getExtraCardFromDiscardPile(playerID: String, cardID: String) {
+    /// 手札に加えない特殊カードを取得。既に保管中の場合は取得せず false を返す
+    @discardableResult
+    func getExtraCardFromDiscardPile(playerID: String, cardID: String) -> Bool {
         guard let cachedPlayerStates,
-              let playerState = cachedPlayerStates[playerID]
-        else { return }
+              let playerState = cachedPlayerStates[playerID],
+              playerState.extraCardID == nil
+        else { return false }
         var newStates = cachedPlayerStates
         newStates[playerID] = playerState.getExtraCard(cardID: cardID)
         updateCache(newStates)
+        return true
     }
 
     /// 手札に加えない特殊カードを除去
