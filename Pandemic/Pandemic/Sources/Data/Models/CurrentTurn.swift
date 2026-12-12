@@ -43,8 +43,8 @@ struct CurrentTurn: Codable {
             count = 1
         }
 
-        // ターン交代（infection → 次プレイヤー）で1ターン系フラグをリセットし、
-        // それ以外の遷移では引き継ぐ
+        // ターン交代で1ターン系フラグをリセットする。それ以外の遷移では引き継ぐ。
+        // 静かな夜の消費漏れが次のプレイヤーに波及しないための安全策でもある
         let isTurnChange = self.phase == .infection
         return CurrentTurn(
             currentPlayerId: id,
