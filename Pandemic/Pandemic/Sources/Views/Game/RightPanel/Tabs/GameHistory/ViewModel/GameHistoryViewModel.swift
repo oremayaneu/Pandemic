@@ -4,6 +4,13 @@ class GameHistoryViewModel: ObservableObject {
     // MARK: - State
 
     @Published var gameLogs: [GameLog] = []
+    @Published var searchText = ""
+
+    /// 検索文言で絞り込んだログ。空文字なら全件
+    var filteredLogs: [GameLog] {
+        guard !searchText.isEmpty else { return gameLogs }
+        return gameLogs.filter { $0.message.contains(searchText) }
+    }
 
     // MARK: - Publisher
 
