@@ -51,11 +51,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
         mapRepository.getAllCities()
     }
 
-    /// 作戦オペレーターがターン内で特殊移動を実行したか
-    var isExecutedOperationsExpertMove = false
-
-    /// 静かな夜発動中
-    var isActiveOneQuietNight = false
 
     /// プレイヤーカードドローボタンのタイトル
     var playerCardDrawButtonTitle: String {
@@ -498,12 +493,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
                 nextPhase()
 
-                if isActiveOneQuietNight {
+                if currentTurn?.isActiveOneQuietNight == true {
                     // 感染フェーズをスキップ
                     nextPhase()
                     // TODO: スキップをユーザへ通知
                     debugPrint("静かな夜の発動により、感染フェーズをスキップ")
-                    isActiveOneQuietNight = false
+                    currentTurnRepository.setOneQuietNightActive(false)
                 }
             }
         }
@@ -568,13 +563,13 @@ final class ActionBottomSheetViewModel: ObservableObject {
     /// 静かな夜
     func handleOneQuietNight(cardHolderID: String) {
         guard let currentTurn,
-              !isActiveOneQuietNight
+              !currentTurn.isActiveOneQuietNight
         else { return }
 
         if currentTurn.phase == .infection {
             nextPhase()
         } else {
-            isActiveOneQuietNight = true
+            currentTurnRepository.setOneQuietNightActive(true)
         }
         discardByUsingEventCard(event: .oneQuietNight, cardHolderID: cardHolderID)
     }
@@ -672,7 +667,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
               playerCityCard(of: currentPlayer.id).count > 0,
               let currentCity = currentCities[currentPlayer.id],
               researchStationCities().contains(where: { city in city.id == currentCity.id }),
-              !isExecutedOperationsExpertMove
+              currentTurn?.isExecutedOperationsExpertMove != true
         else { return false }
         return true
     }
@@ -684,7 +679,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
         discardPlayerCard(of: currentPlayer.id, cardID: discardID)
         movePlayer(playerID: currentPlayer.id, toCityID: toCityID)
-        isExecutedOperationsExpertMove = true
+        currentTurnRepository.setOperationsExpertMoveExecuted()
         nextPhase()
     }
 
@@ -710,9 +705,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
         switch currentTurn?.phase {
         case .infection:
-            // 1ターンに1度系のフラグをリセット
-            isExecutedOperationsExpertMove = false
-
             guard let index = players.firstIndex(where: { $0.id == playerID }) else { return }
             currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % players.count].id)
 
