@@ -180,12 +180,13 @@ final class StartViewModel: ObservableObject {
     }
 
     private func initializeGame(playerCount: Int, roles: [PlayerRole], difficulty: Difficulty) {
-        assert(playerCount >= 2 && playerCount <= 4, "Invalid player count")
-        assert(roles.count == playerCount && allRolesAreUnique(roles), "Invalid roles")
+        // 異常な人数・役割では既存セーブを消さずに開始を中止する
+        guard Self.isValidSetup(playerCount: playerCount, roles: roles) else { return }
 
         clearAllRepositories()
         setupBoard()
-        setupInitialInfection()
+        // 初期感染に失敗した場合は不整合な状態を保存せずに中止する
+        guard setupInitialInfection() else { return }
         buildPlayerCardDeck()
         setupPlayersAndFirstPlayer()
         saveGameStateUseCase.execute()
@@ -228,7 +229,8 @@ final class StartViewModel: ObservableObject {
         curesStateRepository.updateCache(curesState)
     }
 
-    private func setupInitialInfection() {
+    /// 初期感染を配置する。カード不足などの異常時は false を返し、呼び出し側で開始を中止する
+    private func setupInitialInfection() -> Bool {
         // 感染カード48枚シャッフル
         let allCities = mapRepository.getAllCities()
         var infectionCards = allCities.map { $0.id }.shuffled()
@@ -241,25 +243,27 @@ final class StartViewModel: ObservableObject {
             let cubeCount = 4 - round
             for _ in 0..<3 {
                 guard !infectionCards.isEmpty else {
-                    assertionFailure("Not enough infection cards")
-                    return
+                    return false
                 }
 
                 let cityId = infectionCards.removeFirst()
                 drawnCards.append(cityId)
 
-                if var cityState = cityStatesToUpdate[cityId] {
-                    let currentCubes = cityState.cubes[.blue, default: 0] +
-                                      cityState.cubes[.yellow, default: 0] +
-                                      cityState.cubes[.black, default: 0] +
-                                      cityState.cubes[.red, default: 0]
-                    assert(currentCubes + cubeCount <= 3, "City cube limit exceeded")
-
-                    let city = allCities.first { $0.id == cityId }
-                    let color = city?.color ?? .blue
-                    cityState.cubes[color, default: 0] += cubeCount
-                    cityStatesToUpdate[cityId] = cityState
+                guard var cityState = cityStatesToUpdate[cityId] else {
+                    return false
                 }
+                let currentCubes = cityState.cubes[.blue, default: 0] +
+                                  cityState.cubes[.yellow, default: 0] +
+                                  cityState.cubes[.black, default: 0] +
+                                  cityState.cubes[.red, default: 0]
+                guard currentCubes + cubeCount <= 3 else {
+                    return false
+                }
+
+                let city = allCities.first { $0.id == cityId }
+                let color = city?.color ?? .blue
+                cityState.cubes[color, default: 0] += cubeCount
+                cityStatesToUpdate[cityId] = cityState
             }
         }
 
@@ -271,6 +275,7 @@ final class StartViewModel: ObservableObject {
             discardPile: drawnCards
         )
         infectionCardDeckRepository.updateCache(infectionDeck)
+        return true
     }
 
     private func buildPlayerCardDeck() {
@@ -386,5 +391,15 @@ final class StartViewModel: ObservableObject {
         }
         playerRepository.updateCache(players)
         playerRepository.save()
+    }
+}
+
+// MARK: - Setup Validation
+
+extension StartViewModel {
+    /// 人数が2〜4人で、役割が人数分あり重複していないか
+    static func isValidSetup(playerCount: Int, roles: [PlayerRole]) -> Bool {
+        guard (2...4).contains(playerCount) else { return false }
+        return roles.count == playerCount && Set(roles).count == roles.count
     }
 }
