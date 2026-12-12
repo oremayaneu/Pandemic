@@ -2,15 +2,23 @@ struct CurrentTurn: Codable {
     var currentPlayerId: String
     var phase: Phase
     var actionCount: Int
+    /// 作戦エキスパート特殊移動をこのターンに使用済みか
+    var isExecutedOperationsExpertMove: Bool
+    /// 静かな夜が発動中か
+    var isActiveOneQuietNight: Bool
 
     init(
         currentPlayerId: String = "",
         phase: Phase = .action,
-        actionCount: Int = 1
+        actionCount: Int = 1,
+        isExecutedOperationsExpertMove: Bool = false,
+        isActiveOneQuietNight: Bool = false
     ) {
         self.currentPlayerId = currentPlayerId
         self.phase = phase
         self.actionCount = phase == .action ? actionCount : 0
+        self.isExecutedOperationsExpertMove = isExecutedOperationsExpertMove
+        self.isActiveOneQuietNight = isActiveOneQuietNight
     }
 
     func nextPhase(nextPlayerID: String?) -> Self? {
@@ -35,7 +43,16 @@ struct CurrentTurn: Codable {
             count = 1
         }
 
-        return CurrentTurn(currentPlayerId: id, phase: phase, actionCount: count)
+        // ターン交代で1ターン系フラグをリセットする。それ以外の遷移では引き継ぐ。
+        // 静かな夜の消費漏れが次のプレイヤーに波及しないための安全策でもある
+        let isTurnChange = self.phase == .infection
+        return CurrentTurn(
+            currentPlayerId: id,
+            phase: phase,
+            actionCount: count,
+            isExecutedOperationsExpertMove: isTurnChange ? false : isExecutedOperationsExpertMove,
+            isActiveOneQuietNight: isTurnChange ? false : isActiveOneQuietNight
+        )
     }
 }
 

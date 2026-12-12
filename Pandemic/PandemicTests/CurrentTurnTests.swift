@@ -39,4 +39,54 @@ final class CurrentTurnTests: XCTestCase {
         let turn = CurrentTurn(currentPlayerId: "Player1", phase: .infection, actionCount: 0)
         XCTAssertNil(turn.nextPhase(nextPlayerID: nil))
     }
+
+    // MARK: - フラグ引き継ぎ
+
+    func testFlagsAreCarriedWithinTurn() {
+        let turn = CurrentTurn(
+            currentPlayerId: "Player1", phase: .action, actionCount: 4,
+            isExecutedOperationsExpertMove: true, isActiveOneQuietNight: true
+        )
+        let cardDraw = turn.nextPhase(nextPlayerID: "Player2")!
+        XCTAssertTrue(cardDraw.isExecutedOperationsExpertMove)
+        XCTAssertTrue(cardDraw.isActiveOneQuietNight)
+        let infection = cardDraw.nextPhase(nextPlayerID: "Player2")!
+        XCTAssertTrue(infection.isExecutedOperationsExpertMove)
+        XCTAssertTrue(infection.isActiveOneQuietNight)
+    }
+
+    func testFlagsAreResetOnTurnChange() {
+        let turn = CurrentTurn(
+            currentPlayerId: "Player1", phase: .infection, actionCount: 0,
+            isExecutedOperationsExpertMove: true, isActiveOneQuietNight: true
+        )
+        let next = turn.nextPhase(nextPlayerID: "Player2")!
+        XCTAssertFalse(next.isExecutedOperationsExpertMove)
+        XCTAssertFalse(next.isActiveOneQuietNight)
+    }
+
+    func testRepositoryFlagUpdatesSurviveSaveAndLoad() {
+        let dataSource: UserDefaultsDataSource<CurrentTurn> = makeTestDataSource()
+        let repository = CurrentTurnRepository(dataSource: dataSource)
+        repository.updateCache(CurrentTurn(currentPlayerId: "Player1", phase: .action, actionCount: 1))
+        repository.setOperationsExpertMoveExecuted()
+        repository.setOneQuietNightActive(true)
+        repository.save()
+
+        let reloaded = CurrentTurnRepository(dataSource: dataSource).load()
+        XCTAssertEqual(reloaded?.isExecutedOperationsExpertMove, true)
+        XCTAssertEqual(reloaded?.isActiveOneQuietNight, true)
+    }
+
+    func testFinishActionCarriesFlags() {
+        let repository = CurrentTurnRepository(dataSource: makeTestDataSource())
+        repository.updateCache(CurrentTurn(
+            currentPlayerId: "Player1", phase: .action, actionCount: 2,
+            isExecutedOperationsExpertMove: true, isActiveOneQuietNight: true
+        ))
+        repository.finishAction()
+        XCTAssertEqual(repository.load()?.phase, .cardDraw)
+        XCTAssertEqual(repository.load()?.isExecutedOperationsExpertMove, true)
+        XCTAssertEqual(repository.load()?.isActiveOneQuietNight, true)
+    }
 }
