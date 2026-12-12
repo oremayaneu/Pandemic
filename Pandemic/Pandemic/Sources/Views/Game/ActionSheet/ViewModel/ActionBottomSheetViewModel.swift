@@ -103,6 +103,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     private let infectionCardDeckRepository: InfectionCardDeckRepository
     private let cityStateRepository: CityStateRepository
     private let curesStateRepository: CuresStateRepository
+    private let gameLogRepository: GameLogRepository
 
     private let movePlayerUseCase: MovePlayerUseCase
     private let buildResearchStationUseCase: BuildResearchStationUseCase
@@ -130,6 +131,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         infectionCardDeckRepository: InfectionCardDeckRepository = .shared,
         cityStateRepository: CityStateRepository = .shared,
         curesStateRepository: CuresStateRepository = .shared,
+        gameLogRepository: GameLogRepository = .shared,
         movePlayerUseCase: MovePlayerUseCase = MovePlayerUseCase(),
         buildResearchStationUseCase: BuildResearchStationUseCase = BuildResearchStationUseCase(),
         shareKnowledgeUseCase: ShareKnowledgeUseCase = ShareKnowledgeUseCase(),
@@ -149,6 +151,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         self.infectionCardDeckRepository = infectionCardDeckRepository
         self.cityStateRepository = cityStateRepository
         self.curesStateRepository = curesStateRepository
+        self.gameLogRepository = gameLogRepository
 
         self.movePlayerUseCase = movePlayerUseCase
         self.buildResearchStationUseCase = buildResearchStationUseCase
@@ -496,8 +499,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 if currentTurn?.isActiveOneQuietNight == true {
                     // 感染フェーズをスキップ
                     nextPhase()
-                    // TODO: スキップをユーザへ通知
-                    debugPrint("静かな夜の発動により、感染フェーズをスキップ")
+                    gameLogRepository.addLog(log: GameLog(message: "静かな夜の発動により、感染フェーズをスキップした", group: .player))
                     currentTurnRepository.setOneQuietNightActive(false)
                 }
             }
@@ -552,6 +554,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     func handleResilientPopulation(removeCityID: String, cardHolderID: String) {
         infectionCardDeckRepository.removeFromDiscardPile(cardID: removeCityID)
+        if let city = mapRepository.getCity(cityID: removeCityID) {
+            gameLogRepository.addLog(log: GameLog(message: "\(city.name)の感染カードを捨て札から取り除いた", group: .player))
+        }
         discardByUsingEventCard(event: .resilientPopulation, cardHolderID: cardHolderID)
         if userInputRequest == .confirmResilientPopulation {
             // エピデミック処理再開
@@ -594,6 +599,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
         } else {
             discardPlayerCard(of: cardHolderID, cardID: cardID)
         }
+        gameLogRepository.addLog(log: GameLog(message: "\(cardHolderID)がイベントカード (\(event.title)) を使った", group: .player))
     }
 
     // MARK: - Player Skill
@@ -651,6 +657,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
         // 保管できる場合のみ捨て札から除去し、アクションを消費する
         guard playerStateRepository.getExtraCardFromDiscardPile(playerID: playerID, cardID: cardID) else { return }
         playerCardDeckRepository.retrieveCard(cardID: cardID)
+        if let event = Event.from(cardID) {
+            gameLogRepository.addLog(log: GameLog(message: "\(playerID)がイベントカード (\(event.title)) を保管した", group: .player))
+        }
         nextPhase()
     }
 
