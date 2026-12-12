@@ -704,12 +704,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     // MARK: - Private
-
-    /// 手札から捨て、捨て札に追加
-    private func discardPlayerCard(of playerID: String, cardID: String) {
-        discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
-    }
-
     private func initialLoad() {
         currentTurn = currentTurnRepository.load()
         players = playerRepository.load()
@@ -764,6 +758,12 @@ final class ActionBottomSheetViewModel: ObservableObject {
         // 衛生兵の移動時に自動でキューブを除去
         removeVirusCubeUseCase.execute(player: player, cityID: toCityID, phase: .move)
     }
+    /// 手札から捨て、捨て札に追加
+    private func discardPlayerCard(of playerID: String, cardID: String) {
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+    }
+
+
     /// カード枚数超過プレイヤーの検知
     private func checkPlayerCardNum() {
         guard let players else { return }
