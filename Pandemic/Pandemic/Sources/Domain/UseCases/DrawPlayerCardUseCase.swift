@@ -81,6 +81,8 @@ final class DrawPlayerCardUseCase {
     private func handleEpidemic() async {
         // 1. 感染率の上昇
         infectionStateRepository.increaseRate()
+        let afterRate = infectionStateRepository.load()?.infectionRatePosition ?? 0
+        gameLogRepository.addLog(log: GameLog(message: "エピデミックにより感染率が\(afterRate)になった", group: .virus))
         try? await Task.sleep(for: .seconds(1))
         // 2. 感染
         guard let lastInfectionCardID = infectionCardDeckRepository.drawLastCard(),

@@ -200,9 +200,20 @@ final class ActionBottomSheetViewModel: ObservableObject {
             .compactMap{ getCity(from: $0.id) }
     }
 
-    /// 手札から捨て、捨て札に追加
-    func discardPlayerCard(of playerID: String, cardID: String) {
-        discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+    /// 手札上限の超過による破棄（ログに記録する）
+    func discardExcessCard(of playerID: String, cardID: String) {
+        discardPlayerCard(of: playerID, cardID: cardID)
+        let card = PlayerCard(id: cardID)
+        let name: String
+        switch card.type {
+        case .city:
+            name = "都市カード (\(mapRepository.getCity(cityID: cardID)?.name ?? cardID)) "
+        case .event:
+            name = "イベントカード (\(Event.from(cardID)?.title ?? cardID)) "
+        case .epidemic:
+            name = "エピデミックカード"
+        }
+        gameLogRepository.addLog(log: GameLog(message: "\(playerID)が手札上限のため\(name)を捨てた", group: .player))
     }
 
     /// 手札枚数に数えないカード
@@ -693,7 +704,6 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     // MARK: - Private
-
     private func initialLoad() {
         currentTurn = currentTurnRepository.load()
         players = playerRepository.load()
@@ -715,7 +725,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
         switch currentTurn?.phase {
         case .infection:
             guard let index = players.firstIndex(where: { $0.id == playerID }) else { return }
-            currentTurnRepository.nextPhase(nextPlayerID: players[(index + 1) % players.count].id)
+            let nextPlayerID = players[(index + 1) % players.count].id
+            currentTurnRepository.nextPhase(nextPlayerID: nextPlayerID)
+            gameLogRepository.addLog(log: GameLog(message: "\(nextPlayerID)のターンになった", group: .player))
 
             // プレイヤー交代のタイミングで全てのキャッシュをセーブ
             saveGameStateUseCase.execute()
@@ -746,6 +758,11 @@ final class ActionBottomSheetViewModel: ObservableObject {
         // 衛生兵の移動時に自動でキューブを除去
         removeVirusCubeUseCase.execute(player: player, cityID: toCityID, phase: .move)
     }
+    /// 手札から捨て、捨て札に追加
+    private func discardPlayerCard(of playerID: String, cardID: String) {
+        discardPlayerCardUseCase.execute(playerID: playerID, cardID: cardID)
+    }
+
 
     /// カード枚数超過プレイヤーの検知
     private func checkPlayerCardNum() {

@@ -13,7 +13,7 @@ struct PlayerActionAreaCardView: View {
     }
 
     var body: some View {
-        let discardHandler = { viewModel.discardPlayerCard(of: player.id, cardID: card.id) }
+        let discardHandler = { viewModel.discardExcessCard(of: player.id, cardID: card.id) }
 
         switch card.type {
         case .city:
