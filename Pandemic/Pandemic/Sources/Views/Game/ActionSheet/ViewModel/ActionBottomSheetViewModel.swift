@@ -207,9 +207,9 @@ final class ActionBottomSheetViewModel: ObservableObject {
         let name: String
         switch card.type {
         case .city:
-            name = "都市カード (\(mapRepository.getCity(cityID: cardID)?.name ?? cardID))"
+            name = "都市カード (\(mapRepository.getCity(cityID: cardID)?.name ?? cardID)) "
         case .event:
-            name = "イベントカード (\(Event.from(cardID)?.title ?? cardID))"
+            name = "イベントカード (\(Event.from(cardID)?.title ?? cardID)) "
         case .epidemic:
             name = "エピデミックカード"
         }
