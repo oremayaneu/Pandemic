@@ -62,7 +62,25 @@ class CurrentTurnRepository {
 
     func finishAction() {
         guard let cachedTurn else { return }
-        let nextTurn = CurrentTurn(currentPlayerId: cachedTurn.currentPlayerId, phase: .cardDraw, actionCount: 0)
+        let nextTurn = CurrentTurn(
+            currentPlayerId: cachedTurn.currentPlayerId,
+            phase: .cardDraw,
+            actionCount: 0,
+            isExecutedOperationsExpertMove: cachedTurn.isExecutedOperationsExpertMove,
+            isActiveOneQuietNight: cachedTurn.isActiveOneQuietNight
+        )
         updateCache(nextTurn)
+    }
+
+    func setOperationsExpertMoveExecuted() {
+        guard var newTurn = cachedTurn else { return }
+        newTurn.isExecutedOperationsExpertMove = true
+        updateCache(newTurn)
+    }
+
+    func setOneQuietNightActive(_ isActive: Bool) {
+        guard var newTurn = cachedTurn else { return }
+        newTurn.isActiveOneQuietNight = isActive
+        updateCache(newTurn)
     }
 }
