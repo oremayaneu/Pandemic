@@ -51,6 +51,11 @@ final class DiscoverCureUseCase {
         let gameLog = GameLog(message: "治療薬 (\(color)) を発見した", group: .player)
         gameLogRepository.addLog(log: gameLog)
 
+        if usedCubes == 0 {
+            let eradicateLog = GameLog(message: "ウイルス (\(color)) を根絶した", group: .player)
+            gameLogRepository.addLog(log: eradicateLog)
+        }
+
         autoRemoveVirusCubeByMedic()
 
         checkGameStatusUseCase.execute(context: .afterCureDiscovery)
