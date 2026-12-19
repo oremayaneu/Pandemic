@@ -473,7 +473,8 @@ final class ActionBottomSheetViewModel: ObservableObject {
             discardPlayerCard(of: playerID, cardID: cityID)
         }
 
-        discoverCureUseCase.execute(color: selectedDiscoverCureColor)
+        let gameStatus = discoverCureUseCase.execute(color: selectedDiscoverCureColor)
+        guard gameStatus == .playing else { return }
         nextPhase()
     }
 
