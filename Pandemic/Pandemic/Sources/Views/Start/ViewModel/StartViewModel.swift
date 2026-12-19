@@ -115,7 +115,7 @@ final class StartViewModel: ObservableObject {
               let difficulty = selectedDifficulty
         else { return }
 
-        initializeGame(playerCount: playerCount, roles: selectedRoles, difficulty: difficulty)
+        guard initializeGame(playerCount: playerCount, roles: selectedRoles, difficulty: difficulty) else { return }
         isNavigatingToGame = true
     }
 
@@ -179,17 +179,19 @@ final class StartViewModel: ObservableObject {
         return roles.count == Set(roles).count
     }
 
-    private func initializeGame(playerCount: Int, roles: [PlayerRole], difficulty: Difficulty) {
+    /// 新規ゲームを開始する。初期感染に失敗した場合は false を返す
+    private func initializeGame(playerCount: Int, roles: [PlayerRole], difficulty: Difficulty) -> Bool {
         // 異常な人数・役割では既存セーブを消さずに開始を中止する
-        guard Self.isValidSetup(playerCount: playerCount, roles: roles) else { return }
+        guard Self.isValidSetup(playerCount: playerCount, roles: roles) else { return false }
 
         clearAllRepositories()
         setupBoard()
         // 初期感染に失敗した場合は不整合な状態を保存せずに中止する
-        guard setupInitialInfection() else { return }
+        guard setupInitialInfection() else { return false }
         buildPlayerCardDeck()
         setupPlayersAndFirstPlayer()
         saveGameStateUseCase.execute()
+        return true
     }
 
     // MARK: - Setup Steps
