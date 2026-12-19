@@ -533,14 +533,23 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     // MARK: - Player Event
+    /// ドロー中にイベントカードを使えるか。ドロー中は使用禁止だが、
+    /// エピデミック解決中の人口回復の確認中だけ人口回復の使用を許可する
+    private func canUseEventCard(event: Event) -> Bool {
+        if !isLoading { return true }
+        return event == .resilientPopulation && userInputRequest == .confirmResilientPopulation
+    }
+
     /// 空輸
     func handleAirlift(movedPlayerID: String, to cityID: String, cardHolderID: String) {
+        guard canUseEventCard(event: .airlift) else { return }
         movePlayer(playerID: movedPlayerID, toCityID: cityID)
         discardByUsingEventCard(event: .airlift, cardHolderID: cardHolderID)
     }
 
     /// 政府の援助
     func handleGovernmentGrant(buildCityID: String, removeCityID: String?, cardHolderID: String) {
+        guard canUseEventCard(event: .governmentGrant) else { return }
         buildResearchStationUseCase.execute(buildCityID: buildCityID, removeCityID: removeCityID)
         discardByUsingEventCard(event: .governmentGrant, cardHolderID: cardHolderID)
     }
@@ -552,6 +561,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func handleForecast(topInfectionCards: [City], cardHolderID: String) {
+        guard canUseEventCard(event: .forecast) else { return }
         let cardIDs = topInfectionCards.map({ $0.id })
         infectionCardDeckRepository.replaceTopSixCards(cardIDs: cardIDs)
         discardByUsingEventCard(event: .forecast, cardHolderID: cardHolderID)
@@ -564,6 +574,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
     }
 
     func handleResilientPopulation(removeCityID: String, cardHolderID: String) {
+        guard canUseEventCard(event: .resilientPopulation) else { return }
         infectionCardDeckRepository.removeFromDiscardPile(cardID: removeCityID)
         if let city = mapRepository.getCity(cityID: removeCityID) {
             gameLogRepository.addLog(log: GameLog(message: "\(city.name)の感染カードを捨て札から取り除いた", group: .player))
@@ -578,6 +589,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
 
     /// 静かな夜
     func handleOneQuietNight(cardHolderID: String) {
+        guard canUseEventCard(event: .oneQuietNight) else { return }
         guard let currentTurn,
               !currentTurn.isActiveOneQuietNight
         else { return }
@@ -782,6 +794,7 @@ final class ActionBottomSheetViewModel: ObservableObject {
                 secondaryAction: { [weak self] in
                     // エピデミック処理再開
                     self?.userInputCoordinator.respond(.confirmed)
+                    self?.userInputRequest = nil
                 }
             )
         case .confirmAnyEventWhileTwoEpidemics:
@@ -793,12 +806,14 @@ final class ActionBottomSheetViewModel: ObservableObject {
                     self?.canUseEventCardBeforeEpidemic = true
                     // エピデミックを再開する導線を表示するために一度ローディングを解除する
                     self?.isLoading = false
+                    self?.userInputRequest = nil
                 },
                 primaryRole: .confirm,
                 secondaryButtonTitle: "使用しない",
                 secondaryAction: { [weak self] in
                     // 2つ目のエピデミック処理開始
                     self?.userInputCoordinator.respond(.confirmed)
+                    self?.userInputRequest = nil
                 }
             )
         }
