@@ -35,9 +35,11 @@ final class DiscoverCureUseCase {
 
     // MARK: - Execute
     /// 治療薬を発見し、勝利条件の判定を行う
-    func execute(color: VirusColor) {
+    /// - Returns: 勝利条件の判定結果。勝利時は `.won` を返す
+    @discardableResult
+    func execute(color: VirusColor) -> GameStatus {
         // キューブがなければ根絶
-        guard let cityStates = cityStateRepository.load() else { return }
+        guard let cityStates = cityStateRepository.load() else { return .playing }
         var usedCubes = 0
         for cityState in cityStates.values {
             usedCubes += cityState.cubes[color] ?? 0
@@ -58,7 +60,7 @@ final class DiscoverCureUseCase {
 
         autoRemoveVirusCubeByMedic()
 
-        checkGameStatusUseCase.execute(context: .afterCureDiscovery)
+        return checkGameStatusUseCase.execute(context: .afterCureDiscovery)
     }
 
     // MARK: - Private
